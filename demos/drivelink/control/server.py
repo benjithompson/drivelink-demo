@@ -146,6 +146,13 @@ def action(name: str, p: dict):
         n = need_env(p)
         S.SCRUB.vals = S.secret_values()  # the test data key of this environment is then scrubbed from the log
         return start_job(name, f"API tests on {n}", {"type": "api", "env": n}, f"test:api:{n}", run("api", "--name", n, timeout=960))
+    if name == "test.web":
+        n, target = need_env(p), str(p.get("target", "local"))
+        if target not in ("local", "perfecto"):
+            raise BadRequest("Unknown browser.")
+        where = "Perfecto" if target == "perfecto" else "local Chromium"
+        return start_job(name, f"Care Console web flow on {n} · {where}", {"type": "web", "env": n, "target": target},
+                         f"test:web:{n}", run("care-web", "--name", n, "--target", target))
     if name == "test.part":
         part = str(p.get("part", ""))
         if not any(t["key"] == f"part-{part}" for t in M["tests"]):

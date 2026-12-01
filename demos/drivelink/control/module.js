@@ -24,6 +24,8 @@
       const t = (CAT()?.manifests || []).find((m) => m.id === "drivelink")?.tests?.find((x) => x.key === key);
       return t ? ctx.vsGateWhy(t, params, envVs) : "";
     };
+    /** The browser options of the manifest test care-web. */
+    const webTargets = () => (CAT()?.manifests || []).find((m) => m.id === "drivelink")?.tests?.find((x) => x.key === "care-web")?.params?.[0]?.options || [];
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     const back = (ids, x = {}) => ids.slice().reverse().map((e) => ({ e, rev: true, ...x }));
     /* ===== seams (moved from app.js) ===== */
@@ -314,7 +316,8 @@
       { id: "apimon", type: "apimon", title: "API Monitoring", desc: "Checks the mobile API from BlazeMeter. Bucket “DriveLink”." },
       { id: "load", type: "load", title: "Load test", desc: "Real customer journeys from BlazeMeter engines, with the configured load. About 5 minutes.", sel: "load" }] },
     { group: "Perfecto", c: "var(--perf)", rows: [
-      { id: "perf", type: "perfecto", title: "AI test on a real device", desc: "An Autonomous Testing suite runs the DriveLink app on a real Android device.", sel: "suite" }] },
+      { id: "perf", type: "perfecto", title: "AI test on a real device", desc: "An Autonomous Testing suite runs the DriveLink app on a real Android device.", sel: "suite" },
+      { id: "web", type: "web", title: "Care Console web flow", desc: "Playwright: an agent signs in, finds Alex Rivera and opens the Customer 360, on classic and on next.", sel: "web" }] },
     { group: "Test data", c: "var(--td)", rows: [
       { id: "pack", type: "pack", title: "Make a data pack", desc: "Fresh, consistent records in every service, made through the owner teams' APIs.", sel: "pack", btn: "Make" }] },
     { group: "On this machine", c: "var(--svc)", rows: [
@@ -355,6 +358,7 @@
     const sel = {
       load: `<select id="sel-load" aria-label="BlazeMeter test">${c.bzmTests.map((t) => `<option value="${t.id}">${esc(t.description)}</option>`).join("")}</select>`,
       suite: `<select id="sel-suite" aria-label="Autonomous Testing suite">${c.patSuites.map((s) => `<option value="${s.id}">${s.id} · ${esc(s.name)}</option>`).join("")}</select>`,
+      web: `<select id="sel-web" aria-label="Browser">${webTargets().map((o) => `<option value="${o.value}">${esc(o.label)}</option>`).join("")}</select>`,
       pack: `<select id="sel-pack" aria-label="Data pack template">${c.packTemplates.map((t) => `<option>${esc(t)}</option>`).join("")}</select>`,
     };
     $("#b-tests").innerHTML = TESTS.map((g) => `<section class="panel flush tgroup">
@@ -369,6 +373,7 @@
     $$("#b-tests [data-run]").forEach((b) => b.addEventListener("click", () => runTest(b.dataset.run)));
     $$("#b-tests .last").forEach((b) => b.addEventListener("click", () => { if (b.dataset.job) openJob(b.dataset.job); }));
     $("#sel-load")?.addEventListener("change", () => { renderTestLinks(); updateTests(); });
+    $("#sel-web")?.addEventListener("change", () => updateTests());
     renderTestLinks();
     loadReports();
   }
@@ -410,6 +415,7 @@
     const why = { apimon: t.apiMonitoring ? "" : "Needs api-testing-trigger-url.txt and api-testing-token.txt.",
       load: t.blazemeter ? gate("bzm", { test: $("#sel-load")?.value }) : "Needs api-key.json.", perf: t.patLocal || t.github ? gate("pat") : "Needs pat-api-token.txt or a signed-in gh.",
       pack: up ? "" : envWhy, api: up ? gate("api", {}, e?.demos?.drivelink?.vs) : envWhy,
+      web: !up ? envWhy : $("#sel-web")?.value === "perfecto" && !e?.tunnel?.running ? "A Perfecto browser needs the public URL. Open it first." : gate("care-web", { target: $("#sel-web")?.value }, e?.demos?.drivelink?.vs),
       conf: [["Partners", confWhy["conf-partners"]], ["Internal", confWhy["conf-internal"]]].filter((x) => x[1]).map((x) => `${x[0]}: ${x[1]}`).join(" "),
       pipe: t.github ? "" : "Needs a signed-in gh." };
     for (const g of TESTS) for (const r of g.rows) {
@@ -437,6 +443,11 @@
     if (kind === "perf") {
       const id = +$("#sel-suite").value;
       return act("pat.run", { suite: id }, { confirm: [`Run suite ${id} on a Perfecto device?`, `The Autonomous Testing suite runs on a real Android device in the Perfecto cloud and uses device time. ${ST().tools.patLocal ? "" : "It starts through the GitHub workflow “Run tests”. "}The app calls the public URL, so it must be open.`, "Run on a device"] });
+    }
+    if (kind === "web") {
+      const target = $("#sel-web").value;
+      if (target !== "perfecto") return act("test.web", { env: envName(), target });
+      return act("test.web", { env: envName(), target }, { confirm: ["Run the Care Console web flow on Perfecto?", "Playwright opens Chrome on Windows 11 in the Perfecto cloud and runs the flow on classic and on next, through the public URL. It uses Perfecto browser time, about 2 to 4 minutes.", "Run on Perfecto"] });
     }
     if (kind === "pipe") return act("pipeline.run", {}, { confirm: ["Run the full pipeline?", "GitHub Actions runs API Monitoring, then a Perfecto AI suite on a real device and a BlazeMeter load test in parallel. It takes about 10 minutes and uses device time and BlazeMeter engines.", "Run pipeline"] });
     if (kind === "conf-partners") return act("test.conformance", { which: "partners" });

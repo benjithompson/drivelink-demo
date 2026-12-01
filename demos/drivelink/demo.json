@@ -509,6 +509,45 @@
       ]
     },
     {
+      "key": "care-web",
+      "title": "Care Console web flow (Playwright)",
+      "type": "web",
+      "needs": "env",
+      "cwd": "../../customer-care/tests/perfecto-playwright",
+      "run": [
+        "npm",
+        "run",
+        "control"
+      ],
+      "params": [
+        {
+          "key": "target",
+          "label": "Browser",
+          "options": [
+            {
+              "value": "local",
+              "label": "Local Chromium",
+              "desc": "Headless Chromium on this machine, through the gateway."
+            },
+            {
+              "value": "perfecto",
+              "label": "Perfecto · Chrome on Windows 11",
+              "desc": "A Perfecto desktop browser, through the public URL. Uses Perfecto browser time."
+            }
+          ]
+        }
+      ],
+      "envVars": {
+        "PERFECTO": "{param:target}",
+        "GATEWAY_URL": "{gateway}",
+        "PUBLIC_URL": "{publicUrl?}",
+        "PERFECTO_SECURITY_TOKEN": "{json?:perfecto-api-key.json#key}",
+        "PERFECTO_JOB_NAME": "care-console-playwright"
+      },
+      "timeout": 900,
+      "desc": "An agent signs in, finds the customer Alex Rivera by email, opens the Customer 360 and signs out. The same test runs on Care Console 1.x (classic) and 2.0 (next). Nothing changes on the server."
+    },
+    {
       "key": "pipeline",
       "title": "Continuous testing pipeline (GitHub Actions)",
       "type": "pipeline",
