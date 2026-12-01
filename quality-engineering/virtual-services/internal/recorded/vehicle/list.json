@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "vin": "DLEV26AURA0000101",
+      "nickname": "Aurora",
+      "model": "Aurora EV",
+      "trim": "Limited AWD · Long Range",
+      "year": 2026,
+      "color": "Glacier Blue",
+      "powertrain": "EV",
+      "imageKey": "crossover-glacier-blue",
+      "ownerUserId": "usr-1001",
+      "enrolledAt": "2026-11-21T00:28:36.725Z",
+      "dataPackId": "baseline"
+    },
+    {
+      "vin": "DLGS25SLACE000202",
+      "nickname": "Solace",
+      "model": "Solace",
+      "trim": "SEL · 2.5L",
+      "year": 2025,
+      "color": "Ember Red",
+      "powertrain": "ICE",
+      "imageKey": "sedan-ember-red",
+      "ownerUserId": "usr-1001",
+      "enrolledAt": "2026-11-21T00:28:36.737Z",
+      "dataPackId": "baseline"
+    }
+  ]
+}

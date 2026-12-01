@@ -1,0 +1,5 @@
+# Made by run-load.sh: the pack CSV (holds pack passwords and PINs), the key header file, run output.
+build/
+results/
+jmeter.log
+gc.log*

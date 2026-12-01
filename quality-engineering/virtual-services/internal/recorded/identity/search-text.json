@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "userId": "usr-1001",
+      "email": "alex.rivera@drivelink.test",
+      "name": "Alex Rivera",
+      "role": "CUSTOMER",
+      "crmContactId": "C-usr-1001",
+      "createdAt": "2026-11-21T00:28:36.562Z"
+    }
+  ]
+}

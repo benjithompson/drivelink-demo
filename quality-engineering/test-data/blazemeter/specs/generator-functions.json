@@ -1,0 +1,1543 @@
+{
+ "api_version": 1,
+ "result": [
+  {
+   "group": "numeric",
+   "function": "sequenceGenerator(start: number = 1)",
+   "name": "sequenceGenerator",
+   "returns": "number",
+   "description": "Generate sequence number",
+   "example": "",
+   "parameters": [
+    {
+     "name": "start",
+     "description": "the initial value of the sequence, default is 1",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "randText(minLen: number, maxLen: number)",
+   "name": "randText",
+   "returns": "string",
+   "description": "Generate random text from these characters\n \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\"",
+   "example": "randText(3, 10) -> \"ATrf3kJ\"",
+   "parameters": [
+    {
+     "name": "minLen",
+     "description": "minimum length of the random text",
+     "type": "number"
+    },
+    {
+     "name": "maxLen",
+     "description": "maximum length of the random text",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "randChars(minLen: number, maxLen: number, characters: string)",
+   "name": "randChars",
+   "returns": "string",
+   "description": "Generate random string from given characters",
+   "example": "randChars(3, 10, \"ABCDE\") -> \"ABDEEB\"",
+   "parameters": [
+    {
+     "name": "minLen",
+     "description": "minimum length of the generated string",
+     "type": "number"
+    },
+    {
+     "name": "maxLen",
+     "description": "maximum length of the generated string",
+     "type": "number"
+    },
+    {
+     "name": "characters",
+     "description": "string with characters which are supposed to be used to generate final string",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "regExp(pattern: string, flags: string)",
+   "name": "regExp",
+   "returns": "string",
+   "description": "Generate random string matching regular expression",
+   "example": "regExp(\"[a-z]{5,10}-[0-9]{5}\") -> \"dnhoxhcz-52882\"\n regExp(\"[a-z]{5,10}-[0-9]{5}\", \"i\") -> \"sXMdM-77029\"\n regExp(\"([a-z]{5,10})-\\\\1\") -> \"tdgzk-tdgzk\"\n regExp(\"(1[0-2]|0[1-9])(:[0-5]\\\\d){2} (A|P)M\") -> \"11:21:02 AM\"",
+   "parameters": [
+    {
+     "name": "pattern",
+     "description": "",
+     "type": "string"
+    },
+    {
+     "name": "flags",
+     "description": "",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "addRand(input: number, min: number, max: number)",
+   "name": "addRand",
+   "returns": "number",
+   "description": "Add random number in specified boundaries",
+   "example": "addRand(10,1,5) -> 13",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "base value",
+     "type": "number"
+    },
+    {
+     "name": "min",
+     "description": "minimum value added to input",
+     "type": "number"
+    },
+    {
+     "name": "max",
+     "description": "maximum value added to input",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "randDigits(minLen: number, maxLen: number)",
+   "name": "randDigits",
+   "returns": "string",
+   "description": "Returns a random string of digits of a length between minLen and maxLen",
+   "example": "randDigits(1,5) -> 2103",
+   "parameters": [
+    {
+     "name": "minLen",
+     "description": "minimum length of the resulting string",
+     "type": "number"
+    },
+    {
+     "name": "maxLen",
+     "description": "maximum length of the resulting string",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "randRange(min: number, max: number, width?: number)",
+   "name": "randRange",
+   "returns": "string",
+   "description": "Returns a random number between min and max. Adds 0 padding to match specified width",
+   "example": "randRange(10,15,3) -> \"013\"",
+   "parameters": [
+    {
+     "name": "min",
+     "description": "minimum allowed",
+     "type": "number"
+    },
+    {
+     "name": "max",
+     "description": "maximum allowed",
+     "type": "number"
+    },
+    {
+     "name": "width",
+     "description": "(optional) if specified then the result is zero padded up to this width",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "randInt(min: number, max: number)",
+   "name": "randInt",
+   "returns": "number",
+   "description": "Returns a random integer between min and max",
+   "example": "randInt(10,15) -> 13",
+   "parameters": [
+    {
+     "name": "min",
+     "description": "minimum allowed",
+     "type": "number"
+    },
+    {
+     "name": "max",
+     "description": "maximum allowed",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "convBase(input: number, base: number)",
+   "name": "convBase",
+   "returns": "string",
+   "description": "Convert decimal input to specific base",
+   "example": "convBase(5,2) -> 0101",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "decimal value to be converted",
+     "type": "number"
+    },
+    {
+     "name": "base",
+     "description": "base for the conversion",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "valueFromList(index: number, source: [])",
+   "name": "valueFromList",
+   "returns": "any",
+   "description": "Returns value from array on given index position\n First item has index 1\n When index is bigger than number of items, modulo of length is applied to index",
+   "example": "valueFromList(2, [1, 2, 3, 4, 5]) => 2\n valueFromList(8, [1, 2, 3, 4, 5]) => 3\n valueFromList(2, [\"first\", \"second\", \"third\"]) => \"second\"\n valueFromList(4, [\"first\", \"second\", \"third\"]) => \"first\"",
+   "parameters": [
+    {
+     "name": "index",
+     "description": "position in an array to return value from (staring 1)",
+     "type": "number"
+    },
+    {
+     "name": "source",
+     "description": "the array with values",
+     "type": "[]"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "randlov(percnull: number, source: seedlist | perclist | string[], column: number = 1)",
+   "name": "randlov",
+   "returns": "string",
+   "description": "Returns random value from array, perclist function or seedlist",
+   "example": "randlov(10, seedlist(\"femalenames\"), 1) -> \"Jenny\"\n randlov(10, perclist(\"10%ten\", \"20%twenty\", \"70%seventy\")) -> \"twenty\"\n randlov(0, [\"one\", \"two\", \"three\"]) -> \"two\"",
+   "parameters": [
+    {
+     "name": "percnull",
+     "description": "percent how many values will have null value",
+     "type": "number"
+    },
+    {
+     "name": "source",
+     "description": "source to take values from",
+     "type": "seedlist | perclist | string[]"
+    },
+    {
+     "name": "column",
+     "description": "which column to take (from 1)",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "valueFromSeedlist(seedListName: string, index: number, column: number = 1)",
+   "name": "valueFromSeedlist",
+   "returns": "string",
+   "description": "Returns value from seedlist on given index position\n First item has index 1\n When index is bigger than number of items in seedlist, modulo of seedlist length is applied to index",
+   "example": "valueFromSeedlist(\"femalenames\", 10) => \"Bonnie\"\n valueFromSeedlist(\"femalenames\", sequenceGenerator()) => \"Amanda\" -> \"Ann\" -> \"Anna\"\n valueFromSeedlist(\"usaddress-multicol\", 2, 1) => \"511 Beacon St\"\n valueFromSeedlist(\"usaddress-multicol\", 2, 2) => \"Boston\"",
+   "parameters": [
+    {
+     "name": "seedListName",
+     "description": "name of the seedlist to take values from",
+     "type": "string",
+     "enumeration": "seedlists"
+    },
+    {
+     "name": "index",
+     "description": "which row to take (from 1)",
+     "type": "number"
+    },
+    {
+     "name": "column",
+     "description": "column to take (from 1)",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "randFromSeedlistFiltered(seedListName: string, filter: string | RegExp, column: number = 1, filterColumn?: number)",
+   "name": "randFromSeedlistFiltered",
+   "returns": "string",
+   "description": "Returns random value from filtered seedlist",
+   "example": "randFromSeedlistFiltered(\"femalenames\", /^Je/) -> \"Jenny\"\n randFromSeedlistFiltered(\"usaddress-multicol\", /NV|AL/, 1, 2) -> \"Nevada\" or \"Alabama\"\n randFromSeedlistFiltered(\"usaddress-multicol\", \"NV\", 1, 2) -> \"Nevada\"",
+   "parameters": [
+    {
+     "name": "seedListName",
+     "description": "",
+     "type": "string",
+     "enumeration": "seedlists"
+    },
+    {
+     "name": "{string",
+     "description": "| RegExp} filter"
+    },
+    {
+     "name": "column",
+     "description": "",
+     "type": "number"
+    },
+    {
+     "name": "filterColumn",
+     "description": "",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "percval(values: string[])",
+   "name": "percval",
+   "returns": "string",
+   "description": "Returns random value from input list. Number of occurrences is affected by probability percentage",
+   "example": "percval(\"10%ten\", \"20%twenty\", \"70%seventy\") -> \"seventy\"",
+   "parameters": [
+    {
+     "name": "values",
+     "description": "list of values and probabilities",
+     "type": "string[]"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "uuidGenerator()",
+   "name": "uuidGenerator",
+   "returns": "string",
+   "description": "Returns universally unique identifier (UUID) string",
+   "example": "uuidGenerator() -> \"660b45c8-f8a8-4929-bb08-da9ad94f389a\""
+  },
+  {
+   "group": "text",
+   "function": "guid(collapse: boolean)",
+   "name": "guid",
+   "returns": "number",
+   "description": "Generates a globally unique identifier (GUID)",
+   "example": "guid() -> b77d409a-10cd-4a47-8e94-b0cd0ab50aa1\n guid(false) -> b77d409a-10cd-4a47-8e94-b0cd0ab50aa1\n guid(true) -> b77d409a10cd4a478e94b0cd0ab50aa1",
+   "parameters": [
+    {
+     "name": "collapse",
+     "description": "if true, '-' chars are removed from the result",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "abs(input: number)",
+   "name": "abs",
+   "returns": "number",
+   "description": "Returns the absolute value of the argument.",
+   "example": "abs(-5) -> 5",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "a number",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "add(valueA: number, valueB: number)",
+   "name": "add",
+   "returns": "number",
+   "description": "Adds two values together. The same as `valueA + valueB`.",
+   "example": "add(5, 5) -> 10",
+   "parameters": [
+    {
+     "name": "valueA",
+     "description": "a number",
+     "type": "number"
+    },
+    {
+     "name": "valueB",
+     "description": "a number",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "divide(valueA: number, valueB: number)",
+   "name": "divide",
+   "returns": "number",
+   "description": "Divides the first number by the second. The function expects integer or floating point numbers. The same\n as 'valueA / valueB'.",
+   "example": "divide(6, 3) -> 2",
+   "parameters": [
+    {
+     "name": "valueA",
+     "description": "a number",
+     "type": "number"
+    },
+    {
+     "name": "valueB",
+     "description": "a number",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "multiply(valueA: number, valueB: number)",
+   "name": "multiply",
+   "returns": "number",
+   "description": "Multiplies the two numbers. The same as 'valueA * valueB'.",
+   "example": "multiply(6, 3) -> 18",
+   "parameters": [
+    {
+     "name": "valueA",
+     "description": "a number",
+     "type": "number"
+    },
+    {
+     "name": "valueB",
+     "description": "a number",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "mod(divident: number, divisor: number)",
+   "name": "mod",
+   "returns": "number",
+   "description": "Returns the modulo of two numbers. This is the remainder of the first\n number divided by the second number. It is the same as 'divident / divisor'.",
+   "example": "mod(5, 2) -> 1",
+   "parameters": [
+    {
+     "name": "divident",
+     "description": "a number",
+     "type": "number"
+    },
+    {
+     "name": "divisor",
+     "description": "a number",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "exp(base: number, exponent: number)",
+   "name": "exp",
+   "returns": "number",
+   "description": "Returns the natural exponent of a specified number. The same as 'Math.pow(2, 4)'",
+   "example": "exp(2, 4) -> 16",
+   "parameters": [
+    {
+     "name": "base",
+     "description": "a base",
+     "type": "number"
+    },
+    {
+     "name": "exponent",
+     "description": "an exponent",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "logical",
+   "function": "and(values: boolean[])",
+   "name": "and",
+   "returns": "boolean",
+   "description": "Performs a logical AND function on a variable list of arguments. The same as '&&' operator.",
+   "example": "and(true, false, true) -> false",
+   "parameters": [
+    {
+     "name": "values",
+     "description": "boolean values",
+     "type": "boolean[]"
+    }
+   ]
+  },
+  {
+   "group": "logical",
+   "function": "or(values: boolean[])",
+   "name": "or",
+   "returns": "boolean",
+   "description": "Perform a logical OR operation on a list of Boolean expressions. The same as '||' operator.",
+   "example": "or(true, false, true) -> true",
+   "parameters": [
+    {
+     "name": "values",
+     "description": "boolean values",
+     "type": "boolean[]"
+    }
+   ]
+  },
+  {
+   "group": "logical",
+   "function": "not(input: boolean)",
+   "name": "not",
+   "returns": "boolean",
+   "description": "Applies a logical NOT operation to a Boolean expression. The same '!' operator.",
+   "example": "not(false) -> true",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "value to be negated",
+     "type": "boolean"
+    }
+   ]
+  },
+  {
+   "group": "logical",
+   "function": "booleanCompare(valueA: number|string, valueB: number|string, operator: string)",
+   "name": "booleanCompare",
+   "returns": "boolean",
+   "description": "Compares the left and right values using an operator. If left and right values are numbers,\n a number comparison is used with the operator and if left or right values are a string,\n a string comparison is used.",
+   "example": "booleanCompare(200, 201, \">\") -> false\n booleanCompare(a, c, \">\") -> true",
+   "parameters": [
+    {
+     "name": "valueA",
+     "description": "value to be compared",
+     "type": "number|string"
+    },
+    {
+     "name": "valueB",
+     "description": "value to be compared",
+     "type": "number|string"
+    },
+    {
+     "name": "operator",
+     "description": "comparison operator (one of \">\", \"<\", \">=\", \"<=\", \"<>\", \"=\")",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "date(input: string, inFormat?: string)",
+   "name": "date",
+   "returns": "string",
+   "description": "Returns date time string - if format is not defined, input is expected as ISO 8601 date/time standard",
+   "example": "date(\"2018-05-18\") -> \"2018-05-18 00:00:00.000\"\n date(\"2018-05-18 09:23:22.123\") -> \"2018-05-18 09:23:22.123\"\n date(\"18/05/2018\", \"DD/MM/YYYY\") -> \"2018-12-26 00:00:00.000\"\n date(\"18/05/2018 09-23-22\", \"DD/MM/YYYY HH-mm-ss\") -> \"2018-12-26 09:23:22.000\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date time string",
+     "type": "string"
+    },
+    {
+     "name": "inFormat",
+     "description": "- input format for parse date time string, optional if input match ISO 8601 format\n        (Logic is taken from MomentJS - https://momentjs.com/docs/#/parsing/string-format/)",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "datetime(input: string, outFormat?: string)",
+   "name": "datetime",
+   "returns": "string",
+   "description": "Returns a string as a datetime.",
+   "example": "datetime(\"2018-11-19\") -> \"2018-11-19 00:00:00.000\"\n datetime(\"2018-11-19 12:13:14.567\") -> \"2018-11-19 12:13:14.567\"\n datetime(\"2018-11-19 12:13:14.567\", \"DD/MM/YYYY\") -> \"19/11/2018\"\n datetime(\"2018-11-19 12:13:14.567\", \"HH:mm:ss\") -> \"12:13:14\"\n datetime(\"2018-11-19 12:13:14.567\", \"DD/MM/YYYY HH:mm:ss.SSS\") -> \"19/11/2018 12:13:14.567\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 Date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "outFormat",
+     "description": "in which result will be displayed. If not defined \"YYYY-MM-DD HH:mm:ss.SSS\" format is used\n        (Logic is taken from MomentJS - https://momentjs.com/docs/#/parsing/string-format/)",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "now(offset?: string)",
+   "name": "now",
+   "returns": "string",
+   "description": "Get current time in UTC zone.\n If offset is defined get time for this zone / offset",
+   "example": "now() -> \"2020-09-08 12:30:00.000\"\n now(\"Europe/Prague\") -> \"2020-09-08 14:30:00.000\"\n now(\"-01:00\") -> \"2020-09-08 11:30:00.000\"\n now(\"+01:00\") -> \"2020-09-08 13:30:00.000\"\n now(\"+00:30\") -> \"2020-09-08 13:00:00.000\"",
+   "parameters": [
+    {
+     "name": "offset",
+     "description": "time offset",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "randDate(min: string, max: string)",
+   "name": "randDate",
+   "returns": "string",
+   "description": "Returns a random date between the minimum and maximum values.",
+   "example": "randdate(\"2009-01-20\", \"2010-01-22\") -> \"2009-05-17 10:09:08.258\"",
+   "parameters": [
+    {
+     "name": "min",
+     "description": "lower date limit in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "max",
+     "description": "upper date limit in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "randTime(min: string, max: string)",
+   "name": "randTime",
+   "returns": "string",
+   "description": "Returns a random time between a min and max.",
+   "example": "randTime(\"00:00:00\", \"23:59:59\") -> \"12:34:01\"",
+   "parameters": [
+    {
+     "name": "min",
+     "description": "lower limit of the time period",
+     "type": "string"
+    },
+    {
+     "name": "max",
+     "description": "upper limit of the time period",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addSecondsToDateTime(input: string, seconds: number)",
+   "name": "addSecondsToDateTime",
+   "returns": "string",
+   "description": "Adds a number of seconds to a datetime, or subtracts them, if it is a negative number.\n Datetime parsing variant",
+   "example": "addSecondsToDateTime(\"2013-02-08 15:15:15\", -1) -> \"2013-02-08 15:15:14.000\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "seconds",
+     "description": "to be add to date time",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addMillisecs(input: string, milliSeconds: number)",
+   "name": "addMillisecs",
+   "returns": "string",
+   "description": "Adds a number of milliseconds to a datetime, or subtracts them, if it is a negative number.",
+   "example": "addMillisecs(\"2013-02-08 11:00:00.000\", 160) -> \"2013-02-08 11:00:00.160\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "milliSeconds",
+     "description": "to add",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addSecondsToTime(input: string, seconds: number)",
+   "name": "addSecondsToTime",
+   "returns": "string",
+   "description": "Adds a number of seconds to a time, or subtracts them, if it is a negative number.",
+   "example": "addSecondsToTime(\"15:15:15\", -1) -> \"15:15:14\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "seconds",
+     "description": "to add",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "secondsAfter(start: string, end: string)",
+   "name": "secondsAfter",
+   "returns": "number",
+   "description": "Return the number of seconds between a start and end datetime or time.",
+   "example": "secondsAfter(\"2013-02-08 09:30:00\", \"2013-02-08 09:30:05\") -> 5",
+   "parameters": [
+    {
+     "name": "start",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "dow(input: string)",
+   "name": "dow",
+   "returns": "number",
+   "description": "Returns the day of the week for the date specified.",
+   "example": "dow(\"2019-10-24\") -> 4",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "lastDay(input: string)",
+   "name": "lastDay",
+   "returns": "string",
+   "description": "Returns the last day of the month that the specified date is in",
+   "example": "lastDay(\"2019-10-01\") -> \"2019-10-31\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "daysAfter(start: string, end: string)",
+   "name": "daysAfter",
+   "returns": "number",
+   "description": "Returns the difference in days between the end date and the start date.",
+   "example": "daysAfter(\"2000-01-01\",\"2000-01-05\") -> 4",
+   "parameters": [
+    {
+     "name": "start",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "end",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addRandDays(input: string, min: number, max: number)",
+   "name": "addRandDays",
+   "returns": "string",
+   "description": "Adds a random number of days between the min and max to the date.\n If MAX is less than MIN, the value returned is the DATE plus the MIN minus 1",
+   "example": "addRandDays(\"2000-01-01\", 3, 10) -> \"2000-01-05\"\n addRandDays(\"2000-01-15\", -10, 10) -> \"2000-01-10\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "min",
+     "description": "lower limit of days to add",
+     "type": "number"
+    },
+    {
+     "name": "max",
+     "description": "upper limit of days to add",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addDays(input: string, days: number)",
+   "name": "addDays",
+   "returns": "string",
+   "description": "Adds a number of days to a date, or subtracts them, if it is a negative number.",
+   "example": "addDays(\"2018-12-14\", 1) -> \"2018-12-15\"\n addDays(\"2018-12-14\", -1) -> \"2018-12-13\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "days",
+     "description": "to add",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addMonths(input: string, months: number)",
+   "name": "addMonths",
+   "returns": "string",
+   "description": "Adds a number of months to a date, or subtracts them, if it is a negative number.",
+   "example": "addMonths(\"2018-11-13\", 1) -> \"2018-12-13\"\n addMonths(\"2018-11-13\", -1) -> \"2018-10-13\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "months",
+     "description": "number of months to add",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "addYears(input: string, years: number)",
+   "name": "addYears",
+   "returns": "string",
+   "description": "Adds a number of years to a date, or subtracts them, if it is a negative number.",
+   "example": "addYears(\"2018-12-13\", 1) -> \"2019-12-13\"\n addYears(\"2018-12-13\", -1) -> \"2017-12-13\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    },
+    {
+     "name": "years",
+     "description": "number of years to add",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "time(input: string)",
+   "name": "time",
+   "returns": "string",
+   "description": "Returns the time portion of a datetime in the project format.",
+   "example": "time(\"2008-02-26 12:23:22\") -> \"12:23:22\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "dob(minAge: number, maxAge: number, input: string)",
+   "name": "dob",
+   "returns": "string",
+   "description": "Determines a date of birth, given a random age between a minimum and a maximum, on a specified date.",
+   "example": "dob(4, 99, \"1901-12-08\") -> \"1861-09-18\"",
+   "parameters": [
+    {
+     "name": "minAge",
+     "description": "",
+     "type": "number"
+    },
+    {
+     "name": "maxAge",
+     "description": "",
+     "type": "number"
+    },
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "elfProef(sequence: string, sign: string)",
+   "name": "elfProef",
+   "returns": "number",
+   "description": "Find the next 11 proof number from the sequence, + or - for the sign",
+   "example": "elfProef(\"100000003\", \"+\") -> 100000010",
+   "parameters": [
+    {
+     "name": "sequence",
+     "description": "a sequence",
+     "type": "string"
+    },
+    {
+     "name": "sign",
+     "description": "can be '+' or '-'",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "addLuhn(input: string | number)",
+   "name": "addLuhn",
+   "returns": "number",
+   "description": "Adds luhn checkdigit to number",
+   "example": "addLuhn(1234) -> \"12344\"\n addLuhn(\"01234\") -> \"012344\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "number that needs to add luhn checkdigit at the end",
+     "type": "string | number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "luhn(input: number)",
+   "name": "luhn",
+   "returns": "number",
+   "description": "Create luhn-compliant string of numbers with a specific length",
+   "example": "luhn(5) -> \"12344\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "of generated luhn number",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "customLuhn(input: number | string, index: number, targetLength: number, seedValue?: number | string)",
+   "name": "customLuhn",
+   "returns": "number",
+   "description": "Return a valid luhn number by inserting LENGTH 'random' digits after position INDEX",
+   "example": "customLuhn(12346789, 4, 4) -> \"123434346789\"\n customLuhn(12346789, 4, 4, 999) -> \"123499936789\"\n customLuhn(\"12346789\", 4, 4) -> \"123434346789\"\n customLuhn(\"12346789\", 4, 4, \"999\") -> \"123499936789\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "a value",
+     "type": "number | string"
+    },
+    {
+     "name": "index",
+     "description": "insert after this position",
+     "type": "number"
+    },
+    {
+     "name": "targetLength",
+     "description": "how many numbers inserted",
+     "type": "number"
+    },
+    {
+     "name": "seedValue",
+     "description": "a seed value",
+     "type": "number | string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "length(input: string)",
+   "name": "length",
+   "returns": "number",
+   "description": "Returns the number of characters in a string",
+   "example": "length(\"abc\") -> 3",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "string which length needs to be evaluated. The same as `input.length'.",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "lower(input: string)",
+   "name": "lower",
+   "returns": "string",
+   "description": "Return a string in lower case. The same as 'input.toLowerCase()'",
+   "example": "lower(\"ABC\") -> \"abc\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "that will be returned in lowercase",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "upper(input: string)",
+   "name": "upper",
+   "returns": "string",
+   "description": "Return a string in upper case. The same as 'input.toUpperCase()'",
+   "example": "upper(\"abc\") -> \"ABC\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "string that needs to be converted to uppercase",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "wordcap(input: string)",
+   "name": "wordcap",
+   "returns": "string",
+   "description": "Capitalizes a string.",
+   "example": "wordcap(\"hello world\") -> \"Hello World\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "that needs to be capitalized.",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "mid(input: string, startPos: number, stringLength?: number)",
+   "name": "mid",
+   "returns": "string",
+   "description": "Returns a substring starting from the given position, up to the end of the string. The same as 'input.substr(start)'",
+   "example": "mid(\"ABCDEFGHIJKL\", 3, 4) -> \"CDEF\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "a string input",
+     "type": "string"
+    },
+    {
+     "name": "startPos",
+     "description": "position in the input string to start",
+     "type": "number"
+    },
+    {
+     "name": "stringLength",
+     "description": "length of the substring",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "randCreditCard(issuer: string)",
+   "name": "randCreditCard",
+   "returns": "string",
+   "description": "Returns a random credit card number from various issuers\n If issuer allow various card lengths it can be specified with _NUMBER suffix\n For example SOLO_18\n\n Supported issuer keys:\n AMEX - American Express\n CHINAT - China T-Union\n CHINAUNION - China UnionPay\n DINNERSCLUBA - Diners Club enRoute\n DINNERSCLUBB - Diners Club International\n DINNERSCLUBUS - Diners Club United States & Canada\n DISCOVERCARD - Discover Card\n UKRCARD - UkrCard\n RUPAY - RuPay\n INTERPAYMENT - InterPayment\n INSTAPAYMENT - InstaPayment\n JCB - JCB\n MAESTROUK - Maestro UK\n MAESTRO - Maestro\n DANKORT - Dankort\n MIR - MIR\n NPS - NPS Pridnestrovie\n MASTERCARD - Mastercard\n TROY - Troy\n VISA - Visa\n UATP - UATP\n VERVE - Verve\n LANKAPAY - LankaPay",
+   "example": "randCreditCard(\"MASTERCARD\") -> \"2439709289227044\"",
+   "parameters": [
+    {
+     "name": "issuer",
+     "description": "credit card issuer",
+     "type": "string",
+     "enumeration": "cardIssuers"
+    }
+   ]
+  },
+  {
+   "group": "csv",
+   "function": "valueOfCSV(csvFileName: string, columnName: string, outOfDataGenerator?: AnyValueGenerator)",
+   "name": "valueOfCSV",
+   "returns": "string",
+   "description": "Returns a value of column from a csv. Row number is calculated based on iteration",
+   "example": "valueOfCSV(\"data.csv\", \"city\") -> \"Prague\"",
+   "parameters": [
+    {
+     "name": "csvFileName",
+     "description": "CSV file name",
+     "type": "string"
+    },
+    {
+     "name": "columnName",
+     "description": "name of the column",
+     "type": "string"
+    },
+    {
+     "name": "outOfDataGenerator",
+     "description": "generator for data when iterator reaches end of CSV",
+     "type": "AnyValueGenerator"
+    }
+   ]
+  },
+  {
+   "group": "csv",
+   "function": "valueOfCSVByColumn(csvFileName: string, columnNumber: number, outOfDataGenerator?: AnyValueGenerator)",
+   "name": "valueOfCSVByColumn",
+   "returns": "string",
+   "description": "Returns a value for column number from a csv. Row number is calculated based on iteration.",
+   "example": "valueOfCSVByColumn(\"data.csv\", 2) -> \"Prague\"",
+   "parameters": [
+    {
+     "name": "csvFileName",
+     "description": "CSV file name",
+     "type": "string"
+    },
+    {
+     "name": "columnNumber",
+     "description": "position of the column in the CSV file",
+     "type": "number"
+    },
+    {
+     "name": "outOfDataGenerator",
+     "description": "generator for data when iterator reaches end of CSV",
+     "type": "AnyValueGenerator"
+    }
+   ]
+  },
+  {
+   "group": "special",
+   "function": "valueFromCSV(csvFileName: string, column: string | number, rowNumber: number = 1)",
+   "name": "valueFromCSV",
+   "returns": "string",
+   "description": "Returns a value for column name or column number from a csv on a specified row.",
+   "example": "valueFromCSV(\"address.csv\", 2, 1) -> \"Prague\"\n valueFromCSV(\"address.csv\", \"city\", 5) -> \"Paris\"",
+   "parameters": [
+    {
+     "name": "csvFileName",
+     "description": "CSV data file name",
+     "type": "string"
+    },
+    {
+     "name": "column",
+     "description": "column name or number",
+     "type": "string | number"
+    },
+    {
+     "name": "rowNumber",
+     "description": "row number, default is first row",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "special",
+   "function": "randFromCSV(csvFileName: string, column: string | number)",
+   "name": "randFromCSV",
+   "returns": "string",
+   "description": "Returns a value for column name or column number from a csv on a random row.",
+   "example": "randFromCSV(\"address.csv\", 2) -> \"Berlin\"\n randFromCSV(\"address.csv\", \"city\") -> \"Madrid\"",
+   "parameters": [
+    {
+     "name": "csvFileName",
+     "description": "CSV data file name",
+     "type": "string"
+    },
+    {
+     "name": "column",
+     "description": "column name or number",
+     "type": "string | number"
+    }
+   ]
+  },
+  {
+   "group": "special",
+   "function": "valueFromJson(jsonUrl: string, path?: string, index?: number, options?: Options)",
+   "name": "valueFromJson",
+   "returns": "any",
+   "description": "Downloads json from remote URL and evaluates it by JsonPath expression\n Syntax reference - https://goessner.net/articles/JsonPath/\n The function accepts optional options parameter which allows to specify authentication information and headers:\n {\n     auth?: {\n         user: string,\n         pass: string\n     },\n     headers?: {\n         header_name: \"header_value\"\n     }\n }",
+   "example": "valueFromJson(\"http://www.domain.net/jsondata.json\") -> object represents downloaded json data\n valueFromJson(\"http://www.domain.net/jsondata.json\", \"$.books[*].name\") -> result array of evaluated path - [\"War and Peace\", \"Invisible Man\"]\n valueFromJson(\"http://www.domain.net/jsondata.json\", \"$.books[*].name\", 1) -> \"War and Peace\"\n valueFromJson(\"http://www.domain.net/jsondata.json\", {auth: {username: \"john\", password: \"secret\"}}) -> \"War and Peace\"\n valueFromJson(\"http://www.domain.net/jsondata.json\", {auth: {type: \"digest\", username: \"john\", password: \"secret\"}}) -> \"War and Peace\"\n valueFromJson(\"http://www.domain.net/jsondata.json\", {headers: {\"X-csrf-token\": \"123\"}}) -> \"War and Peace\"",
+   "parameters": [
+    {
+     "name": "jsonUrl",
+     "description": "URL to fetch JSON document from",
+     "type": "string"
+    },
+    {
+     "name": "path",
+     "description": "JSON path to pick just certain attributes from JSON document or Options",
+     "type": "string"
+    },
+    {
+     "name": "index",
+     "description": "index of an element or Options",
+     "type": "number"
+    },
+    {
+     "name": "options",
+     "description": "Options",
+     "type": "Options"
+    }
+   ]
+  },
+  {
+   "group": "condition",
+   "function": "ifCondition(condition: boolean, trueValue: any, falseValue: any)",
+   "name": "ifCondition",
+   "returns": "any",
+   "description": "Returns trueValue if condition is true, else it returns falseValue. Similar to conditional operator ?:. E.g.\n ifCondition(condition, \"A\", \"B\") is the same as (condition) ? \"A\" : \"B\".",
+   "example": "ifCondition(10 > 15, \"John\", \"Marika\") -> \"Marika\"",
+   "parameters": [
+    {
+     "name": "condition",
+     "description": "boolean expression",
+     "type": "boolean"
+    },
+    {
+     "name": "trueValue",
+     "description": "value to be returned if the condition resolves to true",
+     "type": "any"
+    },
+    {
+     "name": "falseValue",
+     "description": "value to be returned if the condition resolves to false",
+     "type": "any"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "lorem(length: number)",
+   "name": "lorem",
+   "description": "Returns string with given length from Lorem ipsum generated text.",
+   "example": "lorem(8) -> \"Lorem ip\"",
+   "parameters": [
+    {
+     "name": "length",
+     "description": "number of characters extracted from generated lorem ipsum from start of string.",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "loremWords(count: number)",
+   "name": "loremWords",
+   "description": "Returns Lorem ipsum generated text with given words.",
+   "example": "loremWords(4) -> \"Lorem ipsum dolor sit\"",
+   "parameters": [
+    {
+     "name": "count",
+     "description": "number of words for generated text.",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "loremSentences(count: number)",
+   "name": "loremSentences",
+   "description": "Returns Lorem ipsum generated text with given sentences.",
+   "example": "loremSentences(2) -> \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed sed cursus nunc, vitae suscipit dolor.\"",
+   "parameters": [
+    {
+     "name": "count",
+     "description": "number of sentences for generated text.",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "loremParagraphs(count: number)",
+   "name": "loremParagraphs",
+   "description": "Returns Lorem ipsum generated text with given paragraphs.",
+   "example": "loremParagraphs(1) -> \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed sed cursus nunc, vitae suscipit dolor.\"",
+   "parameters": [
+    {
+     "name": "count",
+     "description": "number of paragraphs for generated text.",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "numeric",
+   "function": "usSsn(areaCode?: string, delimiter?: string)",
+   "name": "usSsn",
+   "returns": "string",
+   "description": "Returns a random US SSN number with scheme valid by 2011\n If areaCode is not set, random area code is used",
+   "example": "usSsn() -> \"267-23-0684\"\n usSsn(\"AL\") -> \"417-25-6640\"\n usSsn(\"OH\", \"_\") -> \"278_76_0642\""
+  },
+  {
+   "group": "numeric",
+   "function": "usSsnNew(delimiter?: string)",
+   "name": "usSsnNew",
+   "returns": "string",
+   "description": "Returns a random US SSN number with scheme valid after 2011",
+   "example": "usSsnNew() -> \"787-78-1984\"\n usSsnNew(\"/\") -> \"773/68/7008\""
+  },
+  {
+   "group": "text",
+   "function": "randDistribution(...args: string | number | boolean | bigint)",
+   "name": "randDistribution",
+   "returns": "string | number | boolean | bigint",
+   "description": "Returns random value from function arguments, probability of returned value is 1/(number of arguments)",
+   "example": "randDistribution(true, false) -> true\n randDistribution(1, 2, 3, 4, 5) -> 3\n randDistribution(\"one\", \"two\", \"three\") -> \"two\"",
+   "parameters": [
+    {
+     "name": "args",
+     "description": "any number of parameters. Parameter type could be string, number, boolean or bigint"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "percDistribution(perc: number, value: string | number | boolean | bigint <, perc: number, value: string | number | boolean | bigint>)",
+   "name": "percDistribution",
+   "returns": "string | number | boolean | bigint",
+   "description": "Returns random value from function arguments, number of occurrences is affected by probability argument\n This function is based on random numbers generator.",
+   "example": "percDistribution(0.5, \"A\", 0.3, \"B\", 0.2, \"C\") -> \"B\"",
+   "parameters": [
+    {
+     "name": "args",
+     "description": "any number of parameters. Odd arguments are probabilities and even arguments are values"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "fixedDistribution(perc: number, value: string | number | boolean | bigint <, perc: number, value: string | number | boolean | bigint>)",
+   "name": "fixedDistribution",
+   "returns": "string | number | boolean | bigint",
+   "description": "Returns random value from function arguments, number of occurrences is affected by probability argument.\n This function tries to distribute the values exactly according to the probability numbers.",
+   "example": "fixedDistribution(0.5, \"A\", 0.3, \"B\", 0.2, \"C\") -> \"A\"",
+   "parameters": [
+    {
+     "name": "args",
+     "description": "any number of parameters. Odd arguments are probabilities and even arguments are values"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "italianTaxCode(firstName: string, surname: string, dobDate: string, isFemale: boolean, townCode: string)",
+   "name": "italianTaxCode",
+   "returns": "string",
+   "description": "Returns Italian tax code.",
+   "example": "italianTaxCode(\"Marco\", \"Rossi\", \"1988-02-20\", false, \"L736\") -> \"RSSMRC88B20L736G\"",
+   "parameters": [
+    {
+     "name": "firstName",
+     "description": "First name",
+     "type": "string"
+    },
+    {
+     "name": "surname",
+     "description": "Surname",
+     "type": "string"
+    },
+    {
+     "name": "dobDate",
+     "description": "Day of birth in format \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm:ss\"",
+     "type": "string"
+    },
+    {
+     "name": "isFemale",
+     "description": "false if male, true if female",
+     "type": "boolean"
+    },
+    {
+     "name": "townCode",
+     "description": "Town of birth registry code - 4 characters code",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "spanishDni()",
+   "name": "spanishDni",
+   "returns": "string",
+   "description": "Returns Spanish DNI (Documento Nacional de Identidad) code.",
+   "example": "spanishDni() -> \"82775595K\""
+  },
+  {
+   "group": "text",
+   "function": "brazilianCpf(fiscalRegion?: number | string)",
+   "name": "brazilianCpf",
+   "returns": "string",
+   "description": "Returns Brazilian CPF (Cadastro de Pessoas F\u00edsicas) code.\n Valid fiscal region numbers:\n     0,1,2,3,4,5,6,7,8,9\n Valid fiscal region codes:\n     DF,GO,MS,MT,TO,AC,AM,AP,PA,RO,RR,CE,MA,PI,AL,PB,PE,RN,BA,SE,MG,ES,RJ,SP,PR,SC,RS",
+   "example": "brazilianCpf() -> \"254.444.057-09\"\n brazilianCpf(1) -> \"130.144.181-37\"\n brazilianCpf(\"SP\") -> \"196.695.448-40\"",
+   "parameters": [
+    {
+     "name": "fiscalRegion",
+     "description": "Fiscal region - number code or two character code",
+     "type": "number | string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "brazilianCnpj(branchIdentifier?: number | string)",
+   "name": "brazilianCnpj",
+   "returns": "string",
+   "description": "Returns Brazilian CNPJ (Cadastro Nacional de Pessoas Jur\u00eddicas) code.",
+   "example": "brazilianCnpj() -> \"09.629.491/6260-16\"\n brazilianCnpj(1) -> \"99.338.251/0001-48\"\n brazilianCnpj(\"1234\") -> \"76.348.888/1234-67\"",
+   "parameters": [
+    {
+     "name": "branchIdentifier",
+     "description": "Number in range 1-9999 or string from \"0001\" to \"9999\"",
+     "type": "number | string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "dateOfBirth(minAge: number, maxAge: number, input: string)",
+   "name": "dateOfBirth",
+   "returns": "string",
+   "description": "Alias for function dob(minAge: number, maxAge: number, input: string)",
+   "example": "dateOfBirth(4, 99, \"1901-12-08\") -> \"1861-09-18\"",
+   "parameters": [
+    {
+     "name": "minAge",
+     "description": "",
+     "type": "number"
+    },
+    {
+     "name": "maxAge",
+     "description": "",
+     "type": "number"
+    },
+    {
+     "name": "input",
+     "description": "date in RFC 2822 Date time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "dayOfWeek(input: string)",
+   "name": "dayOfWeek",
+   "returns": "number",
+   "description": "Alias for function dow(input: string)",
+   "example": "dayOfWeek(\"2019-10-24\") -> 4",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 date/time standard",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "randFromSeedlist(seedListName: string, column: number = 1, percnull: number = 0)",
+   "name": "randFromSeedlist",
+   "returns": "string",
+   "description": "Returns random value from seedlist",
+   "example": "randFromSeedlist(\"femalenames\") -> \"Jenny\"\n randFromSeedlist(\"usaddress-multicol\", 1) -> \"325 Beacon St\"\n randFromSeedlist(\"usaddress-multicol\", 2) -> \"Boston\"\n randFromSeedlist(\"usaddress-multicol\", 1, 20) -> \"325 Beacon St\" or null with a 20% probability",
+   "parameters": [
+    {
+     "name": "seedListName",
+     "description": "",
+     "type": "string",
+     "enumeration": "seedlists"
+    },
+    {
+     "name": "column",
+     "description": "",
+     "type": "number"
+    },
+    {
+     "name": "percnull",
+     "description": "",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "text",
+   "function": "randFromList(source: string[], percnull: number)",
+   "name": "randFromList",
+   "returns": "string",
+   "description": "Returns random value from array or perclist",
+   "example": "randFromList([\"one\", \"two\", \"three\"]) -> \"two\"\n randFromList([\"one\", \"two\", \"three\"], 50) -> \"two\" or null with 50% probability\n randFromList(perclist(\"10%ten\", \"20%twenty\", \"70%seventy\")) -> \"twenty\"\n randFromList(perclist(\"10%ten\", \"20%twenty\", \"70%seventy\"), 20) -> \"twenty\" or null with a 20% probability",
+   "parameters": [
+    {
+     "name": "source",
+     "description": "",
+     "type": "string[]"
+    },
+    {
+     "name": "percnull",
+     "description": "",
+     "type": "number"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "parseDate(input: string, inFormat?: string)",
+   "name": "parseDate",
+   "returns": "string",
+   "description": "Returns date time string - if format is not defined, input is expected as ISO 8601 date time standard",
+   "example": "parseDate(\"2018-05-18\") -> \"2018-05-18 00:00:00.000\"\n parseDate(\"2018-05-18 09:23:22.123\") -> \"2018-05-18 09:23:22.123\"\n parseDate(\"18/05/2018\", \"DD/MM/YYYY\") -> \"2018-12-26 00:00:00.000\"\n parseDate(\"18/05/2018 09-23-22\", \"DD/MM/YYYY HH-mm-ss\") -> \"2018-12-26 09:23:22.000\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "- date time string",
+     "type": "string"
+    },
+    {
+     "name": "inFormat",
+     "description": "- input format for parse date time string, optional if input match ISO 8601 format\n        (Logic is taken from MomentJS - https://momentjs.com/docs/#/parsing/string-format/)",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "datetime",
+   "function": "formatDate(input: string, outFormat?: string)",
+   "name": "formatDate",
+   "returns": "string",
+   "description": "Returns a string as a datetime.",
+   "example": "formatDate(\"2018-11-19\") -> \"2018-11-19 00:00:00.000\"\n formatDate(\"2018-11-19 12:13:14.567\") -> \"2018-11-19 12:13:14.567\"\n formatDate(\"2018-11-19 12:13:14.567\", \"DD/MM/YYYY\") -> \"19/11/2018\"\n formatDate(\"2018-11-19 12:13:14.567\", \"HH:mm:ss\") -> \"12:13:14\"\n formatDate(\"2018-11-19 12:13:14.567\", \"DD/MM/YYYY HH:mm:ss.SSS\") -> \"19/11/2018 12:13:14.567\"",
+   "parameters": [
+    {
+     "name": "input",
+     "description": "date in ISO 8601 Date time standard",
+     "type": "string"
+    },
+    {
+     "name": "outFormat",
+     "description": "in which result will be displayed. If not defined \"YYYY-MM-DD HH:mm:ss.SSS\" format is used\n        (Logic is taken from MomentJS - https://momentjs.com/docs/#/parsing/string-format/)",
+     "type": "string"
+    }
+   ]
+  },
+  {
+   "group": "ai",
+   "function": "similarValues(...args: any)",
+   "name": "similarValues",
+   "returns": "string",
+   "description": "Returns random similar values from the category as function arguments.",
+   "example": "similarValues(\"Coca-cola\", \"Fanta\", \"Sprite\") -> \"Mirinda\"\n similarValues(\"Mars\", \"Snickers\", \"Bounty\") -> \"KitKat\"",
+   "parameters": [
+    {
+     "name": "args",
+     "description": "any number of parameters."
+    }
+   ]
+  },
+  {
+   "group": "ai",
+   "function": "anySeedlist(category: string)",
+   "name": "anySeedlist",
+   "returns": "string",
+   "description": "Returns random values from the specified category.",
+   "example": "anySeedlist(\"car brands\") -> \"Audi\"\n anySeedlist(\"water sports\") -> \"Surfing\"",
+   "parameters": [
+    {
+     "name": "category",
+     "description": "name of seedlist category",
+     "type": "string"
+    }
+   ]
+  }
+ ],
+ "request_id": "92c05b41"
+}

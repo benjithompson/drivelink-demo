@@ -1,0 +1,653 @@
+{
+  "name": "DriveLink journey (gateway)",
+  "description": "One customer journey on the public gateway with its own data pack: make an ev-owner pack, sign in, list the vehicles, read the status, UNLOCK and LOCK with polling, then delete the pack. Owner: Quality Engineering. Managed by quality-engineering/api-tests/monitoring/sync.py; edit the JSON file, not the UI.",
+  "environment": {
+    "name": "gateway",
+    "initial_variables": {
+      "gatewayUrl": "${env:GATEWAY_PUBLIC_URL}",
+      "testDataKey": "${env:TEST_DATA_KEY}"
+    },
+    "verify_ssl": true,
+    "preserve_cookies": false
+  },
+  "schedules": [
+    {
+      "interval": "15m",
+      "note": "sync.py: journey every 15 min"
+    }
+  ],
+  "steps": [
+    {
+      "step_type": "request",
+      "note": "Make a data pack (ev-owner), wait until READY",
+      "method": "POST",
+      "url": "{{gatewayUrl}}/qe/test-data/v1/packs?wait=true",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "X-Test-Data-Key": [
+          "{{testDataKey}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 201
+        },
+        {
+          "source": "response_json",
+          "property": "status",
+          "comparison": "equal",
+          "value": "READY"
+        }
+      ],
+      "variables": [
+        {
+          "name": "packId",
+          "property": "packId",
+          "source": "response_json"
+        },
+        {
+          "name": "email",
+          "property": "customers[0].email",
+          "source": "response_json"
+        },
+        {
+          "name": "password",
+          "property": "customers[0].password",
+          "source": "response_json"
+        },
+        {
+          "name": "pin",
+          "property": "customers[0].pin",
+          "source": "response_json"
+        },
+        {
+          "name": "userId",
+          "property": "customers[0].userId",
+          "source": "response_json"
+        },
+        {
+          "name": "vin",
+          "property": "customers[0].vehicles[0].vin",
+          "source": "response_json"
+        }
+      ],
+      "scripts": [],
+      "before_scripts": [],
+      "body": "{\"template\":\"ev-owner\",\"customers\":1,\"ttlMinutes\":30,\"label\":\"api-monitoring DriveLink journey (gateway)\"}"
+    },
+    {
+      "step_type": "request",
+      "note": "Sign in as the pack customer",
+      "method": "POST",
+      "url": "{{gatewayUrl}}/v1/auth/token",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "accessToken",
+          "comparison": "not_empty"
+        }
+      ],
+      "variables": [
+        {
+          "name": "accessToken",
+          "property": "accessToken",
+          "source": "response_json"
+        }
+      ],
+      "scripts": [],
+      "before_scripts": [],
+      "body": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}"
+    },
+    {
+      "step_type": "request",
+      "note": "Vehicles: the pack VIN",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/vehicles",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "[0].vin",
+          "comparison": "equal",
+          "value": "{{vin}}"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "Status: the pack VIN, online",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/vehicles/{{vin}}/status",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "vin",
+          "comparison": "equal",
+          "value": "{{vin}}"
+        },
+        {
+          "source": "response_json",
+          "property": "connectivity",
+          "comparison": "equal",
+          "value": "ONLINE"
+        },
+        {
+          "source": "response_time",
+          "comparison": "is_less_than",
+          "value": 1500
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "UNLOCK with the pack PIN: 202",
+      "method": "POST",
+      "url": "{{gatewayUrl}}/v1/vehicles/{{vin}}/commands",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 202
+        },
+        {
+          "source": "response_json",
+          "property": "type",
+          "comparison": "equal",
+          "value": "UNLOCK"
+        }
+      ],
+      "variables": [
+        {
+          "name": "unlockCommandId",
+          "property": "commandId",
+          "source": "response_json"
+        }
+      ],
+      "scripts": [],
+      "before_scripts": [],
+      "body": "{\"type\":\"UNLOCK\",\"pin\":\"{{pin}}\"}"
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll UNLOCK attempt 1",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{unlockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "1"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll UNLOCK attempt 2",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{unlockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "2"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll UNLOCK attempt 3",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{unlockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "3"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll UNLOCK attempt 4 (must be SUCCEEDED)",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{unlockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "4"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "status",
+          "comparison": "equal",
+          "value": "SUCCEEDED"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "Status after UNLOCK: locked=false",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/vehicles/{{vin}}/status",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "locked",
+          "comparison": "equal",
+          "value": "false"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "LOCK with the pack PIN: 202",
+      "method": "POST",
+      "url": "{{gatewayUrl}}/v1/vehicles/{{vin}}/commands",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 202
+        },
+        {
+          "source": "response_json",
+          "property": "type",
+          "comparison": "equal",
+          "value": "LOCK"
+        }
+      ],
+      "variables": [
+        {
+          "name": "lockCommandId",
+          "property": "commandId",
+          "source": "response_json"
+        }
+      ],
+      "scripts": [],
+      "before_scripts": [],
+      "body": "{\"type\":\"LOCK\",\"pin\":\"{{pin}}\"}"
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll LOCK attempt 1",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{lockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "1"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll LOCK attempt 2",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{lockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "2"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll LOCK attempt 3",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{lockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "3"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "pause",
+      "duration": 2
+    },
+    {
+      "step_type": "request",
+      "note": "Poll LOCK attempt 4 (must be SUCCEEDED)",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/commands/{{lockCommandId}}",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ],
+        "X-Poll-Attempt": [
+          "4"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "status",
+          "comparison": "equal",
+          "value": "SUCCEEDED"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "Status after LOCK: locked=true",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/vehicles/{{vin}}/status",
+      "headers": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Accept": [
+          "application/json"
+        ],
+        "Authorization": [
+          "Bearer {{accessToken}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "locked",
+          "comparison": "equal",
+          "value": "true"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "Delete the data pack (teardown)",
+      "method": "DELETE",
+      "url": "{{gatewayUrl}}/qe/test-data/v1/packs/{{packId}}",
+      "headers": {
+        "Accept": [
+          "application/json"
+        ],
+        "X-Test-Data-Key": [
+          "{{testDataKey}}"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "is_less_than",
+          "value": 300
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Owner: Platform Engineering.
+# No-gateway overlay: the demo in which BlazeMeter virtual services replace the gateway completely.
+#   platform/bin/env isolate no-gateway   (see platform/README.md)
+# Only Care Console 2.0 runs. The browser calls drivelink-care-api directly (CORS and a bearer token; the web
+# server only serves the console files and its config.js). No gateway, no
+# service, no data store and no partner stand-in runs. The DriveLink app uses its "BlazeMeter cloud"
+# profile and calls drivelink-proto directly. platform/bin/env writes CARE_API_VS_URL into .state/<name>.env.
+services:
+  care-console-next:
+    ports: ["127.0.0.1:${ISOLATE_PORT:-18093}:8080"]
+    environment:
+      CARE_API_DIRECT_URL: ${CARE_API_VS_URL:-}

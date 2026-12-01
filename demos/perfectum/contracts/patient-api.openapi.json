@@ -1,0 +1,1105 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "perfectum patient api",
+    "version": "1.0.0",
+    "description": "The Patient API of the Perfectum demo under /perfectum/api/v1. Implementations: perfectum-api (demos/perfectum/services) and the BlazeMeter virtual service perfectum-patient-api."
+  },
+  "paths": {
+    "/perfectum/api/v1/session": {
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Sign In",
+        "description": "Step 1 of sign-in. A correct username and password start a two-step verification challenge.",
+        "operationId": "sign_in_perfectum_api_v1_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Challenge"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/session/verify": {
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Verify",
+        "description": "Step 2 of sign-in: the 6-digit code (the same fixed code for every Demo Patient).",
+        "operationId": "verify_perfectum_api_v1_session_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/patients/{pid}/record": {
+      "get": {
+        "tags": [
+          "record"
+        ],
+        "summary": "Get Record",
+        "description": "The whole record of one Demo Patient. Clients sort the lists themselves (dates, then times).",
+        "operationId": "get_record_perfectum_api_v1_patients__pid__record_get",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/patients/{pid}/medications/{mid}/refill": {
+      "post": {
+        "tags": [
+          "record"
+        ],
+        "summary": "Refill",
+        "description": "Request a refill of one medication. Adds the message \"Refill request received\".",
+        "operationId": "refill_perfectum_api_v1_patients__pid__medications__mid__refill_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Mid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefillIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/patients/{pid}/appointments": {
+      "post": {
+        "tags": [
+          "record"
+        ],
+        "summary": "Book",
+        "description": "Book an appointment. Adds the message \"Appointment Scheduled\". The client checks the open times.",
+        "operationId": "book_perfectum_api_v1_patients__pid__appointments_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Appointment"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/patients/{pid}/appointments/{aid}/cancel": {
+      "post": {
+        "tags": [
+          "record"
+        ],
+        "summary": "Cancel",
+        "description": "Cancel an appointment. Adds the message \"Appointment Canceled\".",
+        "operationId": "cancel_perfectum_api_v1_patients__pid__appointments__aid__cancel_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "aid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Aid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/patients/{pid}/messages/{msg}/read": {
+      "post": {
+        "tags": [
+          "record"
+        ],
+        "summary": "Mark Read",
+        "operationId": "mark_read_perfectum_api_v1_patients__pid__messages__msg__read_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          },
+          {
+            "name": "msg",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Msg"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/patients/{pid}/reset": {
+      "post": {
+        "tags": [
+          "record"
+        ],
+        "summary": "Reset",
+        "description": "Demo Reset of one Demo Patient: the record goes back to the seed, with today as the seed date.",
+        "operationId": "reset_perfectum_api_v1_patients__pid__reset_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/perfectum/api/v1/health": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Health",
+        "operationId": "health_perfectum_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Appointment": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "visitType": {
+            "type": "string",
+            "title": "Visittype"
+          },
+          "providerId": {
+            "type": "string",
+            "title": "Providerid"
+          },
+          "locationId": {
+            "type": "string",
+            "title": "Locationid"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "time": {
+            "type": "string",
+            "title": "Time"
+          },
+          "durationMin": {
+            "type": "integer",
+            "title": "Durationmin"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Scheduled, Canceled or Completed"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "favorite": {
+            "type": "boolean",
+            "title": "Favorite"
+          },
+          "cancelComments": {
+            "type": "string",
+            "title": "Cancelcomments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "visitType",
+          "providerId",
+          "locationId",
+          "date",
+          "time",
+          "durationMin",
+          "status",
+          "notes",
+          "favorite",
+          "cancelComments"
+        ],
+        "title": "Appointment"
+      },
+      "AppointmentIn": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "description": "Made by the client; the message id is msg-<id>."
+          },
+          "visitType": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Visittype"
+          },
+          "providerId": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Providerid"
+          },
+          "locationId": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Locationid"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Date"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^\\d{1,2}:\\d{2} (AM|PM)$",
+            "title": "Time",
+            "examples": [
+              "9:30 AM"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Notes",
+            "default": ""
+          },
+          "favorite": {
+            "type": "boolean",
+            "title": "Favorite",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "visitType",
+          "providerId",
+          "locationId",
+          "date",
+          "time"
+        ],
+        "title": "AppointmentIn"
+      },
+      "CancelIn": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Requestid",
+            "description": "Made by the client; the message id is msg-<requestId>."
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Comments",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId"
+        ],
+        "title": "CancelIn"
+      },
+      "CancelOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "CancelOut"
+      },
+      "Challenge": {
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "title": "Challengeid",
+            "examples": [
+              "chl-p01"
+            ]
+          },
+          "maskedPhone": {
+            "type": "string",
+            "title": "Maskedphone",
+            "examples": [
+              "***-***-0142"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "challengeId",
+          "maskedPhone"
+        ],
+        "title": "Challenge"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LabComponent": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "range": {
+            "type": "string",
+            "title": "Range"
+          },
+          "flag": {
+            "type": "string",
+            "title": "Flag",
+            "description": "High, Low or empty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "value",
+          "range",
+          "flag"
+        ],
+        "title": "LabComponent"
+      },
+      "LabResult": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "orderedBy": {
+            "type": "string",
+            "title": "Orderedby"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/LabComponent"
+            },
+            "type": "array",
+            "title": "Components"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "orderedBy",
+          "date",
+          "comment",
+          "components"
+        ],
+        "title": "LabResult"
+      },
+      "Medication": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "commonName": {
+            "type": "string",
+            "title": "Commonname"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          },
+          "prescribedOn": {
+            "type": "string",
+            "title": "Prescribedon"
+          },
+          "approvedBy": {
+            "type": "string",
+            "title": "Approvedby"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "refillable": {
+            "type": "boolean",
+            "title": "Refillable"
+          },
+          "pharmacyId": {
+            "type": "string",
+            "title": "Pharmacyid"
+          },
+          "refillRequestedOn": {
+            "type": "string",
+            "title": "Refillrequestedon",
+            "description": "Empty when no refill was requested since the last reset."
+          },
+          "refillPharmacyId": {
+            "type": "string",
+            "title": "Refillpharmacyid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "commonName",
+          "instructions",
+          "prescribedOn",
+          "approvedBy",
+          "quantity",
+          "refillable",
+          "pharmacyId",
+          "refillRequestedOn",
+          "refillPharmacyId"
+        ],
+        "title": "Medication"
+      },
+      "Message": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder",
+            "description": "conversations, appointments or automated"
+          },
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "folder",
+          "from",
+          "subject",
+          "body",
+          "date",
+          "read"
+        ],
+        "title": "Message"
+      },
+      "PatientInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "firstName": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Lastname"
+          },
+          "maskedPhone": {
+            "type": "string",
+            "title": "Maskedphone"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "maskedPhone"
+        ],
+        "title": "PatientInfo"
+      },
+      "PatientRecord": {
+        "properties": {
+          "patient": {
+            "$ref": "#/components/schemas/PatientInfo"
+          },
+          "seededOn": {
+            "type": "string",
+            "title": "Seededon"
+          },
+          "medications": {
+            "items": {
+              "$ref": "#/components/schemas/Medication"
+            },
+            "type": "array",
+            "title": "Medications"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/Appointment"
+            },
+            "type": "array",
+            "title": "Appointments"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "labResults": {
+            "items": {
+              "$ref": "#/components/schemas/LabResult"
+            },
+            "type": "array",
+            "title": "Labresults"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient",
+          "seededOn",
+          "medications",
+          "appointments",
+          "messages",
+          "labResults"
+        ],
+        "title": "PatientRecord"
+      },
+      "ReadOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "read": {
+            "type": "boolean",
+            "title": "Read"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "read"
+        ],
+        "title": "ReadOut"
+      },
+      "RefillIn": {
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Requestid",
+            "description": "Made by the client; the message id is msg-<requestId>."
+          },
+          "pharmacyId": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Pharmacyid",
+            "examples": [
+              "main-street"
+            ]
+          },
+          "comments": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Comments",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "requestId",
+          "pharmacyId"
+        ],
+        "title": "RefillIn"
+      },
+      "RefillOut": {
+        "properties": {
+          "medicationId": {
+            "type": "string",
+            "title": "Medicationid"
+          },
+          "refillRequestedOn": {
+            "type": "string",
+            "title": "Refillrequestedon"
+          },
+          "refillPharmacyId": {
+            "type": "string",
+            "title": "Refillpharmacyid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "medicationId",
+          "refillRequestedOn",
+          "refillPharmacyId"
+        ],
+        "title": "RefillOut"
+      },
+      "ResetOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "RESET"
+          },
+          "patientId": {
+            "type": "string",
+            "title": "Patientid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patientId"
+        ],
+        "title": "ResetOut"
+      },
+      "Session": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "patientId": {
+            "type": "string",
+            "title": "Patientid",
+            "examples": [
+              "p01"
+            ]
+          },
+          "firstName": {
+            "type": "string",
+            "title": "Firstname"
+          },
+          "lastName": {
+            "type": "string",
+            "title": "Lastname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "patientId",
+          "firstName",
+          "lastName"
+        ],
+        "title": "Session"
+      },
+      "SignIn": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Username",
+            "examples": [
+              "tmorgan"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "examples": [
+              "Demo2026!"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "SignIn"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Verify": {
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Challengeid"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Code",
+            "examples": [
+              "123456"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "challengeId",
+          "code"
+        ],
+        "title": "Verify"
+      }
+    }
+  }
+}

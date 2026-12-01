@@ -1,0 +1,105 @@
+name: Integrated environment
+
+# Each pull request gets its own short-lived environment on the runner:
+#   1. Build all services from their team folders and start the environment (upstreams: upstream-sim).
+#   2. Run the Quality Engineering suites through the gateway. Each suite makes and deletes its own data packs.
+#      - API tests (contract and behavior of /v1)
+#      - End-to-end data-flow tests (app API, Care Console API, events, teardown)
+#      - A short load test (JMeter, 10 users, 2 min, thresholds)
+#   3. Upload the reports and the service logs. Remove the environment.
+# The environment does not use BlazeMeter, Perfecto or any secret.
+# platform/bin/env runs the environment engine of Demo Control (the public repository demo-control).
+
+on:
+  pull_request:
+    paths-ignore: ["**.md", "**/docs/**"]
+  workflow_dispatch:
+    inputs:
+      load:
+        description: Run the short load test
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+env:
+  ENV_NAME: ci
+  GATEWAY_PORT: "8000"
+  GATEWAY_URL: http://localhost:8000
+  JMETER_VERSION: "5.6.3"
+  DEMO_CONTROL_DIR: ${{ github.workspace }}/.demo-control
+  DEMO_DIRS: ${{ github.workspace }}/demos
+
+jobs:
+  integrated:
+    name: Integrated tests · ephemeral environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out Demo Control
+        uses: actions/checkout@v4
+        with:
+          repository: benjithompson/demo-control
+          ref: main
+          path: .demo-control
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Start the environment
+        run: |
+          platform/bin/env up --name "$ENV_NAME" --port "$GATEWAY_PORT" --upstreams local --gateway services
+          key="$(platform/bin/env key --name "$ENV_NAME")"
+          echo "::add-mask::$key"
+          echo "TEST_DATA_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: API tests
+        working-directory: quality-engineering/api-tests
+        run: |
+          pip install -q -r requirements.txt
+          pytest -q -n 4 --junitxml=../../reports/api-tests.xml
+
+      - name: End-to-end tests
+        if: success() || failure()
+        working-directory: quality-engineering/e2e
+        run: |
+          pip install -q -r requirements.txt
+          pytest -q --junitxml=../../reports/e2e.xml
+
+      # JMeter 5.6.3 has a Groovy that cannot read Java 25 classes (the default JDK of the runner image).
+      - uses: actions/setup-java@v4
+        if: github.event_name == 'pull_request' || inputs.load
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install JMeter
+        if: github.event_name == 'pull_request' || inputs.load
+        run: |
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" | tar -xz -C "$RUNNER_TEMP"
+          echo "JMETER_HOME=$RUNNER_TEMP/apache-jmeter-${JMETER_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Load test
+        if: github.event_name == 'pull_request' || inputs.load
+        working-directory: quality-engineering/performance/gateway
+        run: USERS=10 RAMPUP=20 DURATION=120 ./run-load.sh
+
+      - name: Service logs
+        if: failure()
+        run: platform/bin/env logs --name "$ENV_NAME" --no-follow > reports-logs.txt 2>&1 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integrated-reports
+          path: |
+            reports/
+            reports-logs.txt
+            quality-engineering/performance/gateway/results/
+          if-no-files-found: ignore
+
+      - name: Remove the environment
+        if: always()
+        run: platform/bin/env down --name "$ENV_NAME" --volumes

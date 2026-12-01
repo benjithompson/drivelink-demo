@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "commandId": "cmd-230814bc",
+    "type": "UNLOCK",
+    "status": "SUCCEEDED",
+    "createdAt": "2026-11-21T14:15:14.496Z",
+    "updatedAt": "2026-11-21T14:15:15.922Z"
+  }
+}

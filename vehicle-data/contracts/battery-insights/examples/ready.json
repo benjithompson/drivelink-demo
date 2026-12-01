@@ -1,0 +1,10 @@
+{
+  "vin": "DLEV26AURA0000101",
+  "status": "READY",
+  "stateOfHealthPct": 94,
+  "fullChargeRangeMi": 296,
+  "rangeConfidence": "HIGH",
+  "degradationPctPerYear": 1.8,
+  "computedAt": "2026-11-20T06:00:00Z",
+  "modelVersion": "bi-1.3.0"
+}

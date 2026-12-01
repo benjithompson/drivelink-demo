@@ -1,0 +1,12 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://drivelink.test/problems/invalid-request",
+    "title": "Invalid request",
+    "status": 400,
+    "code": "INVALID_REQUEST",
+    "detail": "body /type must be equal to one of the allowed values",
+    "correlationId": "rec-1"
+  }
+}

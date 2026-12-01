@@ -1,0 +1,220 @@
+# One full DriveLink environment: the gateway, the services, upstream-sim, the data stores and the event bus.
+# Owner: Platform Engineering. Use platform/bin/env to run it (see platform/README.md).
+#
+# ENV_NAME is the Compose project name, so several environments can run side by side.
+# Only the gateway publishes a host port (GATEWAY_PORT). compose.debug.yml publishes the others.
+#
+# Secrets: platform/bin/env up makes random JWT_SECRET, COOKIE_SECRET and TEST_DATA_KEY per environment
+# and writes them to .state/<name>.env. The defaults below are the dev values (--dev-secrets).
+#
+# Modes (ARCHITECTURE.md section 7.4):
+#   UPSTREAM_MODE  local   -> TSP_BASE_URL, CRM_BASE_URL, DMS_BASE_URL = http://upstream-sim:8080 (the defaults below)
+#                  virtual -> platform/bin/env writes the BlazeMeter virtual service URLs into .state/<name>.env
+#   BATTERY_INSIGHTS_MODE local|virtual selects the stand-in of battery-insights-service (BATTERY_INSIGHTS_URL):
+#   that internal service is in development (vehicle-data/), so no environment runs it.
+#   GATEWAY_MODE   services | virtual, GATEWAY_VIRTUAL_GROUPS, VIRTUAL_MOBILE_API_URL (see api-platform/gateway)
+#   CARE_API_MODE  services | virtual, CARE_API_VIRTUAL_URL: /care/api to care-bff or to drivelink-care-api
+name: ${ENV_NAME:-drivelink}
+
+include:
+  # The data stores and the event bus. The second file removes their host ports.
+  - path:
+      - compose.infra.yml
+      - compose.infra.no-ports.yml
+
+x-service: &service
+  restart: unless-stopped
+  init: true
+
+# Health checks. Assumption: each service image has its language runtime on the PATH
+# (node for the Node.js services, python3 for the Python services) and answers GET /healthz on 8080.
+# Set HEALTHCHECK_NODE or HEALTHCHECK_PYTHON to use another command (for example "curl -fsS http://127.0.0.1:8080/healthz").
+x-healthcheck-node: &healthcheck-node
+  test: ["CMD-SHELL", "${HEALTHCHECK_NODE:-node -e \"fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.status===200?0:1),()=>process.exit(1))\"}"]
+  interval: 5s
+  timeout: 4s
+  retries: 24
+  start_period: 20s
+
+x-healthcheck-python: &healthcheck-python
+  test: ["CMD-SHELL", "${HEALTHCHECK_PYTHON:-python3 -c \"import urllib.request as u;u.urlopen('http://127.0.0.1:8080/healthz',timeout=3)\"}"]
+  interval: 5s
+  timeout: 4s
+  retries: 24
+  start_period: 20s
+
+x-common-env: &common-env
+  PORT: "8080"
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+  TEST_DATA_ENABLED: ${TEST_DATA_ENABLED:-true}
+  TEST_DATA_KEY: ${TEST_DATA_KEY:-dev-test-data-key}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  UPSTREAM_MODE: ${UPSTREAM_MODE:-local}
+
+x-kafka-env: &kafka-env
+  KAFKA_BROKERS: kafka:9092
+
+x-service-urls: &service-urls
+  IDENTITY_URL: http://identity-service:8080
+  VEHICLE_URL: http://vehicle-service:8080
+  CHARGING_URL: http://charging-service:8080
+  AFTERSALES_URL: http://aftersales-service:8080
+  NOTIFICATION_URL: http://notification-service:8080
+
+x-tsp-env: &tsp-env
+  TSP_BASE_URL: ${TSP_BASE_URL:-http://upstream-sim:8080}
+  TSP_API_KEY: ${TSP_API_KEY:-dev-tsp-key}
+
+x-crm-env: &crm-env
+  CRM_BASE_URL: ${CRM_BASE_URL:-http://upstream-sim:8080}
+  CRM_API_TOKEN: ${CRM_API_TOKEN:-dev-crm-token}
+
+x-dms-env: &dms-env
+  DMS_BASE_URL: ${DMS_BASE_URL:-http://upstream-sim:8080}
+
+services:
+  gateway:
+    <<: *service
+    build: ../../api-platform/gateway
+    ports: ["${GATEWAY_PORT:-8000}:8000"]
+    environment:
+      GATEWAY_MODE: ${GATEWAY_MODE:-services}
+      GATEWAY_VIRTUAL_GROUPS: ${GATEWAY_VIRTUAL_GROUPS:-}
+      VIRTUAL_MOBILE_API_URL: ${VIRTUAL_MOBILE_API_URL:-}
+      CARE_API_MODE: ${CARE_API_MODE:-services}
+      CARE_API_VIRTUAL_URL: ${CARE_API_VIRTUAL_URL:-}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+      TEST_DATA_KEY: ${TEST_DATA_KEY:-dev-test-data-key}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-1200}
+      CARE_CORS_ORIGINS: ${CARE_CORS_ORIGINS:-*}
+      # An add-on demo adds its routes in its own compose file: it mounts demos/<id>/gateway.yml into
+      # /opt/drivelink-gateway/routes.d/ and sets the variables of its seams here.
+    healthcheck:
+      test: ["CMD", "kong", "health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 10s
+
+  identity-service:
+    <<: *service
+    build: ../../identity/identity-service
+    environment:
+      <<: [*common-env, *kafka-env, *service-urls, *crm-env]
+      DATABASE_URL: postgres://identity_svc:identity_svc@postgres:5432/identity
+      REDIS_URL: redis://redis:6379/0
+    healthcheck: *healthcheck-node
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      upstream-sim: { condition: service_healthy }
+
+  vehicle-service:
+    <<: *service
+    build: ../../connected-vehicle/vehicle-service
+    environment:
+      <<: [*common-env, *kafka-env, *service-urls, *tsp-env]
+      DATABASE_URL: postgres://vehicle_svc:vehicle_svc@postgres:5432/vehicle
+      REDIS_URL: redis://redis:6379/1
+    healthcheck: *healthcheck-node
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      upstream-sim: { condition: service_healthy }
+
+  charging-service:
+    <<: *service
+    build: ../../energy/charging-service
+    environment:
+      <<: [*common-env, *kafka-env, *service-urls, *tsp-env]
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: energy
+    healthcheck: *healthcheck-python
+    depends_on:
+      mongo: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      upstream-sim: { condition: service_healthy }
+
+  aftersales-service:
+    <<: *service
+    build: ../../aftersales/aftersales-service
+    environment:
+      <<: [*common-env, *kafka-env, *service-urls, *dms-env]
+      DATABASE_URL: postgres://aftersales_svc:aftersales_svc@postgres:5432/aftersales
+    healthcheck: *healthcheck-python
+    depends_on:
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      upstream-sim: { condition: service_healthy }
+
+  notification-service:
+    <<: *service
+    build: ../../notifications/notification-service
+    environment:
+      <<: [*common-env, *kafka-env, *service-urls]
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: notifications
+    healthcheck: *healthcheck-node
+    depends_on:
+      mongo: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+
+  care-bff:
+    <<: *service
+    build: ../../customer-care/care-bff
+    environment:
+      <<: [*common-env, *service-urls, *crm-env]
+      BATTERY_INSIGHTS_URL: ${BATTERY_INSIGHTS_URL:-http://upstream-sim:8080}
+      GATEWAY_PUBLIC_URL: ${GATEWAY_PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8000}}
+      COOKIE_SECRET: ${COOKIE_SECRET:-dev-cookie-secret-change-me}
+      ENV_NAME: ${ENV_NAME:-drivelink}
+      # A/B test of the framework migration: the share (0-100) of new agents that care-bff sends to Care Console 2.0.
+      CARE_NEXT_PERCENT: ${CARE_NEXT_PERCENT:-0}
+    healthcheck: *healthcheck-node
+    depends_on:
+      # care-bff shows a failed part of a page as an error slot, so it does not wait for the services.
+      identity-service: { condition: service_started }
+      upstream-sim: { condition: service_healthy }
+
+  # Care Console 2.0 (next): the React app as static files (nginx, non-root). The gateway routes /care/next here.
+  # It has no settings: the app calls care-bff at /care/api on the same origin.
+  care-console-next:
+    <<: *service
+    build: ../../customer-care/care-console-next
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+      start_period: 5s
+
+  test-data-service:
+    <<: *service
+    build: ../../quality-engineering/test-data/test-data-service
+    environment:
+      <<: [*common-env, *kafka-env, *service-urls, *tsp-env, *crm-env, *dms-env]
+      DATABASE_URL: postgres://tdm_svc:tdm_svc@postgres:5432/tdm
+      GATEWAY_PUBLIC_URL: ${GATEWAY_PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8000}}
+    healthcheck: *healthcheck-python
+    depends_on:
+      # It makes the baseline pack on start-up through the internal APIs of these services.
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      identity-service: { condition: service_healthy }
+      vehicle-service: { condition: service_healthy }
+      charging-service: { condition: service_healthy }
+      aftersales-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+
+  # Local stand-in for TSP, CRM, DMS and battery-insights-service. It runs in every mode; in UPSTREAM_MODE=virtual no service calls it.
+  upstream-sim:
+    <<: *service
+    build: ../../quality-engineering/virtual-services/upstream-sim
+    environment:
+      PORT: "8080"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TSP_API_KEY: ${TSP_API_KEY:-dev-tsp-key}
+      CRM_API_TOKEN: ${CRM_API_TOKEN:-dev-crm-token}
+    healthcheck: *healthcheck-python

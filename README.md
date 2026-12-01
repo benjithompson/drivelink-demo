@@ -1,42 +1,116 @@
-# DriveLink Demo
+# DriveLink — an enterprise test environment
 
-[![Continuous testing](https://github.com/benjithompson/drivelink-demo/actions/workflows/continuous-testing.yml/badge.svg)](https://github.com/benjithompson/drivelink-demo/actions/workflows/continuous-testing.yml)
+DriveLink is a connected-car company: an Android app, an internal web app for customer care agents, an API gateway, eight services, four data stores, an event bus and three upstream systems that other companies own. This repository is a working copy of that stack for demonstrations of the Perforce continuous testing platform (Perfecto, Perforce Autonomous Testing, BlazeMeter performance testing, Service Virtualization, API Monitoring).
 
-DriveLink is an Android connected-car app: remote lock and unlock, remote start with climate, EV charging, vehicle status, trips, alerts and service requests. It is a test target for the Perforce continuous testing platform.
+**Demo kit:** the overview, the demo guide, the interactive stack map, and links to the running apps, BlazeMeter tests, Perfecto tests and virtual services are in [docs/](docs/README.md).
 
-The app does not need a real car or a real OEM backend. Every backend call goes to a **BlazeMeter virtual service** that acts as the car and the cloud. The virtual service keeps state per car, so a command changes what the next status shows. It also simulates failures on request: a slow vehicle, an offline vehicle, a failed command, an expired session, rate limits and server errors.
+**Demo Control:** `platform/bin/control` opens one local page that runs every demo on its live system map: environments, public URL, virtual services, test data and tests. It lives in its own repository, `demo-control`, next to this one; the demos here describe themselves to it in `demos/*/demo.json`. `platform/bin/env` uses its environment engine. CI checks out `demo-control` too.
+
+The stack has the problems of a real enterprise:
+
+1. **Upstreams are not available for tests.** The telematics provider (TSP), the CRM and the dealer system (DMS) belong to other companies. No test environment has them. **Solution:** a stand-in at each seam: a BlazeMeter virtual service (mode `virtual`) or the local `upstream-sim` (mode `local`). One conformance suite proves that both obey the same contract.
+2. **Test data must be consistent across many systems.** One customer with one car needs records in identity (Postgres), vehicle (Postgres and Redis), charging (Mongo), aftersales (Postgres), notifications (Mongo), the TSP, the CRM and the DMS. Some of these records come from events, so they arrive later. **Solution:** `test-data-service` makes a **data pack** through each owner's own API, waits until every service has its records (the consistency check), and gives a manifest.
+3. **A retest needs new data.** Tests change state: lock state, charge limits, bookings, alerts. **Solution:** each test run asks for a new data pack and deletes it after the run (teardown in every service and upstream). A TTL removes forgotten packs. Packs never share records, so test runs can run in parallel.
+4. **Teams are isolated.** Each top-level folder belongs to one team, with its own code, contract, data store, Dockerfile, tests and README ([.github/CODEOWNERS](.github/CODEOWNERS)). The shared contract is [ARCHITECTURE.md](ARCHITECTURE.md). The terms are in [GLOSSARY.md](GLOSSARY.md).
+5. **An internal dependency is not built yet, or does not behave.** The Customer Care team needs battery health from `battery-insights-service`, which the Vehicle Data team still develops. **Solution:** the contract comes first ([vehicle-data/](vehicle-data/)), and a stand-in answers for the service: the BlazeMeter virtual service `drivelink-battery-insights` or `upstream-sim`. Scenarios make it down, slow, not ready, send values that are not possible, or send the next contract version. care-bff checks every value, so the Care Console never shows a negative range.
 
 <p>
-  <img src="docs/screens/03-home.png" width="200" alt="Home screen">
-  <img src="docs/screens/07-command-waiting.png" width="200" alt="Remote command in progress">
-  <img src="docs/screens/17-charging.png" width="200" alt="Charging screen">
-  <img src="docs/screens/16-status-full.png" width="200" alt="Vehicle status">
+  <img src="mobile/docs/screens/03-home.png" width="180" alt="DriveLink app, Home screen">
+  <img src="customer-care/docs/screens/03-customer-360-1280.png" width="520" alt="Care Console, Customer 360">
 </p>
 
-## The platform
-
-| Product | What it does here | Where |
-| --- | --- | --- |
-| BlazeMeter Service Virtualization | Serves the full DriveLink API from the OpenAPI contract: 131 transactions, 14 scenarios, state for 501 cars | [mock/](mock/), [docs/mock-service.md](docs/mock-service.md) |
-| BlazeMeter API Monitoring | API tests check that the virtual service is up and answers correctly. A health check runs every 15 minutes. | [scripts/ci/api_monitoring.py](scripts/ci/api_monitoring.py) |
-| Perforce Autonomous Testing | Tests written as plain-language prompts. AI runs them on a real Perfecto device. | [perfecto/autonomous/](perfecto/autonomous/) |
-| Perfecto | Real Android devices in the cloud. Also runs the Espresso core suite. | [perfecto/](perfecto/) |
-| BlazeMeter performance testing | A JMeter test sends app traffic to the virtual service: sign-in, status refresh, remote commands. | [load/](load/) |
-| PAG (MCP gateway) | Gives AI assistants one MCP connection to Perfecto, Autonomous Testing and BlazeMeter | — |
+## The stack
 
 ```mermaid
 flowchart LR
-  dev[Push to main] --> gha[GitHub Actions]
-  gha --> api[API tests<br/>BlazeMeter API Monitoring]
-  api --> mobile[Mobile AI tests<br/>Autonomous Testing on Perfecto]
-  api --> load[Load test<br/>BlazeMeter]
-  mobile --> device[Real Android device<br/>DriveLink app]
-  device --> sv[(Virtual service<br/>BlazeMeter SV)]
-  load --> sv
-  api --> sv
+  app[Android app<br/>Mobile Apps] -->|/v1| gw
+  agent[Care Console<br/>Customer Care] -->|/care| gw
+  tests[Tests and pipelines<br/>Quality Engineering] -->|/qe/test-data| gw
+  gw[API gateway · Kong<br/>API Platform]
+  gw --> idn[identity-service]
+  gw --> veh[vehicle-service]
+  gw --> chg[charging-service]
+  gw --> aft[aftersales-service]
+  gw --> ntf[notification-service]
+  gw --> bff[care-bff]
+  gw --> tdm[test-data-service]
+  gw -.GATEWAY_MODE=virtual.-> mvs[(mobile-api<br/>virtual service)]
+  idn --> crm[(CRM)]
+  veh --> tsp[(TSP)]
+  chg --> tsp
+  aft --> dms[(DMS · SOAP)]
+  bff --> crm
+  bff -.in development.-> bis[(battery-insights<br/>stand-in only)]
+  bus{{Kafka}}
+  idn & veh & chg & aft --> bus --> chg & aft & ntf
 ```
 
-## Continuous testing pipeline
+| Team folder | Owner | Content |
+| --- | --- | --- |
+| [mobile/](mobile/) | Mobile Apps | The Android app, Espresso, Appium and Playwright tests on Perfecto, Autonomous Testing suites |
+| [api-platform/](api-platform/) | API Platform | The Kong gateway ([gateway/](api-platform/gateway/)) and the public mobile API contract ([contracts/mobile-api/](api-platform/contracts/mobile-api/)) |
+| [identity/](identity/) | Identity & Access | `identity-service`: customers, agents, tokens. Postgres, Redis. Calls the CRM. |
+| [connected-vehicle/](connected-vehicle/) | Connected Vehicle | `vehicle-service`: cars, status, remote commands, trips. Postgres, Redis. Calls the TSP. |
+| [energy/](energy/) | Energy & Charging | `charging-service`: charge limits, schedules, climate presets. Mongo. Calls the TSP. |
+| [aftersales/](aftersales/) | Aftersales | `aftersales-service`: maintenance, service bookings. Postgres. Calls the DMS (SOAP). |
+| [notifications/](notifications/) | Notifications | `notification-service`: alerts from events. Mongo. |
+| [customer-care/](customer-care/) | Customer Care | `care-bff` and the Care Console, Selenium tests on Perfecto desktop browsers |
+| [vehicle-data/](vehicle-data/) | Vehicle Data | The contract of `battery-insights-service`. The service is in development: a stand-in answers for it. |
+| [quality-engineering/](quality-engineering/) | Quality Engineering | `test-data-service`, `upstream-sim`, the virtual services, API tests, end-to-end tests, API Monitoring, performance tests |
+| [platform/](platform/) | Platform Engineering | Environments (Docker Compose), data stores, event bus, the `env` command, the public tunnel |
+
+## A/B demo: a front-end migration without broken GUI tests
+
+The Customer Care team migrates the Care Console from plain JavaScript ("classic", `/care/`) to React ("Care Console 2.0", `/care/next/`). Both versions run side by side on the same backend and the same session, before the cut-over. `?ui=next` or `?ui=classic` selects a version (sticky cookie), and `CARE_NEXT_PERCENT` sends a part of new visitors to the new version.
+
+The new version has a different layout, DOM, CSS and test attributes, and the same features and labels. Thus:
+
+| Test type | Classic | Next |
+| --- | --- | --- |
+| Selenium (locators, `data-testid`) | 10 of 10 pass | 0 of 10 pass: each test stops at its first locator |
+| Perfecto AI (Autonomous Testing, plain-language steps, one scenario set, suite 777) | 4 of 4 pass | 4 of 4 pass, with the same steps |
+
+Measured on 2026-11-21 on Perfecto, Chrome on Windows 11. The only change between the two runs is the start URL in step 1, because an Autonomous Testing environment has no start URL. Details and report links: [customer-care/tests/ab-comparison/README.md](customer-care/tests/ab-comparison/README.md). Screenshots of both versions are in [customer-care/docs/screens/ab/](customer-care/docs/screens/ab/).
+
+## Start an environment
+
+You need Docker with Compose 2.24 or later, Python 3.9 or later, and the `demo-control` repository next to this one
+(or `DEMO_CONTROL_DIR`).
+
+```sh
+platform/bin/env up --name drivelink --port 18080                          # local upstreams; prints the URLs and the baseline users
+platform/bin/env up --name drivelink-vs --port 18081 --upstreams virtual   # BlazeMeter virtual services at the upstream seams
+platform/bin/env pack ev-owner --name drivelink                            # a new data pack (manifest as JSON)
+platform/bin/env key --name drivelink                                      # the test data key of that environment
+platform/bin/env expose --name drivelink-vs --apply                        # a public HTTPS URL for Perfecto and BlazeMeter
+platform/bin/env down --name drivelink --volumes
+```
+
+Each environment gets its own random secrets. The baseline pack has fixed users: customer `alex.rivera@drivelink.test` / `demo-password` (PIN 1234) with the cars `DLEV26AURA0000101` and `DLGS25SLACE000202`, and agent `agent@drivelink.test` / `care-demo`. See [platform/README.md](platform/README.md) and [quality-engineering/test-data/README.md](quality-engineering/test-data/README.md).
+
+## Tests
+
+Every suite makes its own data packs and deletes them. The baseline pack is only for manual demos and Autonomous Testing.
+
+| Suite | Owner | Runs on | Where |
+| --- | --- | --- | --- |
+| Unit and component tests | each team | the service, with fakes | each service folder |
+| Upstream conformance | Quality Engineering | `upstream-sim` and the three virtual services | [quality-engineering/virtual-services/upstreams/conformance/](quality-engineering/virtual-services/upstreams/conformance/) |
+| API tests (pytest, contract schemas) | Quality Engineering | gateway `/v1` | [quality-engineering/api-tests/](quality-engineering/api-tests/) |
+| End-to-end data-flow tests | Quality Engineering | gateway, Care Console API, events | [quality-engineering/e2e/](quality-engineering/e2e/) |
+| API Monitoring (BlazeMeter) | Quality Engineering | public gateway | [quality-engineering/api-tests/monitoring/](quality-engineering/api-tests/monitoring/) |
+| Load test (JMeter, Taurus, BlazeMeter) | Quality Engineering | gateway `/v1` | [quality-engineering/performance/gateway/](quality-engineering/performance/gateway/) |
+| Care Console web tests (Selenium) | Customer Care | Perfecto desktop browsers or local Chrome | [customer-care/tests/perfecto-web/](customer-care/tests/perfecto-web/) |
+| Integrated app journey (Appium, Espresso) | Mobile Apps | Perfecto Android devices or the emulator | [mobile/tests/perfecto/](mobile/tests/perfecto/) |
+| App UI and scenario tests (Espresso core suite, Autonomous Testing) | Mobile Apps | mobile-api virtual service | [mobile/tests/perfecto/](mobile/tests/perfecto/) |
+
+## Pipelines
+
+### Integrated environment (each pull request)
+
+[.github/workflows/integrated-environment.yml](.github/workflows/integrated-environment.yml) builds every service from its team folder, starts a short-lived environment on the runner (upstreams: `upstream-sim`), runs the API tests, the end-to-end tests and a 2-minute load test through the gateway, uploads the reports and removes the environment. It needs no secrets.
+
+### Continuous testing pipeline (mobile-api virtual service)
 
 [.github/workflows/continuous-testing.yml](.github/workflows/continuous-testing.yml) runs on each push to `main` and on demand (**Actions → Continuous testing → Run workflow**). Each stage is small, so the pipeline finishes in minutes.
 
@@ -48,7 +122,7 @@ flowchart LR
 
 Each job writes its result and a link to its report to the run summary. A manual run can skip the mobile or the load stage.
 
-### Setup
+#### Setup
 
 Repository secrets (**Settings → Secrets and variables → Actions**):
 
@@ -61,7 +135,7 @@ Repository secrets (**Settings → Secrets and variables → Actions**):
 
 Optional repository variables: `PAT_CLOUD` (default `demo`), `PAT_APPLICATION_ID` (227), `PAT_SUITE_ID` (587), `PAT_ENVIRONMENT_ID` (493), `BLAZEMETER_TEST_ID` (15970009).
 
-### Run tests on demand
+#### Run tests on demand
 
 [.github/workflows/run-tests.yml](.github/workflows/run-tests.yml) starts one test stage without the API tests (**Actions → Run tests → Run workflow**). It uses the same secrets as the pipeline.
 
@@ -73,7 +147,7 @@ Optional repository variables: `PAT_CLOUD` (default `demo`), `PAT_APPLICATION_ID
 
 The workflow and the pipeline share one queue, so they never use the demo car at the same time.
 
-### BlazeMeter tests
+#### BlazeMeter tests
 
 [.github/workflows/blazemeter-tests.yml](.github/workflows/blazemeter-tests.yml) runs only the BlazeMeter tests, without Perfecto or Autonomous Testing (**Actions → BlazeMeter tests → Run workflow**).
 
@@ -84,27 +158,6 @@ The workflow and the pipeline share one queue, so they never use the demo car at
 
 The action writes the load into the test configuration in BlazeMeter. The workflow needs the secrets `BZM_APITEST_TRIGGER_URL`, `BZM_APITEST_TOKEN`, `BLAZEMETER_API_KEY_ID` and `BLAZEMETER_API_KEY_SECRET`.
 
-## Repository
+## Keys and local files
 
-| Path | Content |
-| --- | --- |
-| [app/](app/), [core/](core/) | The Android app: Kotlin, Jetpack Compose, Hilt, Retrofit. `core/` holds the design system, domain, network, settings, data and test modules. |
-| [api/](api/) | OpenAPI contract, named examples for every operation and scenario. See [docs/api.md](docs/api.md). |
-| [mock/](mock/) | Virtual service exports and the per-car dataset |
-| [perfecto/](perfecto/) | Espresso on Perfecto, Autonomous Testing scenarios, AI Scriptless notes |
-| [load/](load/) | JMeter plan, Taurus configs, thresholds |
-| [scripts/](scripts/) | Build the virtual service, smoke test it, run on Perfecto, upload builds. [scripts/ci/](scripts/ci/) holds the pipeline steps. |
-| [docs/](docs/) | API and virtual service notes, app screenshots |
-
-## Run locally
-
-```sh
-./gradlew :app:assembleDebug                      # build the app
-./gradlew test                                    # unit tests
-python3 scripts/mock-server.py --port 8080 &      # local mock with the same rules as the virtual service
-scripts/smoke.sh http://127.0.0.1:8080            # check every operation and scenario
-```
-
-The app reads the virtual service URL from `MOCK_BASE_URL` in `secrets.properties` (gitignored). To use the local mock from an emulator, select the endpoint "local" (`http://10.0.2.2:8080`) in the app's Demo console.
-
-Settings for Perfecto and BlazeMeter are in [perfecto/README.md](perfecto/README.md) and [load/README.md](load/README.md). Keys stay in gitignored files and are never committed.
+Keys stay in gitignored files at the repository root: `secrets.properties` (virtual service URLs, `GATEWAY_BASE_URL`), `api-key.json` (BlazeMeter), `perfecto-api-key.json` (Perfecto), `api-testing-token.txt` (API Monitoring). Never commit them.

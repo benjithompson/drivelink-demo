@@ -1,0 +1,112 @@
+# Arcwell Health: the second demo (demos/arcwell). A specialty health benefits platform: members, a practitioner
+# network, EDI claims (837P), adjudication, provider payments (ACH and 835 remittance advice).
+# Owner: the Arcwell teams; Platform Engineering owns this file.
+#
+# It adds 6 small containers to a DriveLink environment and reuses that environment's gateway, Postgres (4 new
+# databases), Kafka (topics arcwell.*) and network. Start it with: platform/bin/env up --name <env> --arcwell on
+# All six containers run the same image (one build), with SERVICE choosing the service.
+#
+# Seams: env.seams and env.vars of demos/arcwell/demo.json ("platform/bin/env help" lists the options).
+x-arcwell: &arcwell
+  image: arcwell-services:local
+  restart: unless-stopped
+  init: true
+
+x-arcwell-env: &arcwell-env
+  PORT: "8080"
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  MEMBER_URL: http://arcwell-member:8080
+  PROVIDER_URL: http://arcwell-provider:8080
+  CLAIMS_URL: http://arcwell-claims:8080
+  PAYMENTS_URL: http://arcwell-payments:8080
+
+services:
+  # The gateway of the environment gets the Arcwell routes (demos/arcwell/gateway.yml) and the Portal API seam.
+  gateway:
+    volumes:
+      - ../../demos/arcwell/gateway.yml:/opt/drivelink-gateway/routes.d/arcwell.yml:ro
+    environment:
+      ARCWELL_PORTAL_API_MODE: ${ARCWELL_PORTAL_API_MODE:-services}
+      ARCWELL_PORTAL_API_VIRTUAL_URL: ${ARCWELL_PORTAL_API_VIRTUAL_URL:-}
+
+  # Creates the Arcwell databases and roles in the shared Postgres, then exits.
+  arcwell-db-init:
+    image: postgres:17-alpine
+    restart: "no"
+    environment:
+      PGPASSWORD: platform
+    volumes:
+      - ./infra/arcwell-init.sql:/arcwell-init.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-q", "-h", "postgres", "-U", "platform", "-d", "postgres", "-f", "/arcwell-init.sql"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  arcwell-partner-sim:
+    <<: *arcwell
+    build:
+      context: ../../demos/arcwell
+      dockerfile: services/Dockerfile
+    environment:
+      SERVICE: partner-sim
+      PORT: "8080"
+
+  arcwell-provider:
+    <<: *arcwell
+    environment:
+      <<: *arcwell-env
+      SERVICE: provider
+      DATABASE_URL: postgres://arcwell_network:arcwell_network@postgres:5432/arcwell_network
+      NPI_BASE_URL: ${ARCWELL_NPI_BASE_URL:-http://arcwell-partner-sim:8080}
+    depends_on:
+      arcwell-db-init: { condition: service_completed_successfully }
+      arcwell-partner-sim: { condition: service_healthy }
+
+  arcwell-member:
+    <<: *arcwell
+    environment:
+      <<: *arcwell-env
+      SERVICE: member
+      DATABASE_URL: postgres://arcwell_member:arcwell_member@postgres:5432/arcwell_member
+      PAYER_BASE_URL: ${ARCWELL_PAYER_BASE_URL:-http://arcwell-partner-sim:8080}
+    depends_on:
+      arcwell-db-init: { condition: service_completed_successfully }
+      arcwell-partner-sim: { condition: service_healthy }
+
+  arcwell-claims:
+    <<: *arcwell
+    environment:
+      <<: *arcwell-env
+      SERVICE: claims
+      DATABASE_URL: postgres://arcwell_claims:arcwell_claims@postgres:5432/arcwell_claims
+      KAFKA_BROKERS: kafka:9092
+      CLEARINGHOUSE_BASE_URL: ${ARCWELL_CLEARINGHOUSE_BASE_URL:-http://arcwell-partner-sim:8080}
+      CLINICAL_REVIEW_URL: ${ARCWELL_CLINICAL_REVIEW_URL:-http://arcwell-partner-sim:8080}
+    depends_on:
+      arcwell-member: { condition: service_healthy }
+      arcwell-provider: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+
+  arcwell-payments:
+    <<: *arcwell
+    environment:
+      <<: *arcwell-env
+      SERVICE: payments
+      DATABASE_URL: postgres://arcwell_payments:arcwell_payments@postgres:5432/arcwell_payments
+      KAFKA_BROKERS: kafka:9092
+      BANK_BASE_URL: ${ARCWELL_BANK_BASE_URL:-http://arcwell-partner-sim:8080}
+      CLEARINGHOUSE_BASE_URL: ${ARCWELL_CLEARINGHOUSE_BASE_URL:-http://arcwell-partner-sim:8080}
+      PAYMENT_RUN_INTERVAL_S: ${ARCWELL_PAYMENT_RUN_INTERVAL_S:-90}
+    depends_on:
+      arcwell-claims: { condition: service_healthy }
+
+  arcwell-portal:
+    <<: *arcwell
+    environment:
+      <<: *arcwell-env
+      SERVICE: portal
+    depends_on:
+      arcwell-member: { condition: service_healthy }
+      arcwell-provider: { condition: service_healthy }
+      arcwell-claims: { condition: service_started }
+      arcwell-payments: { condition: service_started }

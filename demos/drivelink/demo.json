@@ -1,0 +1,594 @@
+{
+  "$comment": "The manifest of the DriveLink demo. Demo Control reads it (demo-control: control/demo_manifests.py). DriveLink is the base demo: it is always part of an environment, and its seams are environment options (--upstreams, --gateway, --virtual-groups, --care-api, --battery-insights). Its services live at the root of this repository; control/ holds its diagram, its page module and its server plug-in. No URL, key or token goes in this file: the repository is public.",
+  "id": "drivelink",
+  "name": "DriveLink",
+  "short": "DriveLink",
+  "order": 1,
+  "base": true,
+  "home": "../..",
+  "tagline": "Connected cars: mobile app, care console, telematics partners",
+  "env": {
+    "services": [
+      "care-bff",
+      "care-console-next",
+      "identity-service",
+      "vehicle-service",
+      "charging-service",
+      "aftersales-service",
+      "notification-service",
+      "test-data-service",
+      "upstream-sim"
+    ],
+    "health": "/v1/health",
+    "stateKeys": [
+      "UPSTREAM_MODE",
+      "GATEWAY_MODE",
+      "GATEWAY_VIRTUAL_GROUPS",
+      "CARE_API_MODE",
+      "BATTERY_INSIGHTS_MODE"
+    ],
+    "seams": [
+      {
+        "key": "upstreams",
+        "flag": "--upstreams",
+        "stateKey": "UPSTREAM_MODE",
+        "default": "local",
+        "values": [
+          "local",
+          "virtual"
+        ]
+      },
+      {
+        "key": "gateway",
+        "flag": "--gateway",
+        "stateKey": "GATEWAY_MODE",
+        "default": "services",
+        "values": [
+          "services",
+          "virtual"
+        ]
+      },
+      {
+        "key": "groups",
+        "flag": "--virtual-groups",
+        "stateKey": "GATEWAY_VIRTUAL_GROUPS",
+        "default": "",
+        "list": [
+          "auth",
+          "vehicles",
+          "charging",
+          "aftersales",
+          "alerts"
+        ],
+        "implies": {
+          "gateway": "virtual"
+        },
+        "noEffectUnless": {
+          "gateway": "virtual"
+        }
+      },
+      {
+        "key": "careApi",
+        "flag": "--care-api",
+        "stateKey": "CARE_API_MODE",
+        "default": "services",
+        "values": [
+          "services",
+          "virtual"
+        ]
+      },
+      {
+        "key": "batteryInsights",
+        "flag": "--battery-insights",
+        "stateKey": "BATTERY_INSIGHTS_MODE",
+        "default": "local",
+        "defaultFrom": "upstreams",
+        "values": [
+          "local",
+          "virtual"
+        ]
+      }
+    ],
+    "vars": [
+      {
+        "key": "TSP_BASE_URL",
+        "when": {
+          "upstreams": "virtual"
+        },
+        "secret": "TSP_VS_URL",
+        "else": "http://upstream-sim:8080"
+      },
+      {
+        "key": "CRM_BASE_URL",
+        "when": {
+          "upstreams": "virtual"
+        },
+        "secret": "CRM_VS_URL",
+        "else": "http://upstream-sim:8080"
+      },
+      {
+        "key": "DMS_BASE_URL",
+        "when": {
+          "upstreams": "virtual"
+        },
+        "secret": "DMS_VS_URL",
+        "else": "http://upstream-sim:8080"
+      },
+      {
+        "key": "BATTERY_INSIGHTS_URL",
+        "when": {
+          "batteryInsights": "virtual"
+        },
+        "secret": "BATTERY_INSIGHTS_VS_URL",
+        "else": "http://upstream-sim:8080"
+      },
+      {
+        "key": "VIRTUAL_MOBILE_API_URL",
+        "when": {
+          "gateway": "virtual"
+        },
+        "secret": "MOCK_BASE_URL",
+        "else": ""
+      },
+      {
+        "key": "CARE_API_VIRTUAL_URL",
+        "when": {
+          "careApi": "virtual"
+        },
+        "secret": "CARE_API_VS_URL",
+        "else": ""
+      }
+    ]
+  },
+  "virtualServices": [
+    {
+      "key": "tsp",
+      "name": "drivelink-tsp",
+      "id": 373329,
+      "node": "tsp",
+      "group": "Partners",
+      "for": "Telematics vendor (TSP)"
+    },
+    {
+      "key": "crm",
+      "name": "drivelink-crm",
+      "id": 373332,
+      "node": "crm",
+      "group": "Partners",
+      "for": "CRM"
+    },
+    {
+      "key": "dms",
+      "name": "drivelink-dms",
+      "id": 373333,
+      "node": "dms",
+      "group": "Partners",
+      "for": "Dealer system (DMS, SOAP)"
+    },
+    {
+      "key": "proto",
+      "name": "drivelink-proto",
+      "id": 361664,
+      "node": "proto",
+      "group": "Mobile API",
+      "for": "The whole public mobile API /v1"
+    },
+    {
+      "key": "identity",
+      "name": "drivelink-identity",
+      "id": 373430,
+      "node": "idn",
+      "group": "Internal APIs",
+      "for": "identity-service"
+    },
+    {
+      "key": "vehicle",
+      "name": "drivelink-vehicle",
+      "id": 373431,
+      "node": "veh",
+      "group": "Internal APIs",
+      "for": "vehicle-service"
+    },
+    {
+      "key": "charging",
+      "name": "drivelink-charging",
+      "id": 373432,
+      "node": "chg",
+      "group": "Internal APIs",
+      "for": "charging-service"
+    },
+    {
+      "key": "aftersales",
+      "name": "drivelink-aftersales",
+      "id": 373433,
+      "node": "aft",
+      "group": "Internal APIs",
+      "for": "aftersales-service"
+    },
+    {
+      "key": "notification",
+      "name": "drivelink-notification",
+      "id": 373429,
+      "node": "ntf",
+      "group": "Internal APIs",
+      "for": "notification-service"
+    },
+    {
+      "key": "care-api",
+      "name": "drivelink-care-api",
+      "id": 373434,
+      "node": "cvs",
+      "group": "Care API",
+      "for": "The Care API /care/api, for the Care Console"
+    },
+    {
+      "key": "battery-insights",
+      "name": "drivelink-battery-insights",
+      "id": 374757,
+      "node": "bis",
+      "group": "Internal APIs",
+      "for": "battery-insights-service (in development)"
+    }
+  ],
+  "tests": [
+    {
+      "key": "api",
+      "title": "API tests",
+      "type": "api",
+      "needs": "env",
+      "cwd": "../../quality-engineering/api-tests",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with-requirements",
+        "requirements.txt",
+        "pytest",
+        "-n",
+        "4",
+        "-m",
+        "not slow",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "envVars": {
+        "GATEWAY_URL": "{gateway}",
+        "TEST_DATA_KEY": "{testDataKey}"
+      },
+      "timeout": 900
+    },
+    {
+      "key": "part-care-bff",
+      "title": "Tests of care-bff alone",
+      "type": "part-test",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "pytest",
+        "customer-care/tests/isolated",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "envVars": {
+        "ISOLATED_URL": "http://localhost:{partPort:care-bff}"
+      },
+      "timeout": 600
+    },
+    {
+      "key": "part-vehicle-service",
+      "title": "Tests of vehicle-service alone",
+      "type": "part-test",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "pytest",
+        "connected-vehicle/tests/isolated",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "envVars": {
+        "ISOLATED_URL": "http://localhost:{partPort:vehicle-service}"
+      },
+      "timeout": 600
+    },
+    {
+      "key": "conformance-partners",
+      "title": "Contract checks · partner virtual services",
+      "type": "conformance",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "python3",
+        "quality-engineering/virtual-services/upstreams/sv.py",
+        "test",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "timeout": 900
+    },
+    {
+      "key": "conformance-internal",
+      "title": "Contract checks · internal virtual services",
+      "type": "conformance",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "python3",
+        "quality-engineering/virtual-services/internal/build.py",
+        "test",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "timeout": 900
+    },
+    {
+      "key": "bzm",
+      "title": "BlazeMeter load test",
+      "type": "load",
+      "bzmKey": true,
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "quality-engineering/performance/ci/blazemeter_load.py"
+      ],
+      "envVars": {
+        "BLAZEMETER_API_KEY_ID": "{json:api-key.json#id}",
+        "BLAZEMETER_API_KEY_SECRET": "{json:api-key.json#secret}",
+        "BLAZEMETER_TEST_ID": "{param:test}",
+        "TIMEOUT_S": "1500"
+      },
+      "params": [
+        {
+          "key": "test",
+          "label": "BlazeMeter test",
+          "options": [
+            "16078709",
+            "16078760",
+            "16078836",
+            "15970009",
+            "15966561"
+          ]
+        }
+      ],
+      "timeout": 1600
+    },
+    {
+      "key": "apimon",
+      "title": "API Monitoring · bucket DriveLink",
+      "type": "apimon",
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "quality-engineering/api-tests/ci/api_monitoring.py"
+      ],
+      "envVars": {
+        "BZM_APITEST_TRIGGER_URL": "{file:api-testing-trigger-url.txt}",
+        "BZM_APITEST_TOKEN": "{file:api-testing-token.txt}"
+      },
+      "timeout": 400
+    },
+    {
+      "key": "pat",
+      "title": "Perfecto AI suite",
+      "type": "perfecto",
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "mobile/tests/ci/pat_suite.py"
+      ],
+      "envVars": {
+        "PAT_AUTHORIZATION": "{file?:pat-authorization.txt}",
+        "PAT_API_TOKEN": "{file?:pat-api-token.txt}",
+        "PAT_SUITE_ID": "{param:suite}"
+      },
+      "params": [
+        {
+          "key": "suite",
+          "label": "Suite",
+          "options": [
+            "587",
+            "584",
+            "583"
+          ]
+        }
+      ],
+      "timeout": 1800
+    }
+  ],
+  "control": {
+    "server": "control/server.py",
+    "actions": [
+      "env.modes",
+      "env.pack",
+      "part.up",
+      "part.down",
+      "test.api",
+      "test.part",
+      "test.conformance",
+      "bzm.run",
+      "apimon.run",
+      "pat.run",
+      "pipeline.run"
+    ],
+    "scripts": [
+      "control/map.js",
+      "control/module.js"
+    ]
+  },
+  "environment": {
+    "$comment": "The base environment: platform/bin/env builds every environment from these files. Paths are relative to this folder.",
+    "compose": [
+      "../../platform/environments/compose.yml"
+    ],
+    "debugCompose": "../../platform/environments/compose.debug.yml",
+    "envFiles": [
+      "../../platform/environments/.env",
+      "../../platform/environments/.env.example"
+    ],
+    "stateDir": "../../platform/environments/.state",
+    "secretsFile": "../../secrets.properties",
+    "defaultName": "drivelink",
+    "defaultPort": 8000,
+    "secrets": [
+      {
+        "key": "JWT_SECRET",
+        "dev": "dev-only-change-me"
+      },
+      {
+        "key": "COOKIE_SECRET",
+        "dev": "dev-cookie-secret-change-me"
+      },
+      {
+        "key": "TEST_DATA_KEY",
+        "dev": "dev-test-data-key"
+      }
+    ],
+    "testDataKey": "TEST_DATA_KEY",
+    "health": "/v1/health",
+    "ready": {
+      "label": "baseline pack",
+      "path": "/qe/test-data/v1/packs/baseline",
+      "keyHeader": "X-Test-Data-Key",
+      "field": "status",
+      "ok": "READY",
+      "fail": "FAILED",
+      "logs": "test-data-service",
+      "timeout": 240
+    },
+    "packs": {
+      "path": "/qe/test-data/v1/packs",
+      "keyHeader": "X-Test-Data-Key"
+    },
+    "publicUrlServices": [
+      "care-bff",
+      "test-data-service"
+    ],
+    "publicLinks": [
+      [
+        "API (/v1)",
+        "/v1/health"
+      ],
+      [
+        "Care Console",
+        "/care/"
+      ]
+    ],
+    "summary": [
+      "  Gateway        {gw}        (health: {gw}/v1/health)",
+      "  Care Console   {gw}/care/        (2.0 next: {gw}/care/next/)",
+      "  Baseline pack (ARCHITECTURE.md section 6)",
+      "    Customer     alex.rivera@drivelink.test / demo-password, PIN 1234 (usr-1001)",
+      "    Vehicles     DLEV26AURA0000101 (Aurora EV), DLGS25SLACE000202 (Solace ICE)",
+      "    Agent        agent@drivelink.test / care-demo",
+      "  New data pack  platform/bin/env pack ev-owner --name {name}"
+    ],
+    "parts": {
+      "care-bff": {
+        "services": [
+          "care-bff"
+        ],
+        "build": [
+          "care-bff"
+        ],
+        "port": 18090,
+        "compose": "../../platform/environments/compose.isolate.yml",
+        "secrets": [
+          "IDENTITY_VS_URL",
+          "VEHICLE_VS_URL",
+          "CHARGING_VS_URL",
+          "AFTERSALES_VS_URL",
+          "NOTIFICATION_VS_URL",
+          "BATTERY_INSIGHTS_VS_URL",
+          "CRM_VS_URL"
+        ],
+        "summary": [
+          "  care-bff           http://localhost:{port}  (classic Care Console: http://localhost:{port}/care/)",
+          "  Component test     ISOLATED_URL=http://localhost:{port} uv run --with pytest pytest customer-care/tests/isolated -q"
+        ]
+      },
+      "vehicle-service": {
+        "services": [
+          "postgres",
+          "redis",
+          "kafka",
+          "vehicle-service"
+        ],
+        "build": [
+          "vehicle-service"
+        ],
+        "port": 18091,
+        "compose": "../../platform/environments/compose.isolate.yml",
+        "secrets": [
+          "IDENTITY_VS_URL",
+          "TSP_VS_URL"
+        ],
+        "summary": [
+          "  vehicle-service    http://localhost:{port}",
+          "  Component test     ISOLATED_URL=http://localhost:{port} uv run --with pytest pytest connected-vehicle/tests/isolated -q"
+        ]
+      },
+      "care-console": {
+        "services": [
+          "gateway",
+          "care-console-next"
+        ],
+        "build": [
+          "gateway",
+          "care-console-next"
+        ],
+        "port": 18092,
+        "compose": "../../platform/environments/compose.isolate.yml",
+        "secrets": [
+          "CARE_API_VS_URL"
+        ],
+        "summary": [
+          "  Care Console 2.0   http://localhost:{port}/care/next/  (the classic console needs care-bff)"
+        ]
+      },
+      "no-gateway": {
+        "services": [
+          "care-console-next"
+        ],
+        "build": [
+          "care-console-next"
+        ],
+        "port": 18093,
+        "compose": "../../platform/environments/compose.nogateway.yml",
+        "secrets": [
+          "CARE_API_VS_URL"
+        ],
+        "summary": [
+          "  Care Console 2.0   http://localhost:{port}/care/next/  (the browser calls drivelink-care-api directly)",
+          "  DriveLink app      Menu -> Demo console -> profile \"BlazeMeter cloud\": the app calls drivelink-proto directly",
+          "  Not running        the gateway, the services, the data stores, the event bus and the partner stand-ins"
+        ]
+      }
+    },
+    "partRename": {
+      "TSP_VS_URL": "TSP_BASE_URL",
+      "CRM_VS_URL": "CRM_BASE_URL"
+    },
+    "partData": "  Data               the records in the virtual services: Alex Rivera (usr-1001), agent@drivelink.test / care-demo"
+  }
+}

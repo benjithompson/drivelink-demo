@@ -1,0 +1,17 @@
+# Each top-level folder belongs to one team. The owner team must approve a change in its folder.
+# This demo repository has one maintainer, so every rule names the same GitHub user.
+# In a real organization, replace the user with the team handle in the comment (for example @drivelink/mobile-apps).
+
+*                       @benjithompson   # Architecture group: ARCHITECTURE.md, GLOSSARY.md, README.md
+/mobile/                @benjithompson   # Mobile Apps team
+/api-platform/          @benjithompson   # API Platform team
+/identity/              @benjithompson   # Identity & Access team
+/connected-vehicle/     @benjithompson   # Connected Vehicle team
+/energy/                @benjithompson   # Energy & Charging team
+/aftersales/            @benjithompson   # Aftersales team
+/notifications/         @benjithompson   # Notifications team
+/customer-care/         @benjithompson   # Customer Care team
+/vehicle-data/          @benjithompson   # Vehicle Data team
+/quality-engineering/   @benjithompson   # Quality Engineering (Test Center of Excellence)
+/platform/              @benjithompson   # Platform Engineering
+/.github/workflows/     @benjithompson   # Platform Engineering and Quality Engineering

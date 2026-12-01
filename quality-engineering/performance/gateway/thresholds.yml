@@ -1,0 +1,8 @@
+# Pass/fail thresholds for the gateway customer journey. Owner: Quality Engineering.
+# The criteria use the whole test (no time frame). scripts/check-thresholds.py applies the
+# same two rules to a JTL file from a plain JMeter run. Keep the two in step.
+reporting:
+- module: passfail
+  criteria:
+  - p95 of GET /v1/vehicles/{vin}/status>1500ms, continue as failed
+  - fail>1%, continue as failed

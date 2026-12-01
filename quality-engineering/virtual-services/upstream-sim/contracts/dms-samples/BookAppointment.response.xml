@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTP 200, Content-Type: text/xml; charset=utf-8
+     AppointmentId is APT-<digits>. ScheduledDate is the RequestedDate. -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <BookAppointmentResponse xmlns="urn:dms:scheduling:v1">
+      <AppointmentId>APT-50000001</AppointmentId>
+      <Status>CONFIRMED</Status>
+      <ScheduledDate>2026-12-01</ScheduledDate>
+      <DealerName>Harborview Auto Service</DealerName>
+    </BookAppointmentResponse>
+  </soap:Body>
+</soap:Envelope>

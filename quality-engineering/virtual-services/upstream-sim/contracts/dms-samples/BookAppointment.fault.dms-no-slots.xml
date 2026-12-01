@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Request header X-Scenario: dms-no-slots
+     HTTP 500, Content-Type: text/xml; charset=utf-8 -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Server</faultcode>
+      <faultstring>NoAvailability</faultstring>
+      <detail>
+        <DmsFault xmlns="urn:dms:scheduling:v1">
+          <Code>NO_AVAILABILITY</Code>
+          <Message>Harborview Auto Service has no free slot on 2026-12-01</Message>
+        </DmsFault>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

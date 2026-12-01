@@ -1,0 +1,8 @@
+{
+  "type": "https://drivelink.test/problems/unavailable",
+  "title": "Service unavailable",
+  "status": 503,
+  "code": "UNAVAILABLE",
+  "detail": "Scenario insights-unavailable: battery-insights-service is not available.",
+  "correlationId": "example-1"
+}

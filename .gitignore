@@ -26,7 +26,7 @@ perfecto-api-key.json
 perfecto-api-key.json
 
 # Load test output
-load/results/
+quality-engineering/performance/mobile-api/results/
 *.jtl
 bzt-artifacts/
 
@@ -38,8 +38,8 @@ __pycache__/
 .project
 .classpath
 .settings/
-*/bin/
-*/*/bin/
+mobile/android/*/bin/
+mobile/android/*/*/bin/
 
 # BlazeMeter API key (local only)
 api-key.json
@@ -54,6 +54,16 @@ api-testing-trigger-url.txt
 # Node dependencies
 node_modules/
 
-# Playwright (perfecto/playwright)
+# Playwright (mobile/tests/perfecto/playwright)
 test-results/
 playwright-report/
+
+# PAT MCP Authorization header for Demo Control (local only)
+pat-authorization.txt
+pat-api-token.txt
+
+# Local settings of Demo Control (the demo-control repository keeps its own copy)
+control.local.properties
+
+# Playwright MCP snapshots and screenshots (can hold tunnel addresses)
+.playwright-mcp/

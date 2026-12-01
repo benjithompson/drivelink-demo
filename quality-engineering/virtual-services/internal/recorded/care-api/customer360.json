@@ -1,0 +1,336 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "userId": "usr-1001",
+    "customer": {
+      "userId": "usr-1001",
+      "email": "alex.rivera@drivelink.test",
+      "name": "Alex Rivera",
+      "role": "CUSTOMER",
+      "crmContactId": "C-usr-1001",
+      "createdAt": "2026-11-21T00:28:36.562Z",
+      "phone": "+1 555 0100",
+      "tier": "GOLD",
+      "units": {
+        "distance": "MI",
+        "temperature": "F"
+      },
+      "dataPackId": "baseline"
+    },
+    "crmContact": {
+      "id": "C-usr-1001",
+      "externalId": "usr-1001",
+      "email": "alex.rivera@drivelink.test",
+      "firstName": "Alex",
+      "lastName": "Rivera",
+      "phone": "+1 555 0100",
+      "tier": "GOLD",
+      "marketingOptIn": false,
+      "lifetimeValueUsd": 0,
+      "createdAt": "2026-11-21T00:28:36.598Z"
+    },
+    "crmCases": [
+      {
+        "caseNumber": "CS-100018",
+        "contactId": "C-usr-1001",
+        "subject": "Browser check next 20261121-0104",
+        "status": "NEW",
+        "createdAt": "2026-11-21T01:04:10.774Z",
+        "description": "Logged by the browser check of Care Console 2.0.",
+        "channel": "CARE",
+        "vin": null
+      },
+      {
+        "caseNumber": "CS-100017",
+        "contactId": "C-usr-1001",
+        "subject": "Charge limits changed",
+        "status": "NEW",
+        "createdAt": "2026-11-21T01:03:53.015Z",
+        "description": "Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 70 % to 80 %, DC 90 % to 90 %.",
+        "channel": "CARE",
+        "vin": "DLEV26AURA0000101"
+      },
+      {
+        "caseNumber": "CS-100016",
+        "contactId": "C-usr-1001",
+        "subject": "Charge limits changed",
+        "status": "NEW",
+        "createdAt": "2026-11-21T01:03:47.193Z",
+        "description": "Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 80 % to 70 %, DC 90 % to 90 %.",
+        "channel": "CARE",
+        "vin": "DLEV26AURA0000101"
+      },
+      {
+        "caseNumber": "CS-100015",
+        "contactId": "C-usr-1001",
+        "subject": "Agent command LOCK",
+        "status": "NEW",
+        "createdAt": "2026-11-21T01:03:37.140Z",
+        "description": "Agent Casey Morgan (usr-9001) sent the LOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-bf508a51, status QUEUED.",
+        "channel": "CARE",
+        "vin": "DLEV26AURA0000101"
+      },
+      {
+        "caseNumber": "CS-100014",
+        "contactId": "C-usr-1001",
+        "subject": "Agent command UNLOCK",
+        "status": "NEW",
+        "createdAt": "2026-11-21T01:03:26.279Z",
+        "description": "Agent Casey Morgan (usr-9001) sent the UNLOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-0f83a146, status QUEUED.",
+        "channel": "CARE",
+        "vin": "DLEV26AURA0000101"
+      }
+    ],
+    "vehicles": [
+      {
+        "vin": "DLEV26AURA0000101",
+        "nickname": "Aurora",
+        "model": "Aurora EV",
+        "trim": "Limited AWD · Long Range",
+        "year": 2026,
+        "color": "Glacier Blue",
+        "powertrain": "EV",
+        "imageKey": "crossover-glacier-blue",
+        "ownerUserId": "usr-1001",
+        "enrolledAt": "2026-11-21T00:28:36.725Z",
+        "dataPackId": "baseline",
+        "status": {
+          "vin": "DLEV26AURA0000101",
+          "powertrain": "EV",
+          "updatedAt": "2026-11-21T14:15:14.152Z",
+          "locked": true,
+          "engineOn": false,
+          "connectivity": "ONLINE",
+          "climate": {
+            "on": false,
+            "tempMode": "SET",
+            "setTempF": 72,
+            "frontDefrost": false,
+            "rearDefrost": false,
+            "heatedSteeringWheel": false,
+            "heatedSeats": 0
+          },
+          "doors": {
+            "fl": "CLOSED",
+            "fr": "CLOSED",
+            "rl": "CLOSED",
+            "rr": "CLOSED",
+            "trunk": "CLOSED",
+            "hood": "CLOSED"
+          },
+          "windows": {
+            "fl": "CLOSED",
+            "fr": "CLOSED",
+            "rl": "CLOSED",
+            "rr": "CLOSED"
+          },
+          "batteryPct": 72,
+          "rangeMi": 226,
+          "charging": {
+            "pluggedIn": true,
+            "active": true,
+            "state": "CHARGING",
+            "chargerType": "AC",
+            "rateKw": 6.6,
+            "minutesToTarget": 42,
+            "targetPct": 80,
+            "energyAddedKwh": 12,
+            "costUsd": 4.8
+          },
+          "tires": {
+            "flPsi": 38,
+            "frPsi": 38,
+            "rlPsi": 37,
+            "rrPsi": 38,
+            "lowWarning": false,
+            "lowWheels": []
+          },
+          "odometerMi": 18452,
+          "aux12vOk": true
+        },
+        "chargeSettings": {
+          "acTargetPct": 80,
+          "dcTargetPct": 90,
+          "offPeakMode": "OFF_PEAK_PRIORITY",
+          "schedules": [
+            {
+              "id": "sch-1",
+              "days": [
+                "MON",
+                "TUE",
+                "WED",
+                "THU",
+                "FRI"
+              ],
+              "startTime": "23:00",
+              "endTime": "06:00",
+              "enabled": true
+            }
+          ],
+          "departure": {
+            "enabled": true,
+            "days": [
+              "MON",
+              "TUE",
+              "WED",
+              "THU",
+              "FRI"
+            ],
+            "time": "07:30",
+            "climate": {
+              "on": true,
+              "tempMode": "SET",
+              "setTempF": 70,
+              "frontDefrost": true,
+              "rearDefrost": false,
+              "heatedSteeringWheel": false,
+              "heatedSeats": 0
+            }
+          }
+        },
+        "serviceRequests": [
+          {
+            "requestId": "srq-1c0131dc68aa",
+            "vin": "DLEV26AURA0000101",
+            "status": "CONFIRMED",
+            "serviceCenterId": "sc-415",
+            "preferredDate": "2026-11-27",
+            "dmsAppointmentId": "APT-50000010",
+            "createdAt": "2026-11-21T01:04:04.380066Z",
+            "channel": "CARE"
+          }
+        ]
+      },
+      {
+        "vin": "DLGS25SLACE000202",
+        "nickname": "Solace",
+        "model": "Solace",
+        "trim": "SEL · 2.5L",
+        "year": 2025,
+        "color": "Ember Red",
+        "powertrain": "ICE",
+        "imageKey": "sedan-ember-red",
+        "ownerUserId": "usr-1001",
+        "enrolledAt": "2026-11-21T00:28:36.737Z",
+        "dataPackId": "baseline",
+        "status": {
+          "vin": "DLGS25SLACE000202",
+          "powertrain": "ICE",
+          "updatedAt": "2026-11-21T14:15:14.175Z",
+          "locked": true,
+          "engineOn": false,
+          "connectivity": "ONLINE",
+          "climate": {
+            "on": false,
+            "tempMode": "SET",
+            "setTempF": 70,
+            "frontDefrost": false,
+            "rearDefrost": false,
+            "heatedSteeringWheel": false,
+            "heatedSeats": 0
+          },
+          "doors": {
+            "fl": "CLOSED",
+            "fr": "CLOSED",
+            "rl": "CLOSED",
+            "rr": "CLOSED",
+            "trunk": "CLOSED",
+            "hood": "CLOSED"
+          },
+          "windows": {
+            "fl": "CLOSED",
+            "fr": "CLOSED",
+            "rl": "CLOSED",
+            "rr": "CLOSED"
+          },
+          "fuelPct": 62,
+          "rangeMi": 318,
+          "tires": {
+            "flPsi": 35,
+            "frPsi": 35,
+            "rlPsi": 34,
+            "rrPsi": 35,
+            "lowWarning": false,
+            "lowWheels": []
+          },
+          "odometerMi": 27310,
+          "oilLifePct": 41,
+          "aux12vOk": true
+        },
+        "chargeSettings": null,
+        "serviceRequests": []
+      }
+    ],
+    "alerts": [
+      {
+        "id": "alr-d1ba67cd27f5",
+        "vin": "DLEV26AURA0000101",
+        "type": "SERVICE_DUE",
+        "severity": "INFO",
+        "title": "Service appointment confirmed",
+        "body": "2026-11-27 at Lakeside EV Center.",
+        "createdAt": "2026-11-21T01:04:04Z",
+        "read": false,
+        "userId": "usr-1001"
+      },
+      {
+        "id": "alr-3c3f919e6682",
+        "vin": "DLEV26AURA0000101",
+        "type": "DOOR_UNLOCKED",
+        "severity": "INFO",
+        "title": "Vehicle unlocked",
+        "body": "Aurora was unlocked.",
+        "createdAt": "2026-11-21T01:03:29Z",
+        "read": false,
+        "userId": "usr-1001"
+      },
+      {
+        "id": "alr-901",
+        "vin": "DLEV26AURA0000101",
+        "type": "CHARGE_COMPLETE",
+        "severity": "INFO",
+        "title": "Charge complete",
+        "body": "Aurora reached its 80% charge limit.",
+        "createdAt": "2026-10-02T06:12:00Z",
+        "read": false,
+        "userId": "usr-1001"
+      },
+      {
+        "id": "alr-900",
+        "vin": "DLGS25SLACE000202",
+        "type": "SERVICE_DUE",
+        "severity": "INFO",
+        "title": "Service due soon",
+        "body": "Solace is due for an oil change in 500 miles.",
+        "createdAt": "2026-09-30T09:00:00Z",
+        "read": true,
+        "userId": "usr-1001"
+      }
+    ],
+    "serviceCenters": [
+      {
+        "id": "sc-204",
+        "name": "Harborview Auto Service",
+        "address": "120 Marina Way, Harbor District",
+        "phone": "+1 555 0142",
+        "hours": "7am - 6pm"
+      },
+      {
+        "id": "sc-311",
+        "name": "Northgate Motors Service",
+        "address": "88 Northgate Parkway, Northgate",
+        "phone": "+1 555 0177",
+        "hours": "8am - 7pm"
+      },
+      {
+        "id": "sc-415",
+        "name": "Lakeside EV Center",
+        "address": "2210 Lakeshore Drive, Lakeside",
+        "phone": "+1 555 0195",
+        "hours": "7am - 5pm"
+      }
+    ],
+    "partial": false
+  }
+}

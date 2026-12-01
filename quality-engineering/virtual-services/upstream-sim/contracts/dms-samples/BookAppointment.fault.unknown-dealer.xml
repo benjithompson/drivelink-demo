@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DealerCode is not sc-204, sc-311 or sc-415.
+     HTTP 500, Content-Type: text/xml; charset=utf-8 -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <soap:Fault>
+      <faultcode>soap:Client</faultcode>
+      <faultstring>UnknownDealer</faultstring>
+      <detail>
+        <DmsFault xmlns="urn:dms:scheduling:v1">
+          <Code>UnknownDealer</Code>
+          <Message>Dealer sc-999 does not exist</Message>
+        </DmsFault>
+      </detail>
+    </soap:Fault>
+  </soap:Body>
+</soap:Envelope>

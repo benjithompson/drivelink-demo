@@ -1,0 +1,479 @@
+openapi: 3.1.0
+info:
+  title: care-bff API
+  version: 1.0.0
+  description: |
+    Owner: Customer Care team.
+
+    The API of the Care Console (ARCHITECTURE.md section 4, care-bff). The gateway routes `/care` to this service.
+    All calls except `GET /care/api/info` and `POST /care/api/session` need the session cookie `care_session`
+    (signed, HttpOnly, SameSite=Lax, path `/care`). Its value is the agent access token of identity-service.
+
+    Every call reads `X-Correlation-Id` (care-bff makes one when it is absent) and returns it.
+    care-bff sends `X-Correlation-Id` and `X-Scenario` unchanged to every downstream call,
+    and `X-Caller: care-bff` and `X-Actor: <agent userId>` to every internal call.
+
+    Errors use the RFC 9457 problem shape (`application/problem+json`).
+    Codes: `TOKEN_EXPIRED` (401), `INVALID_CREDENTIALS` (401), `FORBIDDEN` (403, not an agent),
+    `NOT_FOUND` (404), `INVALID_REQUEST` (400), `VEHICLE_OFFLINE` (409), `RATE_LIMITED` (429), `INTERNAL` (500, 502, 504).
+    `FORBIDDEN` is not in the code list of the public mobile API: the Care Console is internal.
+servers:
+  - url: http://localhost:8000
+    description: Gateway of a local environment
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      responses:
+        '200':
+          description: care-bff runs. care-bff has no data store, so `dependencies` is empty.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /care/:
+    get:
+      operationId: getConsole
+      description: |
+        Care Console 1.x (classic), the single-page app (static files). `GET /care` redirects here.
+        A/B routing (cookie `care_ui`, path `/care`, 30 days): `?ui=next` or `?ui=classic` sets the cookie and
+        redirects to that version; a `care_ui=next` cookie redirects to `/care/next/` (Care Console 2.0, served by
+        care-console-next through the gateway); without a cookie, `CARE_NEXT_PERCENT` decides.
+      parameters:
+        - name: ui
+          in: query
+          required: false
+          schema: { type: string, enum: [classic, next] }
+      responses:
+        '200':
+          description: index.html of classic
+          content:
+            text/html: {}
+        '302':
+          description: Redirect to the selected version (`/care/next/` or `/care/`). Can set the cookie `care_ui`.
+          headers:
+            Location: { schema: { type: string } }
+            Set-Cookie: { schema: { type: string } }
+  /care/api/info:
+    get:
+      operationId: getInfo
+      description: Public. The environment name for the badge on the sign-in page, and the Care Console versions.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, version, environment, uiVersions, nextPercent]
+                properties:
+                  service: { type: string, example: care-bff }
+                  version: { type: string }
+                  environment: { type: string, example: local }
+                  uiVersions:
+                    type: array
+                    description: The Care Console versions of the A/B test.
+                    items:
+                      type: object
+                      required: [id, label, path, servedBy, default]
+                      properties:
+                        id: { type: string, enum: [classic, next] }
+                        label: { type: string, example: Care Console 2.0 (next) }
+                        path: { type: string, example: /care/next/ }
+                        servedBy: { type: string, example: care-console-next }
+                        default: { type: boolean }
+                  nextPercent: { type: integer, minimum: 0, maximum: 100, description: CARE_NEXT_PERCENT }
+                  assignedUi: { type: string, nullable: true, enum: [classic, next, null], description: The care_ui cookie of the caller. }
+  /care/api/session:
+    post:
+      operationId: createSession
+      description: |
+        Agent sign-in. Calls identity `POST /v1/auth/token`, verifies the JWT with `JWT_SECRET`
+        and accepts only `role=AGENT`. Sets the `care_session` cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: 'Signed in. Set-Cookie care_session=...; Path=/care; HttpOnly; SameSite=Lax; Max-Age=<token lifetime>.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    get:
+      operationId: getSession
+      description: The signed-in agent. The Care Console calls it at start-up.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteSession
+      description: Sign-out. Clears the cookie.
+      responses:
+        '204': { description: Signed out }
+  /care/api/customers:
+    get:
+      operationId: searchCustomers
+      description: |
+        A 17-character VIN → vehicle `GET /internal/vehicles/{vin}`, then identity `GET /internal/customers/{ownerUserId}`.
+        An email → identity `GET /internal/customers?email=`. Other text (2 characters or more) → identity `GET /internal/customers?q=`.
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 254 } }
+      responses:
+        '200':
+          description: OK (an empty list when nothing matches)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [query, matchType, customers]
+                properties:
+                  query: { type: string }
+                  matchType: { type: string, enum: [VIN, EMAIL, TEXT] }
+                  customers:
+                    type: array
+                    maxItems: 25
+                    items: { $ref: '#/components/schemas/Customer' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /care/api/customers/{userId}:
+    get:
+      operationId: getCustomer360
+      description: |
+        Customer 360. Independent parts run in parallel; each part has its own timeout (`PART_TIMEOUT_MS`, default 3000).
+        A failed part is `{"error": "<part> unavailable (<reason>)", "status"?: <HTTP status>}` in its slot,
+        and `partial` is true. Only an unknown customer (identity 404) is a 404.
+        The CRM contact id comes from identity (`crmContactId`); when identity fails, care-bff uses `C-<userId>` (section 7.2).
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK, also when parts failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer360' }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /care/api/customers/{userId}/cases:
+    post:
+      operationId: logCase
+      description: CRM `POST /crm/v2/cases` with `channel=CARE` and the CRM contact of the customer.
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subject]
+              properties:
+                subject: { type: string, minLength: 1, maxLength: 200 }
+                description: { type: string, maxLength: 4000 }
+                vin: { $ref: '#/components/schemas/Vin' }
+      responses:
+        '201':
+          description: The CRM case
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CrmCase' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+  /care/api/vehicles/{vin}/commands:
+    post:
+      operationId: sendAgentCommand
+      description: |
+        Agent command: vehicle `POST /internal/vehicles/{vin}/commands` `{type}` with `X-Actor` (no PIN).
+        Then care-bff writes a CRM case note (`POST /crm/v2/cases`, channel `CARE`) on the contact of the owner.
+        A failed case note does not fail the command: `caseNote` is then `{"error": "..."}`.
+      parameters:
+        - $ref: '#/components/parameters/Vin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { type: string, enum: [LOCK, UNLOCK, START, STOP, HORN_LIGHTS, LIGHTS, CHARGE_START, CHARGE_STOP] }
+      responses:
+        '202':
+          description: Command accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [command, caseNote]
+                properties:
+                  command: { $ref: '#/components/schemas/Command' }
+                  caseNote: { $ref: '#/components/schemas/CaseNoteOrError' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /care/api/vehicles/{vin}/commands/{commandId}:
+    get:
+      operationId: getAgentCommand
+      description: |
+        Command polling for the Care Console. Not in ARCHITECTURE.md section 4.
+        care-bff calls vehicle `GET /internal/commands/{commandId}` (vehicle-service counts the polls).
+        A command of another VIN is a 404. care-bff does not return tspCommandId, pollCount and dataPackId.
+      parameters:
+        - $ref: '#/components/parameters/Vin'
+        - { name: commandId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Command' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /care/api/vehicles/{vin}/charge-settings:
+    put:
+      operationId: updateChargeSettings
+      description: |
+        care-bff reads the current settings (charging `GET`), merges the body into them, and sends the result
+        with charging `PUT /internal/vehicles/{vin}/charge-settings`. Then it writes a CRM case note.
+      parameters:
+        - $ref: '#/components/parameters/Vin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                acTargetPct: { type: integer, minimum: 50, maximum: 100, multipleOf: 10 }
+                dcTargetPct: { type: integer, minimum: 50, maximum: 100, multipleOf: 10 }
+                schedules: { type: array, items: { type: object } }
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [chargeSettings, caseNote]
+                properties:
+                  chargeSettings: { type: object, description: ChargeSettings of the public contract }
+                  caseNote: { $ref: '#/components/schemas/CaseNoteOrError' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /care/api/vehicles/{vin}/service-requests:
+    post:
+      operationId: bookService
+      description: aftersales `POST /internal/vehicles/{vin}/service-requests` with `X-Actor`. aftersales sets `channel=CARE`.
+      parameters:
+        - $ref: '#/components/parameters/Vin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [serviceCenterId, preferredDate]
+              properties:
+                serviceCenterId: { type: string, example: sc-415 }
+                preferredDate: { type: string, format: date }
+                itemIds: { type: array, items: { type: string } }
+                notes: { type: string, maxLength: 500 }
+      responses:
+        '201':
+          description: Created after the DMS call
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId, status]
+                properties:
+                  requestId: { type: string }
+                  status: { type: string, enum: [REQUESTED, CONFIRMED, DECLINED] }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    Vin:
+      name: vin
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Vin' }
+  responses:
+    Problem:
+      description: RFC 9457 problem
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Vin:
+      type: string
+      pattern: '^[A-HJ-NPR-Z0-9]{17}$'
+      example: DLEV26AURA0000101
+    Health:
+      type: object
+      required: [status, service, version, dependencies]
+      properties:
+        status: { type: string, enum: [UP, DOWN] }
+        service: { type: string }
+        version: { type: string }
+        dependencies: { type: object }
+    Agent:
+      type: object
+      required: [userId, name, email, role]
+      properties:
+        userId: { type: string }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [AGENT] }
+    Session:
+      type: object
+      required: [agent, expiresAt, environment]
+      properties:
+        agent: { $ref: '#/components/schemas/Agent' }
+        expiresAt: { type: string, format: date-time }
+        environment: { type: string }
+    Customer:
+      type: object
+      required: [userId, email, name, role]
+      properties:
+        userId: { type: string }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [CUSTOMER, AGENT] }
+        crmContactId: { type: string }
+        createdAt: { type: string, format: date-time }
+        matchedVin: { type: string, description: Only for a VIN search }
+    SlotError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, example: CRM unavailable (HTTP 503) }
+        status: { type: integer, description: HTTP status of the failed call, when there was one }
+        invalid:
+          type: array
+          items: { type: string }
+          description: Only for a rejected answer (batteryInsights). One entry per value that broke the contract.
+    Command:
+      type: object
+      required: [commandId, type, status]
+      properties:
+        commandId: { type: string }
+        type: { type: string }
+        status: { type: string, enum: [QUEUED, PENDING, SUCCEEDED, FAILED] }
+        reason: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CrmCase:
+      type: object
+      required: [caseNumber, contactId, subject, status]
+      properties:
+        caseNumber: { type: string, example: CS-10442 }
+        contactId: { type: string }
+        subject: { type: string }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+    CaseNoteOrError:
+      oneOf:
+        - $ref: '#/components/schemas/CrmCase'
+        - $ref: '#/components/schemas/SlotError'
+    Vehicle360:
+      type: object
+      description: Registry data of vehicle-service, plus the per-vehicle parts.
+      required: [vin, powertrain]
+      properties:
+        vin: { $ref: '#/components/schemas/Vin' }
+        nickname: { type: string }
+        model: { type: string }
+        trim: { type: string }
+        year: { type: integer }
+        powertrain: { type: string, enum: [EV, ICE] }
+        status:
+          oneOf:
+            - { type: object, description: VehicleStatus of the public contract }
+            - $ref: '#/components/schemas/SlotError'
+        chargeSettings:
+          description: null for an ICE car (care-bff does not call charging-service for it)
+          oneOf:
+            - { type: 'null' }
+            - { type: object, description: ChargeSettings of the public contract }
+            - $ref: '#/components/schemas/SlotError'
+        serviceRequests:
+          oneOf:
+            - { type: array, items: { type: object } }
+            - $ref: '#/components/schemas/SlotError'
+        batteryInsights:
+          description: |
+            From battery-insights-service (Vehicle Data team, in development; vehicle-data/contracts/battery-insights/).
+            null for an ICE car. care-bff checks every value against that contract: an answer with a value that is
+            not possible becomes a SlotError with `invalid` (one entry per broken value), and no value reaches the console.
+          oneOf:
+            - { type: 'null' }
+            - $ref: '#/components/schemas/BatteryInsights'
+            - $ref: '#/components/schemas/SlotError'
+    BatteryInsights:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [READY, COMPUTING] }
+        retryAfterS: { type: integer, nullable: true, description: Only for COMPUTING }
+        stateOfHealthPct: { type: number, minimum: 0, maximum: 100 }
+        fullChargeRangeMi: { type: number, minimum: 0, maximum: 1000 }
+        rangeConfidence: { type: string, enum: [LOW, MEDIUM, HIGH] }
+        degradationPctPerYear: { type: number, minimum: 0, maximum: 100 }
+        computedAt: { type: string, format: date-time }
+        modelVersion: { type: string, nullable: true }
+        stale: { type: boolean, description: true when computedAt is older than 7 days }
+    Customer360:
+      type: object
+      required: [userId, customer, crmContact, crmCases, vehicles, alerts, serviceCenters, partial]
+      properties:
+        userId: { type: string }
+        customer:
+          oneOf:
+            - $ref: '#/components/schemas/Customer'
+            - $ref: '#/components/schemas/SlotError'
+        crmContact:
+          oneOf:
+            - { type: object, description: 'CRM contact: id, externalId, email, firstName, lastName, phone, tier, lifetimeValueUsd, createdAt' }
+            - $ref: '#/components/schemas/SlotError'
+        crmCases:
+          oneOf:
+            - { type: array, items: { $ref: '#/components/schemas/CrmCase' } }
+            - $ref: '#/components/schemas/SlotError'
+        vehicles:
+          oneOf:
+            - { type: array, items: { $ref: '#/components/schemas/Vehicle360' } }
+            - $ref: '#/components/schemas/SlotError'
+        alerts:
+          oneOf:
+            - { type: array, items: { type: object } }
+            - $ref: '#/components/schemas/SlotError'
+        serviceCenters:
+          description: aftersales `GET /internal/service-centers`, for the "Book service" form
+          oneOf:
+            - { type: array, items: { type: object } }
+            - $ref: '#/components/schemas/SlotError'
+        partial: { type: boolean, description: True when one or more slots hold an error }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string }

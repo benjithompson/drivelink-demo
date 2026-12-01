@@ -1,0 +1,423 @@
+{
+  "$comment": "The manifest of the Perfectum demo. Demo Control reads it (demo-control: control/demo_manifests.py) and draws the generic admin panels from it. The control/ folder holds the parts that are special to this demo: the diagram, the page module and the server plug-in. No URL, key or token goes in this file: the repository is public.",
+  "id": "perfectum",
+  "name": "Perfectum",
+  "short": "Perfectum",
+  "tagline": "Perfectum MaiChart (web patient portal) and the Perfectum app (Android), on one Patient API",
+  "env": {
+    "flag": "--perfectum",
+    "stateKey": "PERFECTUM",
+    "services": [
+      "perfectum-api"
+    ],
+    "health": "/perfectum/api/v1/health",
+    "apiBase": "/perfectum/api/v1",
+    "about": "The Patient API of the third demo. Turn it on so that a Demo App can use this environment as its local service. It shares the gateway and Postgres with DriveLink.",
+    "onConfirm": "This builds one image and starts the Patient API in this environment. The gateway restarts for a few seconds. It takes one to two minutes.",
+    "offConfirm": "perfectum-api stops and the gateway drops the /perfectum/api route. The database stays in Postgres. A Demo App that uses this environment as its local service gets errors.",
+    "seams": [
+      {
+        "key": "api",
+        "flag": "--perfectum-api",
+        "stateKey": "PERFECTUM_API_MODE",
+        "default": "services",
+        "title": "Patient API",
+        "what": "What the Demo Apps reach through the gateway of this environment.",
+        "why": "Switch it to virtual to test the Demo Apps against the stateful cloud data, with the environment still in the path.",
+        "opts": [
+          {
+            "v": "services",
+            "name": "Real",
+            "desc": "perfectum-api answers, with the Demo Patients in Postgres."
+          },
+          {
+            "v": "virtual",
+            "name": "Virtual",
+            "desc": "perfectum-patient-api answers, with the state of the cloud service.",
+            "vs": [
+              "patient-api"
+            ]
+          }
+        ]
+      }
+    ],
+    "compose": [
+      "../../platform/environments/compose.perfectum.yml"
+    ],
+    "vars": [
+      {
+        "key": "PERFECTUM_API_VIRTUAL_URL",
+        "when": {
+          "api": "virtual"
+        },
+        "secret": "PERFECTUM_API_VS_URL",
+        "else": ""
+      }
+    ],
+    "summary": [
+      "  Perfectum      {gw}/perfectum/api/v1  (patient api {seam:api})",
+      "    Patients     tmorgan (Taylor Morgan) and 9 more / Demo2026!, code 123456"
+    ]
+  },
+  "virtualServices": [
+    {
+      "key": "patient-api",
+      "name": "perfectum-patient-api",
+      "id": 376694,
+      "node": "pvs",
+      "group": "Patient API",
+      "for": "The Perfectum Patient API /perfectum/api, for both Demo Apps",
+      "contract": "contracts/patient-api.openapi.json",
+      "urlSecret": "PERFECTUM_API_VS_URL"
+    }
+  ],
+  "tests": [
+    {
+      "key": "conformance-env",
+      "title": "Conformance suite · {env}",
+      "type": "conformance",
+      "needs": "env",
+      "desc": "23 pytest checks of the Patient API contract against perfectum-api in this environment: sign-in, record, refill, book, cancel, read, reset. It uses Demo Patient shart.",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "conformance"
+      ],
+      "cwd": "virtual-services",
+      "envVars": {
+        "PERFECTUM_API_URL": "{gateway}/perfectum/api/v1"
+      },
+      "timeout": 600
+    },
+    {
+      "key": "conformance-cloud",
+      "title": "Conformance suite · cloud service",
+      "type": "conformance",
+      "needs": "vs:patient-api",
+      "desc": "The same 23 checks against the virtual service perfectum-patient-api. About 11 s. It changes only Demo Patient shart.",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "conformance"
+      ],
+      "cwd": "virtual-services",
+      "envVars": {
+        "PERFECTUM_API_URL": "{vs:patient-api}/perfectum/api/v1"
+      },
+      "timeout": 600
+    }
+  ],
+  "resets": [
+    {
+      "key": "reseed",
+      "title": "Reseed",
+      "type": "reset",
+      "needs": "vs:patient-api",
+      "bzmKey": true,
+      "lock": "vs:patient-api",
+      "label": "Reseed the cloud service",
+      "desc": "build.py reset: the seed date of the cloud service moves to today and all 10 Demo Patients reset. 30 to 45 s.",
+      "confirm": "This moves the seed date to today and resets all 10 Demo Patients in the cloud service: every refill, booking, cancellation and read mark that a run made goes away. It takes 30 to 45 seconds. Run it when you need fresh seed dates. Demo Apps that use This browser, This phone or a local service do not change.",
+      "run": [
+        "python3",
+        "build.py",
+        "reset"
+      ],
+      "cwd": "virtual-services",
+      "timeout": 300
+    }
+  ],
+  "commands": [
+    {
+      "key": "reset-patients",
+      "title": "Reset Demo Patients",
+      "type": "reset",
+      "desc": "Signs in as each chosen Demo Patient and calls its reset: no refill requests, the seed appointments and the seed messages. The seed date stays. About 1 s for each patient.",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "reset-patients",
+        "--target",
+        "{param:target}",
+        "--patient",
+        "{param:patient}"
+      ],
+      "envVars": {
+        "PERFECTUM_LOCAL_URL": "{gateway?}/perfectum/api/v1",
+        "PERFECTUM_CLOUD_URL": "{vs?:patient-api}/perfectum/api/v1"
+      },
+      "params": [
+        {
+          "key": "target",
+          "label": "Where to reset",
+          "options": [
+            "cloud",
+            "env"
+          ]
+        },
+        {
+          "key": "patient",
+          "label": "Demo Patient",
+          "options": [
+            "all",
+            "tmorgan",
+            "jellis",
+            "cnguyen",
+            "rpatel",
+            "mbrooks",
+            "achen",
+            "qramirez",
+            "dkowalski",
+            "jokoro",
+            "shart"
+          ]
+        }
+      ],
+      "timeout": 300
+    },
+    {
+      "key": "web-start",
+      "title": "Start the Web Demo App (build, then serve on port 3100)",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:start"
+      ],
+      "timeout": 600
+    },
+    {
+      "key": "web-stop",
+      "title": "Stop the Web Demo App",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:stop"
+      ],
+      "timeout": 120
+    },
+    {
+      "key": "web-tunnel",
+      "title": "Open the tunnel of the Web Demo App",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:tunnel"
+      ],
+      "timeout": 300
+    },
+    {
+      "key": "web-tunnel-stop",
+      "title": "Close the tunnel of the Web Demo App",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:tunnel:stop"
+      ],
+      "timeout": 120
+    },
+    {
+      "key": "web-source",
+      "title": "Web Demo App data source",
+      "type": "web",
+      "lock": "pf:web",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "web-source",
+        "--source",
+        "{param:source}",
+        "--restart",
+        "{param:restart}"
+      ],
+      "envVars": {
+        "PERFECTUM_WEBAPP_DIR": "{local:PERFECTUM_WEBAPP_DIR}",
+        "PERFECTUM_LOCAL_URL": "{gateway?}/perfectum/api/v1",
+        "PERFECTUM_CLOUD_URL": "{vs?:patient-api}/perfectum/api/v1"
+      },
+      "params": [
+        {
+          "key": "source",
+          "label": "Data source",
+          "options": [
+            "browser",
+            "local",
+            "cloud"
+          ]
+        },
+        {
+          "key": "restart",
+          "label": "Restart the server",
+          "options": [
+            "no",
+            "yes"
+          ],
+          "default": "no"
+        }
+      ],
+      "timeout": 600
+    },
+    {
+      "key": "mobile-install",
+      "title": "Install the Android Demo App on the emulator",
+      "type": "mobile",
+      "lock": "pf:mobile",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "mobile-install",
+        "--source",
+        "{param:source}"
+      ],
+      "envVars": {
+        "PERFECTUM_MOBILEAPP_DIR": "{local:PERFECTUM_MOBILEAPP_DIR}",
+        "PERFECTUM_LOCAL_PORT": "{gatewayPort?}"
+      },
+      "params": [
+        {
+          "key": "source",
+          "label": "Data source of a fresh install",
+          "options": [
+            "Device",
+            "Local",
+            "Cloud"
+          ]
+        }
+      ],
+      "timeout": 1200
+    },
+    {
+      "key": "mobile-build",
+      "title": "Build the Android Demo App for Perfecto",
+      "type": "mobile",
+      "lock": "pf:mobile",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "mobile-build",
+        "--source",
+        "{param:source}"
+      ],
+      "envVars": {
+        "PERFECTUM_MOBILEAPP_DIR": "{local:PERFECTUM_MOBILEAPP_DIR}",
+        "PERFECTUM_LOCAL_PORT": "{gatewayPort?}"
+      },
+      "params": [
+        {
+          "key": "source",
+          "label": "Data source of a fresh install",
+          "options": [
+            "Device",
+            "Local",
+            "Cloud"
+          ]
+        }
+      ],
+      "timeout": 1200
+    },
+    {
+      "key": "mobile-upload",
+      "title": "Upload the Android Demo App to Perfecto as perfectum-maichart.apk",
+      "type": "mobile",
+      "lock": "pf:mobile",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "upload"
+      ],
+      "envVars": {
+        "SECRETS_DIR": "{secretsDir}",
+        "PERFECTUM_PERFECTO_FOLDER": "{local?:PERFECTUM_PERFECTO_FOLDER}"
+      },
+      "timeout": 900
+    }
+  ],
+  "accounts": {
+    "title": "Demo Patients",
+    "note": "10 fictional Demo Patients. Password Demo2026!, code 123456. The Perfecto scenarios use tmorgan.",
+    "rows": [
+      [
+        "Taylor Morgan",
+        "tmorgan"
+      ],
+      [
+        "Jordan Ellis",
+        "jellis"
+      ],
+      [
+        "Casey Nguyen",
+        "cnguyen"
+      ],
+      [
+        "Riley Patel",
+        "rpatel"
+      ],
+      [
+        "Morgan Brooks",
+        "mbrooks"
+      ],
+      [
+        "Avery Chen",
+        "achen"
+      ],
+      [
+        "Quinn Ramirez",
+        "qramirez"
+      ],
+      [
+        "Drew Kowalski",
+        "dkowalski"
+      ],
+      [
+        "Jamie Okoro",
+        "jokoro"
+      ],
+      [
+        "Skyler Hart · conformance suite",
+        "shart"
+      ]
+    ]
+  },
+  "perfecto": {
+    "title": "AI tests of the Web Demo App",
+    "desc": "Three plain-language scenarios in Perforce Autonomous Testing: sign in with two-step verification, request a refill, schedule an appointment. The browser opens the tunnel address in step 1. Reset the Demo Patients before a run: the scenarios do not reset.",
+    "suites": [
+      {
+        "name": "Perfectum MaiChart – Core Flows"
+      }
+    ],
+    "autonomous": "https://demo.autonomous-testing.perforce.com"
+  },
+  "control": {
+    "server": "control/server.py",
+    "scripts": [
+      "control/map.js",
+      "control/module.js"
+    ]
+  }
+}

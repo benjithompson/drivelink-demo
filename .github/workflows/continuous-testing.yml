@@ -9,7 +9,7 @@ name: Continuous testing
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**"]
+    paths-ignore: ["**.md", "**/docs/**"]
   workflow_dispatch:
     inputs:
       mobile:
@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/ci/api_monitoring.py
+      - run: python3 quality-engineering/api-tests/ci/api_monitoring.py
         env:
           BZM_APITEST_TRIGGER_URL: ${{ secrets.BZM_APITEST_TRIGGER_URL }}
           BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
@@ -49,7 +49,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/ci/pat_suite.py
+      - run: python3 mobile/tests/ci/pat_suite.py
         env:
           PAT_AUTHORIZATION: ${{ secrets.PAT_AUTHORIZATION }}
           PAT_CLOUD: ${{ vars.PAT_CLOUD }}
@@ -65,7 +65,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/ci/blazemeter_load.py
+      - run: python3 quality-engineering/performance/ci/blazemeter_load.py
         env:
           BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
           BLAZEMETER_API_KEY_SECRET: ${{ secrets.BLAZEMETER_API_KEY_SECRET }}

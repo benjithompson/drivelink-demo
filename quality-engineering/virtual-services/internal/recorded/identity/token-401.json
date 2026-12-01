@@ -1,0 +1,12 @@
+{
+  "status": 401,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://drivelink.test/problems/invalid-credentials",
+    "title": "Sign-in failed",
+    "status": 401,
+    "code": "INVALID_CREDENTIALS",
+    "detail": "The email or password is not correct.",
+    "correlationId": "rec-1"
+  }
+}

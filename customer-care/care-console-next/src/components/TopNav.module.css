@@ -1,0 +1,132 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--cn-brand);
+  color: #e6f4f1;
+  box-shadow: 0 2px 0 var(--cn-brand-deep);
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 12px;
+  top: 8px;
+  padding: 6px 10px;
+  background: #fff;
+  color: var(--cn-brand);
+  border-radius: 6px;
+}
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: var(--cn-max);
+  height: 60px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--cn-font-display);
+  font-size: 1.05rem;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--cn-teal);
+  color: #d7fff8;
+}
+.product {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.nav ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 14px;
+  color: #cde7e2;
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.link:hover {
+  color: #fff;
+}
+.active {
+  color: #fff;
+  border-bottom-color: #5eead4;
+}
+.count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.env,
+.scenario {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.envInfo { background: #134e4a; color: #99f6e4; border: 1px solid #2dd4bf55; }
+.envCaution { background: #78350f; color: #fde68a; }
+.envDanger { background: #7f1d1d; color: #fecaca; }
+.scenario { background: var(--cn-amber); color: #fff; }
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fef3c7;
+  color: var(--cn-brand);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.out {
+  padding: 6px 14px;
+  border: 1.5px solid #5eead477;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.out:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

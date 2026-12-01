@@ -1,0 +1,193 @@
+openapi: 3.0.3
+info:
+  title: CRM — contacts and cases (stand-in contract)
+  version: 1.0.0
+  description: |
+    Owner: Quality Engineering. Source of truth: ARCHITECTURE.md section 7.2.
+    The BlazeMeter virtual service `drivelink-crm` and `upstream-sim` implement this contract.
+
+    Scenario (request header `X-Scenario`): `crm-unavailable` → every CRM call returns `503`.
+servers:
+  - url: http://upstream-sim:8080
+security:
+  - crmBearer: []
+paths:
+  /crm/v2/contacts:
+    post:
+      operationId: createContact
+      parameters: [{ $ref: '#/components/parameters/Scenario' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactRequest' }
+            example:
+              externalId: usr-1001
+              email: alex.rivera@drivelink.test
+              firstName: Alex
+              lastName: Rivera
+              phone: '+1 555 0100'
+              tier: GOLD
+              marketingOptIn: false
+      responses:
+        '201':
+          description: Created. The id is `C-<externalId>`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contact' }
+              example:
+                id: C-usr-1001
+                externalId: usr-1001
+                email: alex.rivera@drivelink.test
+                firstName: Alex
+                lastName: Rivera
+                phone: '+1 555 0100'
+                tier: GOLD
+                marketingOptIn: false
+                lifetimeValueUsd: 0
+                createdAt: '2026-10-01T08:00:00.000Z'
+        '400': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /crm/v2/contacts/{id}:
+    get:
+      operationId: getContact
+      parameters: [{ $ref: '#/components/parameters/ContactId' }, { $ref: '#/components/parameters/Scenario' }]
+      responses:
+        '200':
+          description: Contact
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Contact' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteContact
+      summary: Delete the contact and its cases. Idempotent.
+      parameters: [{ $ref: '#/components/parameters/ContactId' }, { $ref: '#/components/parameters/Scenario' }]
+      responses:
+        '204': { description: Deleted (also when the id is unknown) }
+        '503': { $ref: '#/components/responses/Problem' }
+  /crm/v2/contacts/{id}/cases:
+    get:
+      operationId: listContactCases
+      parameters: [{ $ref: '#/components/parameters/ContactId' }, { $ref: '#/components/parameters/Scenario' }]
+      responses:
+        '200':
+          description: Cases of the contact, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Case' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+  /crm/v2/cases:
+    post:
+      operationId: createCase
+      parameters: [{ $ref: '#/components/parameters/Scenario' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CaseRequest' }
+            example:
+              contactId: C-usr-1001
+              subject: Remote unlock by agent
+              description: Customer locked out at the mall. Agent sent UNLOCK.
+              channel: CARE
+              vin: DLEV26AURA0000101
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Case' }
+              example:
+                caseNumber: CS-100001
+                contactId: C-usr-1001
+                subject: Remote unlock by agent
+                status: NEW
+                createdAt: '2026-10-02T17:01:00.000Z'
+                description: Customer locked out at the mall. Agent sent UNLOCK.
+                channel: CARE
+                vin: DLEV26AURA0000101
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '503': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    crmBearer: { type: http, scheme: bearer }
+  parameters:
+    ContactId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, description: 'C-<externalId>' }
+    Scenario:
+      name: X-Scenario
+      in: header
+      required: false
+      schema: { type: string, enum: [crm-unavailable] }
+  responses:
+    Problem:
+      description: Error (RFC 9457 problem)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    ContactRequest:
+      type: object
+      required: [externalId, email]
+      properties:
+        externalId: { type: string }
+        email: { type: string, format: email }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string, nullable: true }
+        tier: { type: string, nullable: true }
+        marketingOptIn: { type: boolean }
+    Contact:
+      type: object
+      required: [id, externalId, email, lifetimeValueUsd, createdAt]
+      properties:
+        id: { type: string }
+        externalId: { type: string }
+        email: { type: string }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        tier: { type: string, nullable: true }
+        marketingOptIn: { type: boolean }
+        lifetimeValueUsd: { type: number }
+        createdAt: { type: string, format: date-time }
+    CaseRequest:
+      type: object
+      required: [contactId, subject]
+      properties:
+        contactId: { type: string }
+        subject: { type: string }
+        description: { type: string }
+        channel: { type: string, example: CARE }
+        vin: { type: string, nullable: true }
+    Case:
+      type: object
+      required: [caseNumber, contactId, subject, status, createdAt]
+      properties:
+        caseNumber: { type: string, description: 'CS-<digits>' }
+        contactId: { type: string }
+        subject: { type: string }
+        status: { type: string, enum: [NEW] }
+        createdAt: { type: string, format: date-time }
+        description: { type: string, nullable: true, description: Echo of the request. Optional for stand-ins. }
+        channel: { type: string, nullable: true, description: Echo of the request. Optional for stand-ins. }
+        vin: { type: string, nullable: true, description: Echo of the request. Optional for stand-ins. }
+    Problem:
+      type: object
+      required: [code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string }

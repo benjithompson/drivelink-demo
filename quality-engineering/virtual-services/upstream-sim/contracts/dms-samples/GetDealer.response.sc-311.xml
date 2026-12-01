@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTP 200, Content-Type: text/xml; charset=utf-8 -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetDealerResponse xmlns="urn:dms:scheduling:v1">
+      <DealerCode>sc-311</DealerCode>
+      <Name>Northgate Motors Service</Name>
+      <Address>88 Northgate Parkway, Northgate</Address>
+      <Phone>+1 555 0177</Phone>
+      <Hours>8am - 7pm</Hours>
+    </GetDealerResponse>
+  </soap:Body>
+</soap:Envelope>

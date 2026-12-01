@@ -1,0 +1,57 @@
+# Shared data stores and the event bus of one DriveLink environment.
+# Owner: Platform Engineering. Each service owns its own database, Mongo database or Redis index.
+name: ${ENV_NAME:-drivelink}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: platform
+    volumes:
+      - ./infra/postgres-init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    ports: ["${PG_HOST_PORT:-0}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U platform"]
+      interval: 3s
+      retries: 30
+
+  mongo:
+    image: mongo:7
+    command: ["--quiet", "--logpath", "/dev/null"]
+    volumes: [mongodata:/data/db]
+    ports: ["${MONGO_HOST_PORT:-0}:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping:1}).ok"]
+      interval: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_HOST_PORT:-0}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 30
+
+  kafka:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://kafka:9092,external://localhost:${KAFKA_HOST_PORT:-19092}
+    ports: ["${KAFKA_HOST_PORT:-19092}:19092"]
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  pgdata:
+  mongodata:

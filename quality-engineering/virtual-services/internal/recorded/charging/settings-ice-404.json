@@ -1,0 +1,12 @@
+{
+  "status": 404,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://drivelink.test/problems/not-supported",
+    "title": "Not supported",
+    "status": 404,
+    "detail": "This vehicle does not support charging.",
+    "code": "NOT_FOUND",
+    "correlationId": "rec-1"
+  }
+}

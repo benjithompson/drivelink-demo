@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- POST /dms/ServiceScheduling.svc
+     Content-Type: text/xml; charset=utf-8
+     SOAPAction: "urn:dms:BookAppointment" -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <BookAppointmentRequest xmlns="urn:dms:scheduling:v1">
+      <Vin>DLEV26AURA0000101</Vin>
+      <DealerCode>sc-204</DealerCode>
+      <RequestedDate>2026-12-01</RequestedDate>
+      <Concern>Annual service and cabin air filter</Concern>
+      <CustomerRef>usr-1001</CustomerRef>
+    </BookAppointmentRequest>
+  </soap:Body>
+</soap:Envelope>

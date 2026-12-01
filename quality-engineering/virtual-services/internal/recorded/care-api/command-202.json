@@ -1,0 +1,23 @@
+{
+  "status": 202,
+  "contentType": "application/json",
+  "body": {
+    "command": {
+      "commandId": "cmd-51d3730d",
+      "type": "LOCK",
+      "status": "QUEUED",
+      "createdAt": "2026-11-21T14:15:16.404Z",
+      "updatedAt": "2026-11-21T14:15:16.404Z"
+    },
+    "caseNote": {
+      "caseNumber": "CS-100024",
+      "contactId": "C-usr-1001",
+      "subject": "Agent command LOCK",
+      "status": "NEW",
+      "createdAt": "2026-11-21T14:15:16.427Z",
+      "description": "Agent Casey Morgan (usr-9001) sent the LOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-51d3730d, status QUEUED.",
+      "channel": "CARE",
+      "vin": "DLEV26AURA0000101"
+    }
+  }
+}

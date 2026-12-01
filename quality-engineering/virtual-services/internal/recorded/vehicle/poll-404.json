@@ -1,0 +1,12 @@
+{
+  "status": 404,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://drivelink.test/problems/not-found",
+    "title": "Not found",
+    "status": 404,
+    "code": "NOT_FOUND",
+    "detail": "No command with this id on the account.",
+    "correlationId": "rec-1"
+  }
+}

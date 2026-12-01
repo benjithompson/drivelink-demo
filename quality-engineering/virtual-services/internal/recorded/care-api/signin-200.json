@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "agent": {
+      "userId": "usr-9001",
+      "name": "Casey Morgan",
+      "email": "agent@drivelink.test",
+      "role": "AGENT"
+    },
+    "expiresAt": "2026-11-21T15:15:16.000Z",
+    "environment": "drivelink"
+  }
+}

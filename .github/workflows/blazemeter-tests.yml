@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/ci/api_monitoring.py
+      - run: python3 quality-engineering/api-tests/ci/api_monitoring.py
         env:
           BZM_APITEST_TRIGGER_URL: ${{ secrets.BZM_APITEST_TRIGGER_URL }}
           BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
@@ -60,7 +60,7 @@ jobs:
           testID: ${{ matrix.test_id }}
           totalUsers: "2"
           rampUp: "1"
-          duration: "2"
+          duration: "3" # total time: the action holds for duration minus rampUp (1 min ramp-up + 2 min hold)
           continuePipeline: "false" # wait for the test to end; fail the job if the failure criteria fail
           showTailLog: "false"
           reportName: "${{ matrix.name }} · GitHub run ${{ github.run_number }}"

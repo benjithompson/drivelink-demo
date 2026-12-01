@@ -1,0 +1,22 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.good { color: var(--cn-good); background: var(--cn-good-soft); }
+.caution { color: var(--cn-caution); background: var(--cn-caution-soft); }
+.danger { color: var(--cn-danger); background: var(--cn-danger-soft); }
+.info { color: var(--cn-info); background: var(--cn-info-soft); }
+.plain { color: var(--cn-plain); background: var(--cn-plain-soft); }

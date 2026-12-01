@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "id": "alr-d1ba67cd27f5",
+      "vin": "DLEV26AURA0000101",
+      "type": "SERVICE_DUE",
+      "severity": "INFO",
+      "title": "Service appointment confirmed",
+      "body": "2026-11-27 at Lakeside EV Center.",
+      "createdAt": "2026-11-21T01:04:04Z",
+      "read": false,
+      "userId": "usr-1001"
+    },
+    {
+      "id": "alr-3c3f919e6682",
+      "vin": "DLEV26AURA0000101",
+      "type": "DOOR_UNLOCKED",
+      "severity": "INFO",
+      "title": "Vehicle unlocked",
+      "body": "Aurora was unlocked.",
+      "createdAt": "2026-11-21T01:03:29Z",
+      "read": false,
+      "userId": "usr-1001"
+    },
+    {
+      "id": "alr-901",
+      "vin": "DLEV26AURA0000101",
+      "type": "CHARGE_COMPLETE",
+      "severity": "INFO",
+      "title": "Charge complete",
+      "body": "Aurora reached its 80% charge limit.",
+      "createdAt": "2026-10-02T06:12:00Z",
+      "read": false,
+      "userId": "usr-1001"
+    },
+    {
+      "id": "alr-900",
+      "vin": "DLGS25SLACE000202",
+      "type": "SERVICE_DUE",
+      "severity": "INFO",
+      "title": "Service due soon",
+      "body": "Solace is due for an oil change in 500 miles.",
+      "createdAt": "2026-09-30T09:00:00Z",
+      "read": true,
+      "userId": "usr-1001"
+    }
+  ]
+}

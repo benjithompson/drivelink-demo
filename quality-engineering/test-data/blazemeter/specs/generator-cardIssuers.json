@@ -1,0 +1,191 @@
+{
+ "api_version": 1,
+ "result": [
+  {
+   "code": "AMEX",
+   "lengthRanges": [
+    "15"
+   ],
+   "name": "American Express",
+   "key": "AMEX"
+  },
+  {
+   "code": "CHINAT",
+   "lengthRanges": [
+    "19"
+   ],
+   "name": "China T-Union",
+   "key": "CHINAT"
+  },
+  {
+   "code": "CHINAUNION",
+   "lengthRanges": [
+    "16-19"
+   ],
+   "name": "China UnionPay",
+   "key": "CHINAUNION"
+  },
+  {
+   "code": "DINNERSCLUBA",
+   "lengthRanges": [
+    "14-19"
+   ],
+   "name": "Diners Club International",
+   "key": "DINNERSCLUBA"
+  },
+  {
+   "code": "DINNERSCLUBB",
+   "lengthRanges": [
+    "16-19"
+   ],
+   "name": "Diners Club International",
+   "key": "DINNERSCLUBB"
+  },
+  {
+   "code": "DINNERSCLUBUS",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "Diners Club United States & Canada",
+   "key": "DINNERSCLUBUS"
+  },
+  {
+   "code": "DISCOVERCARD",
+   "lengthRanges": [
+    "16-19"
+   ],
+   "name": "Discover Card",
+   "key": "DISCOVERCARD"
+  },
+  {
+   "code": "UKRCARD",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "UkrCard",
+   "key": "UKRCARD"
+  },
+  {
+   "code": "RUPAY",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "RuPay",
+   "key": "RUPAY"
+  },
+  {
+   "code": "INTERPAYMENT",
+   "lengthRanges": [
+    "16-19"
+   ],
+   "name": "InterPayment",
+   "key": "INTERPAYMENT"
+  },
+  {
+   "code": "INSTAPAYMENT",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "InstaPayment",
+   "key": "INSTAPAYMENT"
+  },
+  {
+   "code": "JCB",
+   "lengthRanges": [
+    "16-19"
+   ],
+   "name": "JCB",
+   "key": "JCB"
+  },
+  {
+   "code": "MAESTROUK",
+   "lengthRanges": [
+    "12-19"
+   ],
+   "name": "Maestro UK",
+   "key": "MAESTROUK"
+  },
+  {
+   "code": "MAESTRO",
+   "lengthRanges": [
+    "12-19"
+   ],
+   "name": "Maestro",
+   "key": "MAESTRO"
+  },
+  {
+   "code": "DANKORT",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "Dankort",
+   "key": "DANKORT"
+  },
+  {
+   "code": "MIR",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "MIR",
+   "key": "MIR"
+  },
+  {
+   "code": "NPS",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "NPS Pridnestrovie",
+   "key": "NPS"
+  },
+  {
+   "code": "MASTERCARD",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "Mastercard",
+   "key": "MASTERCARD"
+  },
+  {
+   "code": "TROY",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "Troy",
+   "key": "TROY"
+  },
+  {
+   "code": "VISA",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "Visa",
+   "key": "VISA"
+  },
+  {
+   "code": "UATP",
+   "lengthRanges": [
+    "15"
+   ],
+   "name": "UATP",
+   "key": "UATP"
+  },
+  {
+   "code": "VERVE",
+   "lengthRanges": [
+    "16",
+    "19"
+   ],
+   "name": "Verve",
+   "key": "VERVE"
+  },
+  {
+   "code": "LANKAPAY",
+   "lengthRanges": [
+    "16"
+   ],
+   "name": "LankaPay",
+   "key": "LANKAPAY"
+  }
+ ],
+ "request_id": "738c372d"
+}

@@ -1,0 +1,32 @@
+# DriveLink gateway customer journey, Taurus config. Owner: Quality Engineering.
+# run-load.sh starts it with the pack CSV and the load settings:
+#   ./run-load.sh bzt
+# By hand (from quality-engineering/performance/gateway/, with build/pack.csv already made):
+#   bzt taurus-gateway.yaml -o modules.jmeter.path=$JMETER_HOME/bin/jmeter \
+#     -o scenarios.customer-journey.properties.data_file=$PWD/build/pack.csv
+# Taurus copies the JMX to its artifacts folder, so data_file must be an absolute path.
+included-configs:
+- thresholds.yml
+
+execution:
+- executor: jmeter
+  scenario: customer-journey
+  concurrency: 5
+  ramp-up: 30s
+  hold-for: 4m30s
+
+scenarios:
+  customer-journey:
+    script: customer-journey.jmx
+    properties:
+      gateway_protocol: http
+      gateway_host: localhost
+      gateway_port: 8000
+      data_file: build/pack.csv
+      think_time_ms: 5000
+      command_every: 5
+      scenario: default
+
+modules:
+  jmeter:
+    version: 5.6.3

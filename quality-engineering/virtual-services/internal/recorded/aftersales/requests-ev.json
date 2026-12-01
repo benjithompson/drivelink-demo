@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "requestId": "srq-1c0131dc68aa",
+      "vin": "DLEV26AURA0000101",
+      "status": "CONFIRMED",
+      "serviceCenterId": "sc-415",
+      "preferredDate": "2026-11-27",
+      "dmsAppointmentId": "APT-50000010",
+      "createdAt": "2026-11-21T01:04:04.380066Z",
+      "channel": "CARE"
+    }
+  ]
+}

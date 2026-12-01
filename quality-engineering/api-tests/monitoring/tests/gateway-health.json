@@ -1,0 +1,84 @@
+{
+  "name": "Gateway health",
+  "description": "GET /v1/health on the public gateway is 200 and UP, and the gateway rejects a call with no token. Owner: Quality Engineering. Managed by quality-engineering/api-tests/monitoring/sync.py; edit the JSON file, not the UI.",
+  "environment": {
+    "name": "gateway",
+    "initial_variables": {
+      "gatewayUrl": "${env:GATEWAY_PUBLIC_URL}"
+    },
+    "verify_ssl": true,
+    "preserve_cookies": false
+  },
+  "schedules": [
+    {
+      "interval": "5m",
+      "note": "sync.py: gateway health every 5 min"
+    }
+  ],
+  "steps": [
+    {
+      "step_type": "request",
+      "note": "Health: 200 and UP",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/health",
+      "headers": {
+        "Accept": [
+          "application/json"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 200
+        },
+        {
+          "source": "response_json",
+          "property": "status",
+          "comparison": "equal",
+          "value": "UP"
+        },
+        {
+          "source": "response_time",
+          "comparison": "is_less_than",
+          "value": 2000
+        },
+        {
+          "source": "response_headers",
+          "property": "X-Correlation-Id",
+          "comparison": "not_empty"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    },
+    {
+      "step_type": "request",
+      "note": "No token: 401 problem at the gateway",
+      "method": "GET",
+      "url": "{{gatewayUrl}}/v1/me",
+      "headers": {
+        "Accept": [
+          "application/json"
+        ]
+      },
+      "assertions": [
+        {
+          "source": "response_status",
+          "comparison": "equal_number",
+          "value": 401
+        },
+        {
+          "source": "response_headers",
+          "property": "Content-Type",
+          "comparison": "contains",
+          "value": "problem+json"
+        }
+      ],
+      "variables": [],
+      "scripts": [],
+      "before_scripts": []
+    }
+  ]
+}

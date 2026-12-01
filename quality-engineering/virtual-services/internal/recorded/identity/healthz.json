@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "status": "UP",
+    "service": "identity-service",
+    "version": "1.0.0",
+    "dependencies": {
+      "postgres": "UP",
+      "redis": "UP",
+      "kafka": "UP"
+    }
+  }
+}
