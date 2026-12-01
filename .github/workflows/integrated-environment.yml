@@ -8,6 +8,7 @@ name: Integrated environment
 #      - A short load test (JMeter, 10 users, 2 min, thresholds)
 #   3. Upload the reports and the service logs. Remove the environment.
 # The environment does not use BlazeMeter, Perfecto or any secret.
+# platform/bin/env runs the environment engine of Demo Control (the public repository demo-control).
 
 on:
   pull_request:
@@ -27,6 +28,8 @@ env:
   GATEWAY_PORT: "8000"
   GATEWAY_URL: http://localhost:8000
   JMETER_VERSION: "5.6.3"
+  DEMO_CONTROL_DIR: ${{ github.workspace }}/.demo-control
+  DEMO_DIRS: ${{ github.workspace }}/demos
 
 jobs:
   integrated:
@@ -35,6 +38,12 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Check out Demo Control
+        uses: actions/checkout@v4
+        with:
+          repository: benjithompson/demo-control
+          ref: main
+          path: .demo-control
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

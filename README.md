@@ -4,7 +4,7 @@ DriveLink is a connected-car company: an Android app, an internal web app for cu
 
 **Demo kit:** the overview, the demo guide, the interactive stack map, and links to the running apps, BlazeMeter tests, Perfecto tests and virtual services are in [docs/](docs/README.md).
 
-**Demo Control:** `platform/bin/control` opens one local page that runs every demo on its live system map: environments, public URL, virtual services, test data and tests. It lives in its own repository, `demo-control`, next to this one; the demos here describe themselves to it in `demos/*/demo.json`. `platform/bin/env` uses its environment engine, and falls back to `platform/bin/env.legacy.sh` when `demo-control` is not there (for example on a CI runner).
+**Demo Control:** `platform/bin/control` opens one local page that runs every demo on its live system map: environments, public URL, virtual services, test data and tests. It lives in its own repository, `demo-control`, next to this one; the demos here describe themselves to it in `demos/*/demo.json`. `platform/bin/env` uses its environment engine. CI checks out `demo-control` too.
 
 The stack has the problems of a real enterprise:
 
