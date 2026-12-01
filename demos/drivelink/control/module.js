@@ -19,6 +19,11 @@
     const openJob = (id) => ctx.openJob(id), dur = (j) => ctx.dur(j), ago = (t) => ctx.ago(t), extLink = (l, u) => ctx.extLink(l, u), resChip = (r) => ctx.resChip(r);
     const REPORTS = () => ctx.reports(), loadReports = (f) => ctx.loadReports(f), loadVS = (f) => ctx.loadVS(f), makeSwitches = (c) => ctx.switches(c);
     const appsIn = (e) => ctx.appsIn(e), envStatus = () => ctx.envStatus(), NOGW = ctx.NOGW;
+    /** The reason a test of ../demo.json cannot run because a virtual service that it relies on is not running, or "". */
+    const gate = (key, params = {}, envVs = []) => {
+      const t = (CAT()?.manifests || []).find((m) => m.id === "drivelink")?.tests?.find((x) => x.key === key);
+      return t ? ctx.vsGateWhy(t, params, envVs) : "";
+    };
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     const back = (ids, x = {}) => ids.slice().reverse().map((e) => ({ e, rev: true, ...x }));
     /* ===== seams (moved from app.js) ===== */
@@ -363,7 +368,7 @@
     if (isNoGw()) $("#sel-load").value = "15970009";
     $$("#b-tests [data-run]").forEach((b) => b.addEventListener("click", () => runTest(b.dataset.run)));
     $$("#b-tests .last").forEach((b) => b.addEventListener("click", () => { if (b.dataset.job) openJob(b.dataset.job); }));
-    $("#sel-load")?.addEventListener("change", renderTestLinks);
+    $("#sel-load")?.addEventListener("change", () => { renderTestLinks(); updateTests(); });
     renderTestLinks();
     loadReports();
   }
@@ -400,15 +405,19 @@
     $("#tests-lead").textContent = isNoGw() ? "Run a test against the virtual services of the no-gateway setup. A test that uses devices, engines or the pipeline asks first."
       : `Run a test against ${envName()}. A test that uses devices, engines or the pipeline asks first.`;
     const envWhy = isNoGw() ? "Needs a full environment with the gateway." : "Start the environment first.";
+    // The gate of "env run": a test that relies on a virtual service that is not running cannot start (bin/vs_gate.py).
+    const confWhy = { "conf-partners": gate("conformance-partners"), "conf-internal": gate("conformance-internal") };
     const why = { apimon: t.apiMonitoring ? "" : "Needs api-testing-trigger-url.txt and api-testing-token.txt.",
-      load: t.blazemeter ? "" : "Needs api-key.json.", perf: t.patLocal || t.github ? "" : "Needs pat-api-token.txt or a signed-in gh.",
-      pack: up ? "" : envWhy, api: up ? "" : envWhy, conf: "", pipe: t.github ? "" : "Needs a signed-in gh." };
+      load: t.blazemeter ? gate("bzm", { test: $("#sel-load")?.value }) : "Needs api-key.json.", perf: t.patLocal || t.github ? gate("pat") : "Needs pat-api-token.txt or a signed-in gh.",
+      pack: up ? "" : envWhy, api: up ? gate("api", {}, e?.demos?.drivelink?.vs) : envWhy,
+      conf: [["Partners", confWhy["conf-partners"]], ["Internal", confWhy["conf-internal"]]].filter((x) => x[1]).map((x) => `${x[0]}: ${x[1]}`).join(" "),
+      pipe: t.github ? "" : "Needs a signed-in gh." };
     for (const g of TESTS) for (const r of g.rows) {
       const row = $("#t-" + r.id); if (!row) continue;
       const running = runningJob((j) => j.kind?.type === r.type);
       const last = (ST().jobs || []).find((j) => j.kind?.type === r.type);
       const w = $(".why", row); w.textContent = why[r.id]; w.hidden = !why[r.id];
-      $$("[data-run]", row).forEach((b) => { b.disabled = !!why[r.id] || !!running; b.textContent = running ? "Running…" : b.dataset.label; });
+      $$("[data-run]", row).forEach((b) => { b.disabled = !!(r.btns ? confWhy[b.dataset.run] : why[r.id]) || !!running; b.textContent = running ? "Running…" : b.dataset.label; });
       const l = $(".last", row);
       l.hidden = !last;
       if (last) { l.dataset.job = last.id; l.className = "last " + last.status; l.innerHTML = `<i></i>${last.status === "running" ? "Running · " + dur(last) : `${last.status[0].toUpperCase() + last.status.slice(1)} · ${ago(last.ended || last.started)} ago`}`; }
@@ -501,7 +510,11 @@
       const busy = runningJob((j) => j.kind?.part === p.part);
       lab.className = "state " + (busy ? "warn busy" : on ? "ok" : "");
       lab.textContent = busy ? "Working…" : on ? `Running · ${pe.running}` : "Stopped";
-      $$(`#part-${p.part} [data-part]`).forEach((b) => { const op = b.dataset.part; b.hidden = (op === "up" && on) || (op !== "up" && !on); b.disabled = !!busy; });
+      const why = gate(`part-${p.part}`);  // the tests of the part need the virtual services that it calls
+      $$(`#part-${p.part} [data-part]`).forEach((b) => {
+        const op = b.dataset.part; b.hidden = (op === "up" && on) || (op !== "up" && !on);
+        b.disabled = !!busy || (op === "test" && !!why); b.title = op === "test" ? why : "";
+      });
       const a = $(`#part-${p.part} a`); if (a) a.hidden = !on;
     }
   }

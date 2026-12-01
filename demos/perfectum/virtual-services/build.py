@@ -19,9 +19,9 @@ Commands:
   stop      stop the virtual service. The state stays and comes back on the next deploy.
   test      run the conformance suite (conformance/) against PERFECTUM_API_VS_URL (extra arguments go to pytest)
 
-Credentials: env BLAZEMETER_API_KEY = path to a JSON file with "id" and "secret" (Basic auth).
-The default is api-key.json in the repository root. The script never prints the key or the endpoint.
-Standard library only.
+Credentials: api-key.json ("id" and "secret", Basic auth) in SECRETS_DIR (default: the repository root), or the
+file that BLAZEMETER_API_KEY names. The script never prints the key or the endpoint.
+The REST client is bzm_sv of Demo Control ($DEMO_CONTROL_DIR/bin, default ../demo-control). Standard library only.
 """
 import argparse
 import base64
@@ -46,7 +46,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = next(d for d in [HERE, *HERE.parents] if (d / ".git").exists())
 SECRETS = ROOT / "secrets.properties"
 DATA = HERE / "data"
-API = "https://mock.blazemeter.com/api/v1"
 TDM = "https://ar.blazemeter.com/api/v1"
 WORKSPACE = 2194183  # account "BlazeMeter SE Demo" (291446), workspace "Ben T"
 NAME = "perfectum-patient-api"
@@ -82,9 +81,15 @@ ENTITIES = {
 }
 GLOBALS = ("seededOn", "labDateA", "labDateB")  # the seed date and the two lab result dates (seed.LAB_RESULTS)
 
+# The BlazeMeter SV client is in Demo Control (bin/bzm_sv.py). "platform/bin/env run" sets DEMO_CONTROL_DIR.
+DEMO_CONTROL = Path(os.environ.get("DEMO_CONTROL_DIR") or ROOT.parent / "demo-control")
+sys.path.insert(0, str(DEMO_CONTROL / "bin"))
+try:
+    import bzm_sv  # noqa: E402
+except ImportError:
+    sys.exit(f"Demo Control is not at {DEMO_CONTROL}. Clone github.com/benjithompson/demo-control there, or set DEMO_CONTROL_DIR.")
 
-class ApiError(Exception):
-    pass
+ApiError = bzm_sv.SVError
 
 
 def token(pid):
@@ -384,53 +389,22 @@ def cmd_plan():
 
 # ---------------------------------------------------------------- BlazeMeter REST
 
-_AUTH = None
+_SV = None
 
 
-def auth_header():
-    global _AUTH
-    if _AUTH is None:
-        path = Path(os.environ.get("BLAZEMETER_API_KEY") or ROOT / "api-key.json")
-        if not path.is_file():
-            sys.exit("BLAZEMETER_API_KEY must be the path to a JSON file with 'id' and 'secret'.")
-        key = json.loads(path.read_text())
-        _AUTH = "Basic " + base64.b64encode(f"{key['id']}:{key['secret']}".encode()).decode()
-    return _AUTH
-
-
-def call(method, path, body=None, base=API, retries=5):
-    url = path if path.startswith("http") else f"{base}/workspaces/{WORKSPACE}{path}"
-    data = json.dumps(body).encode() if body is not None else None
-    for attempt in range(retries):
-        req = urllib.request.Request(url, data=data, method=method, headers={
-            "Authorization": auth_header(), "Content-Type": "application/json", "Accept": "application/json"})
+def sv():
+    """The SV client of WORKSPACE, made at the first BlazeMeter call (plan needs no key)."""
+    global _SV
+    if _SV is None:
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                payload = resp.read()
-            return json.loads(payload) if payload else None
-        except urllib.error.HTTPError as e:
-            text = e.read().decode(errors="replace")
-            if (e.code == 429 or e.code >= 500) and attempt < retries - 1:
-                time.sleep(2 ** attempt)
-                continue
-            raise ApiError(f"{method} {url.split('?')[0]} -> {e.code}: {text[:1500]}") from None
-        except urllib.error.URLError as e:
-            if attempt < retries - 1:
-                time.sleep(2 ** attempt)
-                continue
-            raise ApiError(f"{method} {url.split('?')[0]} -> {e.reason}") from None
+            _SV = bzm_sv.SV(bzm_sv.load_key(Path(os.environ.get("SECRETS_DIR") or ROOT)), WORKSPACE)
+        except bzm_sv.SVError as e:
+            sys.exit(str(e))
+    return _SV
 
 
-def paged(path, limit=100):
-    out, skip = [], 0
-    sep = "&" if "?" in path else "?"
-    while True:
-        page = call("GET", f"{path}{sep}skip={skip}&limit={limit}")
-        result = page.get("result") or []
-        out += result
-        skip += len(result)
-        if not result or skip >= (page.get("total") or 0):
-            return out
+def call(*args, **kwargs):
+    return sv().call(*args, **kwargs)
 
 
 def b64(s):
@@ -481,35 +455,9 @@ def fingerprint(d, actions):
     }, sort_keys=True)
 
 
-def find_service():
-    return next((s for s in paged(f"/services?name={NAME}") if s["name"] == NAME), None)
-
-
-def find_vs():
-    return next((v for v in paged(f"/service-mocks?name={NAME}") if v["name"] == NAME), None)
-
-
 def wait_tracking(tracking):
-    tid = tracking["trackingId"]
-    for _ in range(180):
-        t = call("GET", f"{API}/trackings/{tid}")["result"]
-        if t["status"] in ("FINISHED", "FAILED"):
-            if t["status"] == "FAILED" or t.get("errors"):
-                raise ApiError(f"tracking {t['status']}: {t.get('errors')}")
-            return t
-        time.sleep(5)
-    raise ApiError("tracking did not finish")
-
-
-def wait_running(vs_id):
-    for _ in range(120):
-        vs = call("GET", f"/service-mocks/{vs_id}")["result"]
-        if vs["status"] == "RUNNING":
-            return vs
-        if vs["status"] == "FAILED":
-            raise ApiError(f"virtual service {vs_id} FAILED")
-        time.sleep(5)
-    raise ApiError(f"virtual service {vs_id} is not RUNNING")
+    """Wait up to 900 s (the client default is 600 s): this script has always given its tasks 900 s."""
+    return sv().wait_tracking(tracking, timeout_s=900)
 
 
 def endpoint_of(vs):
@@ -639,7 +587,7 @@ def sync_data(sid, files, globals_):
 
 
 def ensure_service():
-    service = find_service()
+    service = sv().find_service(NAME)
     if service is None:
         service = call("POST", "/services", {"name": NAME, "description": "Perfectum Patient API, stateful "
                                                                           "(demos/perfectum/virtual-services/build.py)"})["result"]
@@ -658,7 +606,7 @@ def sync_actions(txn_id, actions):
 
 
 def sync_transactions(sid, txns):
-    existing = {t["name"]: t for t in paged(f"/transactions?serviceId={sid}") if t["name"].startswith(PREFIX)}
+    existing = {t["name"]: t for t in sv().paged(f"/transactions?serviceId={sid}") if t["name"].startswith(PREFIX)}
     ids, created, updated = {}, 0, 0
     for t in txns:
         body = {"name": t["name"], "type": "HTTP", "serviceId": sid, "tags": ["perfectum"],
@@ -691,19 +639,19 @@ def cmd_apply(day=None):
     ids, stale, txn_changed = sync_transactions(sid, txns)
     assignments = {ids[t["name"]]: t["priority"] for t in txns}
     wanted = sorted(({"txnId": i, "priority": p} for i, p in assignments.items()), key=lambda a: a["txnId"])
-    vs = find_vs()
+    vs = sv().find_vs(NAME)
     if vs is None:
         vs = call("POST", "/service-mocks", dict(VS_SETTINGS, name=NAME, serviceId=sid, type="TRANSACTIONAL",
                                                   description="Perfectum Patient API, stateful per Demo Patient",
                                                   mockServiceTransactions=wanted))["result"]
         print(f"virtual service {NAME}: {vs['id']} (created)")
         txn_changed = True
-    vs = call("GET", f"/service-mocks/{vs['id']}")["result"]
+    vs = sv().read(vs["id"])
     current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
     if current != assignments:
         call("PATCH", f"/service-mocks/{vs['id']}", {"mockServiceTransactions": wanted})
         txn_changed = True
-    vs = call("GET", f"/service-mocks/{vs['id']}")["result"]
+    vs = sv().read(vs["id"])
     current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
     for txn_id, prio in assignments.items():
         if txn_id not in current:
@@ -720,7 +668,7 @@ def cmd_apply(day=None):
         keep = "false" if data_changed else "true"
         print(f"configuring (keepBlazeData={keep}{', the state goes back to the seed' if data_changed else ''}) ...")
         wait_tracking(call("GET", f"/service-mocks/{vs['id']}/configure?keepBlazeData={keep}")["result"])
-    vs = wait_running(vs["id"])
+    vs = sv().wait_status(vs["id"])
     url = endpoint_of(vs)
     wait_answers(url)
     write_secret(SECRET, url)
@@ -732,7 +680,7 @@ def cmd_apply(day=None):
 def cmd_reset(day=None):
     started = time.time()
     files, globals_ = cmd_data(day)
-    service, vs = find_service(), find_vs()
+    service, vs = sv().find_service(NAME), sv().find_vs(NAME)
     if not service or not vs:
         sys.exit(f"{NAME} does not exist. Run: ./build.py apply")
     sync_data(service["id"], files, globals_)
@@ -741,7 +689,7 @@ def cmd_reset(day=None):
         wait_tracking(call("GET", f"/service-mocks/{vs['id']}/deploy")["result"])
     print("resetting the state of all Demo Patients (configure, keepBlazeData=false) ...")
     wait_tracking(call("GET", f"/service-mocks/{vs['id']}/configure?keepBlazeData=false")["result"])
-    vs = wait_running(vs["id"])
+    vs = sv().wait_status(vs["id"])
     url = endpoint_of(vs)
     wait_answers(url)
     write_secret(SECRET, url)
@@ -749,8 +697,8 @@ def cmd_reset(day=None):
 
 
 def cmd_status():
-    s, v = find_service(), find_vs()
-    txns = paged(f"/transactions?serviceId={s['id']}") if s else []
+    s, v = sv().find_service(NAME), sv().find_vs(NAME)
+    txns = sv().paged(f"/transactions?serviceId={s['id']}") if s else []
     seeded = "-"
     if s:
         g = tdm_find("global-entity", f"global-entity-{s['id']}", with_data=True)
@@ -761,7 +709,7 @@ def cmd_status():
 
 
 def cmd_stop():
-    v = find_vs()
+    v = sv().find_vs(NAME)
     if v and v["status"] == "RUNNING":
         wait_tracking(call("GET", f"/service-mocks/{v['id']}/stop")["result"])
         print("stopped (the state stays)")

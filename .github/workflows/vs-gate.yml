@@ -1,0 +1,32 @@
+name: Virtual service gate
+
+# The gate before every test in GitHub Actions that relies on a BlazeMeter virtual service.
+# The Perfecto AI suites and the BlazeMeter load tests drivelink-api-ci and drivelink-api-load call the
+# drivelink-proto virtual service (the mobile API /v1). This job runs the BlazeMeter API Monitoring bucket "DriveLink":
+#   - "Virtual service health": GET /v1/health is 200 and "UP".
+#   - "API smoke: sign in, vehicles, status".
+# When the virtual service is stopped or does not answer, the gate fails and the tests after it do not start.
+# Start it with: platform/bin/env vs start proto (or Demo Control → Virtual services).
+#
+# Use it as the first job, then "needs" it:
+#   gate:
+#     uses: ./.github/workflows/vs-gate.yml
+#     secrets: inherit
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  api-monitoring:
+    name: drivelink-proto is up · API Monitoring
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 quality-engineering/api-tests/ci/api_monitoring.py
+        env:
+          BZM_APITEST_TRIGGER_URL: ${{ secrets.BZM_APITEST_TRIGGER_URL }}
+          BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}

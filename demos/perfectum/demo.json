@@ -100,7 +100,6 @@
       "key": "conformance-cloud",
       "title": "Conformance suite · cloud service",
       "type": "conformance",
-      "needs": "vs:patient-api",
       "desc": "The same 23 checks against the virtual service perfectum-patient-api. About 11 s. It changes only Demo Patient shart.",
       "run": [
         "uv",
@@ -126,7 +125,6 @@
       "key": "reseed",
       "title": "Reseed",
       "type": "reset",
-      "needs": "vs:patient-api",
       "bzmKey": true,
       "lock": "vs:patient-api",
       "label": "Reseed the cloud service",
@@ -138,7 +136,10 @@
         "reset"
       ],
       "cwd": "virtual-services",
-      "timeout": 300
+      "timeout": 300,
+      "vs": [
+        "patient-api"
+      ]
     }
   ],
   "commands": [
@@ -165,8 +166,17 @@
           "key": "target",
           "label": "Where to reset",
           "options": [
-            "cloud",
-            "env"
+            {
+              "value": "cloud",
+              "label": "Cloud service",
+              "vs": [
+                "patient-api"
+              ]
+            },
+            {
+              "value": "env",
+              "label": "This environment"
+            }
           ]
         },
         {

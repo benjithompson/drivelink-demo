@@ -116,11 +116,13 @@ Every suite makes its own data packs and deletes them. The baseline pack is only
 
 | Stage | Runs | Checks | Typical time |
 | --- | --- | --- | --- |
-| 1. API tests | First. The other stages need it. | Health check, then sign-in → vehicle list → vehicle status with 7 assertions | Under 1 min |
+| 1. API tests (the gate) | First. The other stages need it. | Health check, then sign-in → vehicle list → vehicle status with 7 assertions | Under 1 min |
 | 2a. Mobile AI tests | After stage 1, parallel to 2b | Autonomous Testing suite "DriveLink – CI": install the app, sign in, check the dashboard | About 6–10 min |
 | 2b. Load test | After stage 1, parallel to 2a | 5 users for 2 minutes. Fails if p95 of the status call is over 1,500 ms or errors are over 1 %. | About 5 min, with engine start |
 
 Each job writes its result and a link to its report to the run summary. A manual run can skip the mobile or the load stage.
+
+**The virtual service gate.** Every workflow whose tests call the `drivelink-proto` virtual service starts with the same job, [vs-gate.yml](.github/workflows/vs-gate.yml): it runs the API Monitoring bucket "DriveLink". When the virtual service is stopped or does not answer, the gate fails and no Perfecto or BlazeMeter test starts. Start it with `platform/bin/env vs start proto`, or in Demo Control on **Virtual services**. The pipeline, "Run tests" and "BlazeMeter tests" use it. On this machine, `platform/bin/env run` has the same gate for every virtual service (see Demo Control).
 
 #### Setup
 
@@ -137,7 +139,7 @@ Optional repository variables: `PAT_CLOUD` (default `demo`), `PAT_APPLICATION_ID
 
 #### Run tests on demand
 
-[.github/workflows/run-tests.yml](.github/workflows/run-tests.yml) starts one test stage without the API tests (**Actions → Run tests → Run workflow**). It uses the same secrets as the pipeline.
+[.github/workflows/run-tests.yml](.github/workflows/run-tests.yml) starts one test stage after the virtual service gate (**Actions → Run tests → Run workflow**). It uses the same secrets as the pipeline.
 
 | Input | Values | Runs |
 | --- | --- | --- |

@@ -3,33 +3,25 @@
 Owner: Platform Engineering for the DriveLink teams. ../demo.json describes DriveLink (its services, its virtual
 services, its state keys). This plug-in adds the DriveLink catalog (BlazeMeter tests, Perfecto suites, API Monitoring,
 data pack templates, the parts that run alone) and the DriveLink actions. Each action runs one CLI command:
-"platform/bin/env up|pack|isolate|down" or "platform/bin/env run drivelink <test>" (the tests of ../demo.json). Control (demo-control: control/demo_manifests.py)
+"platform/bin/env up|pack|isolate|down" or "platform/bin/env run drivelink <test>" (the tests of ../demo.json; the BlazeMeter
+tests and the Perfecto AI suites are the options of its tests "bzm" and "pat"). Control (demo-control: control/demo_manifests.py)
 calls bind(server, manifest), then catalog_top(), env_fields(props), parts(), bzm_test_ids(), apimon_tests() and
 action(name, p) for the actions that control.actions lists.
-
-The scripts run from HOME, the root of the DriveLink repository (manifest "home").
 """
 from __future__ import annotations
 
-from pathlib import Path
 
 S = None      # the server module
 M: dict = {}  # the manifest
-HOME: Path = Path(".")
 
 REPO_URL = "https://github.com/benjithompson/drivelink-demo"
 PROJECT = 2613758  # BlazeMeter project "DriveLink"
-BZM_TESTS = [
-    # id, name, description, entry node on the map
-    (16078709, "drivelink-gateway-journey", "Customer journey · cloud engines through the tunnel", "tun"),
-    (16078760, "drivelink-gateway-journey-opl", "Customer journey · private location, no tunnel", "pl"),
-    (16078836, "drivelink-gateway-journey-tdo", "Customer journey · one data pack per user (Test Data)", "tun"),
-    (15970009, "drivelink-api-ci", "App traffic to drivelink-proto · CI size", "proto"),
-    (15966561, "drivelink-api-load", "App traffic to drivelink-proto · demo size", "proto"),
-]
-BZM_BY_ID = {t[0]: t for t in BZM_TESTS}
-PAT_SUITES = [(587, "DriveLink – CI"), (584, "DriveLink – Smoke"), (583, "DriveLink – Core")]
-PAT_BY_ID = dict(PAT_SUITES)
+# The BlazeMeter tests and the Perfecto AI suites are the options of the tests "bzm" and "pat" of the manifest
+# (set by bind()). BZM_TESTS: id, name, description, entry node on the map.
+BZM_TESTS: list[tuple[int, str, str, str]] = []
+BZM_BY_ID: dict = {}
+PAT_SUITES: list[tuple[int, str]] = []
+PAT_BY_ID: dict = {}
 # BlazeMeter API Monitoring: bucket key, name, what it checks, tests (id, name). The keys and ids are not secrets:
 # the trigger URLs and the token are (api-testing-trigger-url.txt, api-testing-token.txt).
 APIMON_BUCKETS = [
@@ -43,16 +35,22 @@ APIMON_BUCKETS = [
 APIMON_UI = "https://www.runscope.com/radar"
 PERFECTO_REPORTING = "https://demo.app.perfectomobile.com/reporting/library"
 AUTONOMOUS_APP = "https://demo.autonomous-testing.perforce.com/application/227"
-WORKFLOWS = {"perfecto": "run-tests.yml", "pipeline": "continuous-testing.yml", "blazemeter": "blazemeter-tests.yml"}
+WORKFLOWS = {"perfecto": "run-tests.yml", "pipeline": "continuous-testing.yml", "blazemeter": "blazemeter-tests.yml"}  # links
 PACK_TEMPLATES = ["ev-owner", "ice-owner", "two-car-household", "fleet", "agent"]
 PARTS: dict = {}  # part -> port, from environment.parts of the manifest (set by bind())
 
 
 def bind(server_module, manifest: dict) -> None:
-    global S, M, HOME
+    global S, M
     S, M = server_module, manifest
-    HOME = (manifest["_dir"] / manifest.get("home", ".")).resolve()
     PARTS.update({k: v["port"] for k, v in manifest["environment"]["parts"].items()})
+
+    def options(test: str) -> list[dict]:
+        return next(t for t in manifest["tests"] if t["key"] == test)["params"][0]["options"]
+    BZM_TESTS[:] = [(int(o["value"]), o["label"], o["desc"], o["entry"]) for o in options("bzm")]
+    BZM_BY_ID.update({t[0]: t for t in BZM_TESTS})
+    PAT_SUITES[:] = [(int(o["value"]), o["label"]) for o in options("pat")]
+    PAT_BY_ID.update(PAT_SUITES)
 
 
 def _bzm_ui() -> str:
@@ -176,17 +174,13 @@ def action(name: str, p: dict):
         sid = int(p.get("suite", 0))
         if sid not in PAT_BY_ID:
             raise BadRequest("Unknown suite.")
-        label = f"Perfecto AI · suite {sid} {PAT_BY_ID[sid]}"
-        auth = S.pat_authorization()
-        if auth:
-            return start_job(name, label, {"type": "perfecto"}, "pat", run("pat", "--suite", str(sid)))
-        if not S.gh_ready():
+        local = bool(S.pat_authorization())
+        if not (local or S.gh_ready()):
             raise BadRequest("Perfecto AI needs pat-api-token.txt, pat-authorization.txt, PAT_AUTHORIZATION, or a signed-in gh.")
-        return start_job(name, label + " (GitHub Actions)", {"type": "perfecto"}, "pat",
-                         S.gh_workflow_job("run-tests.yml", {"target": "perfecto", "suite": f"{sid} · {PAT_BY_ID[sid]}"}, cwd=HOME))
+        label = f"Perfecto AI · suite {sid} {PAT_BY_ID[sid]}" + ("" if local else " (GitHub Actions)")
+        return start_job(name, label, {"type": "perfecto"}, "pat", run("pat", "--suite", str(sid)))
     if name == "pipeline.run":
         if not S.gh_ready():
             raise BadRequest("The pipeline needs a signed-in gh (gh auth login).")
-        return start_job(name, "Continuous testing pipeline (GitHub Actions)", {"type": "pipeline"}, "pipeline",
-                         S.gh_workflow_job("continuous-testing.yml", {}, cwd=HOME))
+        return start_job(name, "Continuous testing pipeline (GitHub Actions)", {"type": "pipeline"}, "pipeline", run("pipeline"))
     raise BadRequest("Unknown action.")

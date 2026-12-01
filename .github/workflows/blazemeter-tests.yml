@@ -2,6 +2,7 @@ name: BlazeMeter tests
 
 # Run only the BlazeMeter tests. No Perfecto and no Autonomous Testing.
 #   1. API tests (BlazeMeter API Monitoring bucket "DriveLink") check that the virtual service is up and answers.
+#      This is the gate (vs-gate.yml): when it fails, the load tests do not start.
 #   2. Then the two load tests run in parallel with the BlazeMeter GitHub Action
 #      (https://github.com/Blazemeter/github-action).
 # The load tests are in account "BlazeMeter SE Demo", workspace "Ben T" (2194183),
@@ -27,15 +28,9 @@ permissions:
 
 jobs:
   api:
-    name: API tests · BlazeMeter API Monitoring
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 quality-engineering/api-tests/ci/api_monitoring.py
-        env:
-          BZM_APITEST_TRIGGER_URL: ${{ secrets.BZM_APITEST_TRIGGER_URL }}
-          BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
+    name: API tests · virtual service gate
+    uses: ./.github/workflows/vs-gate.yml
+    secrets: inherit
 
   load:
     name: Load test · ${{ matrix.name }}
