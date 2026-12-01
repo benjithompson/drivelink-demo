@@ -45,13 +45,14 @@ PERFECTO_REPORTING = "https://demo.app.perfectomobile.com/reporting/library"
 AUTONOMOUS_APP = "https://demo.autonomous-testing.perforce.com/application/227"
 WORKFLOWS = {"perfecto": "run-tests.yml", "pipeline": "continuous-testing.yml", "blazemeter": "blazemeter-tests.yml"}
 PACK_TEMPLATES = ["ev-owner", "ice-owner", "two-car-household", "fleet", "agent"]
-PARTS = {"care-bff": 18090, "vehicle-service": 18091, "care-console": 18092, "no-gateway": 18093}
+PARTS: dict = {}  # part -> port, from environment.parts of the manifest (set by bind())
 
 
 def bind(server_module, manifest: dict) -> None:
     global S, M, HOME
     S, M = server_module, manifest
     HOME = (manifest["_dir"] / manifest.get("home", ".")).resolve()
+    PARTS.update({k: v["port"] for k, v in manifest["environment"]["parts"].items()})
 
 
 def _bzm_ui() -> str:

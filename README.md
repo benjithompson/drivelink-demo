@@ -74,15 +74,16 @@ Measured on 2026-11-21 on Perfecto, Chrome on Windows 11. The only change betwee
 
 ## Start an environment
 
-You need Docker with Compose 2.24 or later.
+You need Docker with Compose 2.24 or later, Python 3.9 or later, and the `demo-control` repository next to this one
+(or `DEMO_CONTROL_DIR`).
 
 ```sh
-platform/bin/env up --name demo --port 18080                     # local upstreams; prints the URLs and the baseline users
-platform/bin/env up --name demo-vs --port 18081 --upstreams virtual   # BlazeMeter virtual services at the upstream seams
-platform/bin/env pack ev-owner --name demo                        # a new data pack (manifest as JSON)
-platform/bin/env key --name demo                                  # the test data key of that environment
-platform/bin/env expose --name demo-vs --apply                    # a public HTTPS URL for Perfecto and BlazeMeter
-platform/bin/env down --name demo --volumes
+platform/bin/env up --name drivelink --port 18080                          # local upstreams; prints the URLs and the baseline users
+platform/bin/env up --name drivelink-vs --port 18081 --upstreams virtual   # BlazeMeter virtual services at the upstream seams
+platform/bin/env pack ev-owner --name drivelink                            # a new data pack (manifest as JSON)
+platform/bin/env key --name drivelink                                      # the test data key of that environment
+platform/bin/env expose --name drivelink-vs --apply                        # a public HTTPS URL for Perfecto and BlazeMeter
+platform/bin/env down --name drivelink --volumes
 ```
 
 Each environment gets its own random secrets. The baseline pack has fixed users: customer `alex.rivera@drivelink.test` / `demo-password` (PIN 1234) with the cars `DLEV26AURA0000101` and `DLGS25SLACE000202`, and agent `agent@drivelink.test` / `care-demo`. See [platform/README.md](platform/README.md) and [quality-engineering/test-data/README.md](quality-engineering/test-data/README.md).

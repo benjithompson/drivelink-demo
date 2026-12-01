@@ -4,7 +4,7 @@ Owner: the Perfectum demo. ../demo.json describes the generic parts (on or off i
 Patient API, the virtual service, the conformance suites, the reseed), and Demo Control runs them. This plug-in
 adds what is special to Perfectum: the two Demo Apps on this Mac, the reset of single Demo Patients through the API,
 and the upload of the Android APK to Perfecto. The Demo Apps are separate projects. Their folders come from
-control.local.properties at the root of the DriveLink repository (gitignored), never from a tracked file:
+control.local.properties of demo-control (gitignored), never from a tracked file:
 
     PERFECTUM_WEBAPP_DIR=/path/to/the/web/demo/app
     PERFECTUM_MOBILEAPP_DIR=/path/to/the/android/demo/app
@@ -24,14 +24,11 @@ from pathlib import Path
 S = None  # the server module, set by bind()
 M: dict = {}  # the manifest
 
-API_PATH = "/perfectum/api/v1"
+VS_KEY = "patient-api"  # the key of the cloud service in virtualServices of the manifest
 WEB_PORT = 3100
 SOURCES = {"browser": "This browser", "local": "Local service", "cloud": "Cloud service"}
 PHONE_SOURCES = {"Device": "This phone", "Local": "Local service", "Cloud": "Cloud service"}
-# The 10 Demo Patients (demos/perfectum/services/app/seed.py). Password and code are fictional demo values.
-PATIENTS = [("tmorgan", "Taylor Morgan"), ("jellis", "Jordan Ellis"), ("cnguyen", "Casey Nguyen"), ("rpatel", "Riley Patel"),
-            ("mbrooks", "Morgan Brooks"), ("achen", "Avery Chen"), ("qramirez", "Quinn Ramirez"), ("dkowalski", "Drew Kowalski"),
-            ("jokoro", "Jamie Okoro"), ("shart", "Skyler Hart")]
+# The Demo Patients are accounts.rows of the manifest ([label, user]). Password and code are fictional demo values.
 DEMO_PASSWORD, DEMO_CODE = "Demo2026!", "123456"
 PERFECTO_APK = "perfectum-maichart.apk"  # the name of the release APK in the Perfecto repository
 
@@ -41,8 +38,20 @@ def bind(server_module, manifest: dict) -> None:
     S, M = server_module, manifest
 
 
-def _on(n: str) -> bool:
-    return S.read_props(S.STATE_DIR / f"{n}.env").get(M["env"]["stateKey"]) == "on"
+def api_path() -> str:
+    return M["env"]["apiBase"]
+
+
+def patients() -> list[str]:
+    return [user for _, user in M["accounts"]["rows"]]
+
+
+def _need_on(p: dict) -> str:
+    """The environment of the request, when Perfectum is on in it."""
+    n = S.need_env(p)
+    if not S.MF.demo_on(M, n):
+        raise S.BadRequest(f"Perfectum is not on in {n}.")
+    return n
 
 
 # --- local settings -------------------------------------------------------------------------------
@@ -69,13 +78,19 @@ def web_state_dir(web: Path) -> Path:
 
 
 def vs_url() -> str:
-    """The cloud service base URL (without the API path). Read on the server only."""
-    return S.read_props(S.SECRETS_DIR / "secrets.properties").get("PERFECTUM_API_VS_URL", "").rstrip("/")
+    """The cloud service base URL (without the API path), from urlSecret in the manifest. Read on the server only."""
+    return S.MF.vs_url(VS_KEY)
+
+
+def _no_vs_url() -> str:
+    secret = next(v["urlSecret"] for v in M["virtualServices"] if v["key"] == VS_KEY)
+    return f"{secret} is not in secrets.properties."
 
 
 def secrets() -> list[str]:
-    """Values that must never reach the page or a log: the URLs in the Demo App settings files."""
-    out = [vs_url()]
+    """Values that must never reach the page or a log: the URLs in the Demo App settings files. The server already
+    scrubs every value of secrets.properties, the cloud service URL too."""
+    out = []
     web, mob = app_dir("web"), app_dir("mobile")
     if web:
         out += list(S.read_props(web / ".env.local").values())
@@ -86,28 +101,10 @@ def secrets() -> list[str]:
 
 # --- state ----------------------------------------------------------------------------------------
 
-def _text(f: Path) -> str:
-    try:
-        return f.read_text().strip()
-    except OSError:
-        return ""
-
-
-def _alive(pid: int) -> bool:
-    if pid <= 0:
-        return False
-    try:
-        os.kill(pid, 0)
-        return True
-    except OSError:
-        return False
-
-
-def _web_source(url: str, envs: list[dict]) -> dict:
+def _web_source(url: str, envs: list[dict], cloud: str) -> dict:
     """Which data source the Web Demo App uses. The URL itself never leaves the server."""
     if not url:
         return {"source": "browser"}
-    cloud = vs_url()
     if cloud and url.startswith(cloud):
         return {"source": "cloud"}
     m = re.match(r"https?://(?:localhost|127\.0\.0\.1):(\d+)/", url)
@@ -126,9 +123,14 @@ def _adb(mob: Path) -> str:
     return str(p) if sdk and p.is_file() else ""
 
 
-def _devices(adb: str) -> list[dict]:
+DEVICES: dict = {}  # the last "adb devices" answer: the page polls every 3 s, adb needs not answer that often
+
+
+def _devices(adb: str, max_age: float = 10) -> list[dict]:
     if not adb:
         return []
+    if DEVICES.get("adb") == adb and time.time() - DEVICES["at"] < max_age:
+        return DEVICES["rows"]
     try:
         out = subprocess.run([adb, "devices", "-l"], capture_output=True, text=True, timeout=5).stdout
     except (OSError, subprocess.TimeoutExpired):
@@ -139,6 +141,7 @@ def _devices(adb: str) -> list[dict]:
         if len(parts) >= 2 and parts[1] == "device":
             model = next((x.split(":", 1)[1] for x in parts if x.startswith("model:")), parts[0])
             rows.append({"serial": parts[0], "model": model.replace("_", " "), "emulator": parts[0].startswith("emulator-")})
+    DEVICES.update(adb=adb, at=time.time(), rows=rows)
     return rows
 
 
@@ -205,37 +208,36 @@ def upload_apk(job, apk: Path) -> bool:
 
 
 def state(envs: list[dict]) -> dict:
-    web, mob = app_dir("web"), app_dir("mobile")
+    web, mob, cloud = app_dir("web"), app_dir("mobile"), vs_url()
     w: dict = {"configured": bool(web)}
     if web:
         sd = web_state_dir(web)
-        pid = int(_text(sd / "server.pid") or 0)
         tun = {}
         try:
             tun = json.loads((sd / "tunnel.json").read_text())
         except (OSError, ValueError):
             pass
-        sup = int(_text(sd / "tunnel-supervisor.pid") or 0)
-        open_ = _alive(sup) and bool(tun.get("url"))
+        sup = S.pid_alive(sd / "tunnel-supervisor.pid")
+        open_ = sup and bool(tun.get("url"))
         code = S.http_code(f"http://127.0.0.1:{WEB_PORT}/login", 2)
         w.update({
-            "server": _alive(pid) or code == 200, "code": code,
-            **_web_source(S.read_props(web / ".env.local").get("PERFECTUM_API_URL", ""), envs),
+            "server": S.pid_alive(sd / "server.pid") or code == 200, "code": code,
+            **_web_source(S.read_props(web / ".env.local").get("PERFECTUM_API_URL", ""), envs, cloud),
             "tunnel": {"open": open_, "url": tun.get("url", "") if open_ else "", "restarts": tun.get("restarts", 0),
-                       "since": tun.get("since", ""), "starting": _alive(sup) and not tun.get("url")},
+                       "since": tun.get("since", ""), "starting": sup and not tun.get("url")},
         })
     m: dict = {"configured": bool(mob)}
     if mob:
-        props = S.read_props(mob / "perfectum.properties")
+        props, adb, ps = S.read_props(mob / "perfectum.properties"), _adb(mob), perfecto_settings()
         cloud_set = bool(props.get("PERFECTUM_API_CLOUD_URL"))
         m.update({
             "source": props.get("PERFECTUM_DATA_SOURCE") or ("Cloud" if cloud_set else "Device"),
             "cloudSet": cloud_set, "release": _apk("release"), "debug": _apk("debug"),
-            "devices": _devices(_adb(mob)), "adb": bool(_adb(mob)),
-            "perfecto": bool(perfecto_settings()["token"] and perfecto_settings()["folder"]), "perfectoName": PERFECTO_APK,
+            "devices": _devices(adb), "adb": bool(adb),
+            "perfecto": bool(ps["token"] and ps["folder"]), "perfectoName": PERFECTO_APK,
             "apkNote": _apk_note(),
         })
-    return {"web": w, "mobile": m, "cloud": bool(vs_url())}
+    return {"web": w, "mobile": m, "cloud": bool(cloud)}
 
 
 # --- reset of Demo Patients through the API (works on perfectum-api and on the virtual service) -----------
@@ -266,8 +268,7 @@ def reset_patients(job, base: str, users: list[str]) -> bool:
 # --- catalog --------------------------------------------------------------------------------------
 
 def catalog() -> dict:
-    return {"webPort": WEB_PORT, "sources": SOURCES, "phoneSources": PHONE_SOURCES,
-            "patients": [{"user": u, "name": n} for u, n in PATIENTS]}
+    return {"webPort": WEB_PORT, "sources": SOURCES, "phoneSources": PHONE_SOURCES}
 
 
 # --- actions --------------------------------------------------------------------------------------
@@ -284,25 +285,23 @@ def _write_env_local(web: Path, url: str) -> None:
 
 def action(name: str, p: dict):
     BadRequest, start_job, run_cmd = S.BadRequest, S.start_job, S.run_cmd
-    kind = {"demo": "perfectum"}
+    kind = {"demo": M["id"]}
 
     # --- reset Demo Patients: one or all, in an environment or in the cloud service ---
     if name == "pf.reset.patients":
         who = str(p.get("patient", "all"))
-        users = [u for u, _ in PATIENTS] if who == "all" else [who] if who in dict(PATIENTS) else []
+        users = patients() if who == "all" else [who] if who in patients() else []
         if not users:
             raise BadRequest("Unknown Demo Patient.")
         if p.get("target") == "cloud":
             if not vs_url():
-                raise BadRequest("PERFECTUM_API_VS_URL is not in secrets.properties.")
-            base, where, lock = vs_url() + API_PATH, "the cloud service", "vs:patient-api"
+                raise BadRequest(_no_vs_url())
+            base, where, lock = vs_url() + api_path(), "the cloud service", f"vs:{VS_KEY}"
         else:
-            n = S.need_env(p)
-            if not _on(n):
-                raise BadRequest(f"Perfectum is not on in {n}.")
-            base, where, lock = f"http://localhost:{S.env_port(n)}{API_PATH}", n, f"pf:reset:{n}"
+            n = _need_on(p)
+            base, where, lock = f"http://localhost:{S.env_port(n)}{api_path()}", n, f"pf:reset:{n}"
             kind["env"] = n
-        label = f"Reset {'all 10 Demo Patients' if who == 'all' else who} in {where}"
+        label = f"Reset {f'all {len(users)} Demo Patients' if who == 'all' else who} in {where}"
         return start_job(name, label, {**kind, "type": "reset", "target": "cloud" if p.get("target") == "cloud" else "env"}, lock,
                          lambda j: reset_patients(j, base, users))
 
@@ -325,15 +324,13 @@ def action(name: str, p: dict):
             if src not in SOURCES:
                 raise BadRequest("Unknown data source.")
             if src == "local":
-                n = S.need_env(p)
-                if not _on(n):
-                    raise BadRequest(f"Perfectum is not on in {n}.")
-                url = f"http://localhost:{S.env_port(n)}{API_PATH}"
+                n = _need_on(p)
+                url = f"http://localhost:{S.env_port(n)}{api_path()}"
                 label = f"Web Demo App data source: Local service ({n})"
             elif src == "cloud":
                 if not vs_url():
-                    raise BadRequest("PERFECTUM_API_VS_URL is not in secrets.properties.")
-                url, label = vs_url() + API_PATH, "Web Demo App data source: Cloud service"
+                    raise BadRequest(_no_vs_url())
+                url, label = vs_url() + api_path(), "Web Demo App data source: Cloud service"
             else:
                 url, label = "", "Web Demo App data source: This browser"
             restart = bool(p.get("restart"))
@@ -373,8 +370,8 @@ def action(name: str, p: dict):
         argv = ["./gradlew", "--console=plain", f"-PPERFECTUM_DATA_SOURCE={src}"]
         where = PHONE_SOURCES[src]
         if src == "Local":
-            n = S.need_env(p)
-            argv.append(f"-PPERFECTUM_API_LOCAL_URL=http://10.0.2.2:{S.env_port(n)}{API_PATH}")
+            n = _need_on(p)
+            argv.append(f"-PPERFECTUM_API_LOCAL_URL=http://10.0.2.2:{S.env_port(n)}{api_path()}")
             where += f" ({n})"
         if src == "Cloud" and not S.read_props(mob / "perfectum.properties").get("PERFECTUM_API_CLOUD_URL"):
             raise BadRequest("PERFECTUM_API_CLOUD_URL is not in perfectum.properties of the Android Demo App.")

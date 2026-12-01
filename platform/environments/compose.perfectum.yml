@@ -4,8 +4,7 @@
 #
 # It adds 1 container (and a one-shot database setup) to a DriveLink environment and reuses that environment's
 # gateway and Postgres (database perfectum). Start it with: platform/bin/env up --name <env> --perfectum on
-# Seam (platform/bin/env up --perfectum-api services|virtual): with "virtual", the gateway sends /perfectum/api
-# to the BlazeMeter virtual service perfectum-patient-api (PERFECTUM_API_VIRTUAL_URL) instead of perfectum-api.
+# Seams: env.seams and env.vars of demos/perfectum/demo.json ("platform/bin/env help" lists the options).
 services:
   # The gateway of the environment gets the Perfectum routes (demos/perfectum/gateway.yml) and the Patient API seam.
   gateway:

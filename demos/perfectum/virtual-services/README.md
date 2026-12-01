@@ -130,7 +130,8 @@ The reset of one patient runs six state actions:
 
 The full reset writes the seed data for today, uploads the files that changed, and configures the virtual service
 with `keepBlazeData=false`. The seed dates are relative to the seed date, as on perfectum-api. They move to today
-only with the full reset (or `apply` on a new day). Run `./build.py reset` before a demo on a new day.
+only with the full reset (or `apply` on a new day). Before a demo on a new day, select **Reseed** in Demo Control
+(Perfectum → Run tests, or Virtual services). The command behind it is `./build.py reset`.
 
 ## Differences from the real side
 
@@ -182,5 +183,5 @@ Measured on 2026-11-30.
 
 A running virtual service uses the SV allowance of the account. `perfectum-patient-api` is left `RUNNING`. Stop it
 with `./build.py stop` when no environment uses it. The SV MCP documentation says that the state stays after a stop
-and comes back on the next deploy (not measured here). Run `./build.py reset` after a start to begin from the
-seed.
+and comes back on the next deploy (not measured here). After a start, select **Reseed** in Demo Control (the command
+`./build.py reset`) to begin from the seed.

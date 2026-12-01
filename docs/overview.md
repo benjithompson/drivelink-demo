@@ -221,11 +221,11 @@ The two BlazeMeter runs used the same script and the same data pack. Their media
 
 ## Demo script: 20 minutes
 
-Before the meeting: start an environment with virtual upstreams (`platform/bin/env up --name demo --upstreams virtual`), open the public URL (`env expose`), and open the Perfecto and BlazeMeter consoles in browser tabs. Reset the baseline pack so the demo car starts locked.
+Before the meeting: in Demo Control, start the environment `drivelink-vs` with virtual upstreams (CLI: `platform/bin/env up --name drivelink-vs --port 18081 --upstreams virtual`), open the public URL (**Test environments → Access for Perfecto and BlazeMeter cloud**; CLI: `env expose --apply`), and open the Perfecto and BlazeMeter consoles in browser tabs. Reset the test data in Demo Control (**Test environments → Reset test data**; CLI: `env reset`) so the demo car starts locked.
 
 1. **The problem (2 min).** Show the architecture diagram. Ask the customer how many of these systems their QA team can reach in a test environment today, and how long it takes to get consistent data into all of them.
 2. **Virtual services (3 min).** In BlazeMeter, open `drivelink-tsp`. Show the stateful vehicle record and the scenario transactions. Point out that the stack never knows it is talking to a stand-in.
-3. **Fresh data in one call (2 min).** Run `platform/bin/env pack two-car-household`. Show the manifest: one id, two cars, a CRM contact, and a consistency report across five services.
+3. **Fresh data in one call (2 min).** On **Run tests** in Demo Control, make a `two-car-household` data pack (CLI: `platform/bin/env pack two-car-household --name drivelink-vs`). Show the manifest: one id, two cars, a CRM contact, and a consistency report across five services.
 4. **The app on a real device (4 min).** Run the Appium journey on Perfecto with that pack. While it runs, open Smart Reporting and show the live video: sign in, the pack's car on the Home screen, unlock, then the API check that the backend agrees.
 5. **Fault on demand (2 min).** Send one API call with `X-Scenario: vehicle-offline` and show the 409 that the TSP stand-in produced three hops away. Ask how they test this case today.
 6. **The A/B migration (4 min).** Open `/care/` and `/care/next/` side by side. Show the Selenium report: 10 green on classic, 10 red on React. Then show the Autonomous Testing suite: the same plain-language steps, green on both.

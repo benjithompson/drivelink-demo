@@ -9,13 +9,9 @@
 # CARE_API_MODE (services | virtual): with "virtual", /care/api goes to the BlazeMeter virtual service
 # drivelink-care-api (CARE_API_VIRTUAL_URL). The Care Console files stay on care-bff and care-console-next.
 #
-# ARCWELL (on | off): with "on", the gateway also routes the second demo, Arcwell Health (demos/arcwell), which
-# runs on the data stores and the event bus of this environment. ARCWELL_PORTAL_API_MODE (services | virtual):
-# with "virtual", /arcwell/api goes to the BlazeMeter virtual service arcwell-portal-api (ARCWELL_PORTAL_API_VIRTUAL_URL).
-#
-# PERFECTUM (on | off): with "on", the gateway also routes the third demo, Perfectum (demos/perfectum), the Patient
-# API of the two Perfectum Demo Apps. PERFECTUM_API_MODE (services | virtual): with "virtual", /perfectum/api goes
-# to the BlazeMeter virtual service perfectum-patient-api (PERFECTUM_API_VIRTUAL_URL).
+# Add-on demos (Arcwell Health, Perfectum): their services and routes are not in this file. Each add-on that is on
+# mounts its demos/<id>/gateway.yml into routes.d; the two #@include lines below insert them (see README.md).
+# A route whose name ends in "test-data" gets the test data key errors of qe-test-data.
 _format_version: "3.0"
 _transform: true
 
@@ -291,7 +287,7 @@ plugins:
                 p = { "invalid-request", "Invalid request", "INVALID_REQUEST" }
               end
             end
-            if status == 401 and (name == "qe-test-data" or name == "arcwell-test-data") then
+            if status == 401 and tostring(name or ""):match("test%-data$") then
               p = { "test-data-key", "Test data key required", "INVALID_CREDENTIALS" }
             end
             kong.ctx.shared.drivelink_problem = { status = status, type = p[1], title = p[2], code = p[3], route = name }
@@ -319,7 +315,7 @@ plugins:
             local body = kong.response.get_raw_body()
             if not body then return end
             local msg = body:match('"message"%s*:%s*"(.-)"') or "The gateway rejected the request."
-            if (p.route == "qe-test-data" or p.route == "arcwell-test-data") and msg == "Unauthorized" then
+            if tostring(p.route or ""):match("test%-data$") and msg == "Unauthorized" then
               msg = "The X-Test-Data-Key is not valid."
             end
             msg = details[msg] or msg

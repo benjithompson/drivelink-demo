@@ -1,5 +1,5 @@
 {
-  "$comment": "The manifest of the DriveLink demo. Demo Control reads it (demo-control: control/demo_manifests.py). DriveLink is the base demo: it is always part of an environment, and its seams are environment options (--upstreams, --gateway, --care-api, --battery-insights). Its services live at the root of this repository; control/ holds its diagram, its page module and its server plug-in. No URL, key or token goes in this file: the repository is public.",
+  "$comment": "The manifest of the DriveLink demo. Demo Control reads it (demo-control: control/demo_manifests.py). DriveLink is the base demo: it is always part of an environment, and its seams are environment options (--upstreams, --gateway, --virtual-groups, --care-api, --battery-insights). Its services live at the root of this repository; control/ holds its diagram, its page module and its server plug-in. No URL, key or token goes in this file: the repository is public.",
   "id": "drivelink",
   "name": "DriveLink",
   "short": "DriveLink",
@@ -351,7 +351,7 @@
         "build": [
           "vehicle-service"
         ],
-        "port": 18090,
+        "port": 18091,
         "compose": "../../platform/environments/compose.isolate.yml",
         "secrets": [
           "IDENTITY_VS_URL",
@@ -371,7 +371,7 @@
           "gateway",
           "care-console-next"
         ],
-        "port": 18090,
+        "port": 18092,
         "compose": "../../platform/environments/compose.isolate.yml",
         "secrets": [
           "CARE_API_VS_URL"

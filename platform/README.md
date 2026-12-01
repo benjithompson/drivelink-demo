@@ -24,10 +24,13 @@ The gateway is the only entry point. Only the gateway publishes a port on the ho
 
 | File | Content |
 | --- | --- |
-| [bin/env](bin/env) | The command that starts, stops, checks and exposes environments. |
+| [bin/env](bin/env) | The command that starts, stops, checks and exposes environments. It runs the environment engine of Demo Control (`bin/env.py` in the `demo-control` repository). |
+| [bin/control](bin/control) | Starts Demo Control (the `demo-control` repository). |
 | [environments/compose.yml](environments/compose.yml) | The full environment. It includes `compose.infra.yml`. |
 | [environments/compose.infra.yml](environments/compose.infra.yml) | The data stores and the event bus only. Use it alone for service development (it publishes the data store ports). |
 | [environments/compose.infra.no-ports.yml](environments/compose.infra.no-ports.yml) | Removes the data store ports in a full environment. |
+| [environments/compose.arcwell.yml](environments/compose.arcwell.yml), [environments/compose.perfectum.yml](environments/compose.perfectum.yml) | The overlays of the add-on demos Arcwell Health and Perfectum (`--arcwell on`, `--perfectum on`). Each mounts the `gateway.yml` of its demo into the gateway. |
+| [environments/compose.isolate.yml](environments/compose.isolate.yml), [environments/compose.nogateway.yml](environments/compose.nogateway.yml) | The overlays of `env isolate` (one part alone). |
 | [environments/compose.debug.yml](environments/compose.debug.yml) | The debug overlay. It publishes the service ports and the data store ports on `127.0.0.1`. |
 | [environments/infra/postgres-init.sql](environments/infra/postgres-init.sql) | One database and one owner role per service. |
 | [environments/.env.example](environments/.env.example) | The defaults. Copy it to `environments/.env` to change a value. |
@@ -35,7 +38,7 @@ The gateway is the only entry point. Only the gateway publishes a port on the ho
 
 ## Quick start
 
-You need Docker with the Compose plugin (v2.24 or later), `curl` and `bash`. Python 3 is optional (it formats JSON output).
+You need Docker with the Compose plugin (v2.24 or later), Python 3.9 or later, and the `demo-control` repository next to this one (or `DEMO_CONTROL_DIR`).
 
 ```sh
 platform/bin/env up                 # build, start, wait for the baseline pack
@@ -69,7 +72,7 @@ The environment runs two versions of the Care Console side by side: Care Console
 
 | Command | Result |
 | --- | --- |
-| `env up [--name N] [--port P] [--upstreams local\|virtual] [--gateway services\|virtual] [--virtual-groups a,b] [--care-api services\|virtual] [--debug] [--dev-secrets\|--random-secrets]` | Builds and starts the environment, waits, prints the summary. See [Secrets](#secrets). |
+| `env up [--name N] [--port P] [--upstreams local\|virtual] [--gateway services\|virtual] [--virtual-groups a,b] [--care-api services\|virtual] [--battery-insights local\|virtual] [--debug\|--no-debug] [--dev-secrets\|--random-secrets] [--force]` | Builds and starts the environment, waits, prints the summary. See [Secrets](#secrets). Each add-on demo adds its options from its demo.json (`--arcwell …`, `--perfectum …`): run `platform/bin/env help` for all options. |
 | `env down [--name N] [--volumes]` | Stops the environment. `--volumes` also deletes its data. It also closes the tunnel. |
 | `env reset [--name N] [up options]` | `down --volumes`, then `up`. Use it to start with clean data. |
 | `env status [--name N]` | The containers and their health, `/v1/health`, the status of the baseline pack, the modes, `secrets: random` or `secrets: dev`. |
@@ -117,12 +120,12 @@ pytest quality-engineering/api-tests
 
 ## Modes and seams
 
-A seam is a network connection where a stand-in can replace the real part. Three variables select the stand-ins (ARCHITECTURE.md section 7.4). Demo Control (its own repository, `demo-control`) sets the same three on its "Virtual service seams" card.
+A seam is a network connection where a stand-in can replace the real part. Five options select the stand-ins of DriveLink (ARCHITECTURE.md section 7.4). Demo Control (its own repository, `demo-control`) sets them on its **Virtual services** page (one card for each part).
 
 | Seam | Variable | Value `local` / `services` | Value `virtual` |
 | --- | --- | --- | --- |
 | Services → TSP, CRM, DMS | `UPSTREAM_MODE` (option `--upstreams`) | `local`: `upstream-sim` container (`http://upstream-sim:8080`) | BlazeMeter virtual services `drivelink-tsp`, `drivelink-crm`, `drivelink-dms` |
-| care-bff → battery-insights-service (in development, [vehicle-data/](../vehicle-data/)) | `UPSTREAM_MODE` (option `--upstreams`) | `local`: `upstream-sim` | BlazeMeter virtual service `drivelink-battery-insights` |
+| care-bff → battery-insights-service (in development, [vehicle-data/](../vehicle-data/)) | `BATTERY_INSIGHTS_MODE` (option `--battery-insights`; default: the value of `--upstreams`) | `local`: `upstream-sim` | BlazeMeter virtual service `drivelink-battery-insights` |
 | Gateway → owner services | `GATEWAY_MODE` (option `--gateway`) and `GATEWAY_VIRTUAL_GROUPS` (option `--virtual-groups`) | `services`: the services of this environment | mobile-api virtual service `drivelink-proto`, for all groups or for the listed groups |
 | Care Console → Care API (`/care/api`) | `CARE_API_MODE` (option `--care-api`) | `services`: care-bff | BlazeMeter virtual service `drivelink-care-api`. The Care Console files stay on care-bff (classic) and care-console-next (2.0). |
 | care-bff and vehicle-service → internal APIs; Care Console → Care API | `env isolate <part>` (not a mode of `env up`) | the services of this environment | `drivelink-identity`, `-vehicle`, `-charging`, `-aftersales`, `-notification`, `-battery-insights`, `-care-api`. See [Isolate one part](#isolate-one-part). |
@@ -131,11 +134,12 @@ A seam is a network connection where a stand-in can replace the real part. Three
 
 | Mode | Key in `secrets.properties` | Variable in the environment |
 | --- | --- | --- |
-| `--upstreams virtual` | `TSP_VS_URL`, `CRM_VS_URL`, `DMS_VS_URL`, `BATTERY_INSIGHTS_VS_URL` | `TSP_BASE_URL`, `CRM_BASE_URL`, `DMS_BASE_URL`, `BATTERY_INSIGHTS_URL` (care-bff) |
+| `--upstreams virtual` | `TSP_VS_URL`, `CRM_VS_URL`, `DMS_VS_URL` | `TSP_BASE_URL`, `CRM_BASE_URL`, `DMS_BASE_URL` |
+| `--battery-insights virtual` | `BATTERY_INSIGHTS_VS_URL` | `BATTERY_INSIGHTS_URL` (care-bff) |
 | `--gateway virtual` | `MOCK_BASE_URL` | `VIRTUAL_MOBILE_API_URL` (gateway) |
 | `--care-api virtual` | `CARE_API_VS_URL` | `CARE_API_VIRTUAL_URL` (gateway) |
 
-In `--upstreams local` the four URLs are `http://upstream-sim:8080`. `upstream-sim` runs in all modes.
+In `--upstreams local` and `--battery-insights local` the URLs are `http://upstream-sim:8080`. `upstream-sim` runs in all modes.
 
 Examples:
 
@@ -159,17 +163,21 @@ docker compose --project-name drivelink --project-directory platform/environment
 
 ## The second demo: Arcwell Health
 
-`platform/bin/env up --name <env> --arcwell on` adds [Arcwell Health](../demos/arcwell/README.md) to a DriveLink environment: 6 containers (`compose.arcwell.yml`) on the same gateway, Postgres and Kafka. The gateway then routes `/arcwell`. `--arcwell off` removes the containers; the Arcwell databases stay. Its seams: `--arcwell-partners local|virtual` and `--arcwell-portal-api services|virtual` (the virtual service URLs come from `secrets.properties`).
+`platform/bin/env up --name <env> --arcwell on` adds [Arcwell Health](../demos/arcwell/README.md) to a DriveLink environment: 6 containers (`compose.arcwell.yml`) on the same gateway, Postgres and Kafka. The gateway then routes `/arcwell`. `--arcwell off` removes the containers; the Arcwell databases stay. Its seams: `--arcwell-partners local|virtual`, `--arcwell-portal-api services|virtual` and `--arcwell-clinical-review local|virtual` (the virtual service URLs come from `secrets.properties`).
+
+## The third demo: Perfectum
+
+`platform/bin/env up --name <env> --perfectum on` adds perfectum-api, the Patient API of [Perfectum](../demos/perfectum/README.md), to a DriveLink environment (`compose.perfectum.yml`), on the same gateway and Postgres. The gateway then routes `/perfectum/api`. Its seam: `--perfectum-api services|virtual`.
 
 ## Isolate one part
 
 `env isolate` starts one part alone. Each HTTP API that the part calls is a BlazeMeter virtual service, so the other services, their data stores and `upstream-sim` do not run. The overlay [environments/compose.isolate.yml](environments/compose.isolate.yml) sets the URLs. The virtual services are in [quality-engineering/virtual-services/internal/](../quality-engineering/virtual-services/internal/) and [quality-engineering/virtual-services/upstreams/](../quality-engineering/virtual-services/upstreams/).
 
-| Part | Containers | Virtual services (key in `secrets.properties`) | Port `P` (default 18090) |
+| Part | Containers | Virtual services (key in `secrets.properties`) | Port `P` (default: `environment.parts` of [demos/drivelink/demo.json](../demos/drivelink/demo.json)) |
 | --- | --- | --- | --- |
-| `care-bff` | care-bff | `IDENTITY_VS_URL`, `VEHICLE_VS_URL`, `CHARGING_VS_URL`, `AFTERSALES_VS_URL`, `NOTIFICATION_VS_URL`, `BATTERY_INSIGHTS_VS_URL`, `CRM_VS_URL` | care-bff: `/care/api` and the classic Care Console at `/care/` |
-| `vehicle-service` | vehicle-service, Postgres, Redis, Kafka | `IDENTITY_VS_URL`, `TSP_VS_URL` | vehicle-service: `/v1` and `/internal` |
-| `care-console` | gateway, care-console-next | `CARE_API_VS_URL` (the gateway variable `CARE_BFF_URL`) | the gateway: Care Console 2.0 at `/care/next/` |
+| `care-bff` | care-bff | `IDENTITY_VS_URL`, `VEHICLE_VS_URL`, `CHARGING_VS_URL`, `AFTERSALES_VS_URL`, `NOTIFICATION_VS_URL`, `BATTERY_INSIGHTS_VS_URL`, `CRM_VS_URL` | care-bff (default 18090): `/care/api` and the classic Care Console at `/care/` |
+| `vehicle-service` | vehicle-service, Postgres, Redis, Kafka | `IDENTITY_VS_URL`, `TSP_VS_URL` | vehicle-service (default 18091): `/v1` and `/internal` |
+| `care-console` | gateway, care-console-next | `CARE_API_VS_URL` (the gateway variable `CARE_BFF_URL`) | the gateway (default 18092): Care Console 2.0 at `/care/next/` |
 | `no-gateway` | care-console-next | `CARE_API_VS_URL` (the container variable `CARE_API_DIRECT_URL`) | care-console-next (default 18093): Care Console 2.0 at `/care/next/` |
 
 ```sh

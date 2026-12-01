@@ -282,12 +282,12 @@ Scenario `crm-unavailable` → `503`.
 | care-bff → identity, vehicle, charging, aftersales, notification (internal APIs) | — | `drivelink-identity`, `drivelink-vehicle`, `drivelink-charging`, `drivelink-aftersales`, `drivelink-notification` (`env isolate care-bff`) | the services of this environment |
 | vehicle-service → identity (PIN lookup) | — | `drivelink-identity` (`env isolate vehicle-service`) | identity-service |
 | Care Console → care-bff (`/care/api`) | — | `drivelink-care-api` (`env up --care-api virtual`, `env isolate care-console`, or `env isolate no-gateway`: the browser calls it directly with a token) | care-bff |
-| care-bff → battery-insights-service (in development) | `upstream-sim` | `drivelink-battery-insights` (`--upstreams virtual`, `env isolate care-bff`) | not available: the service is not built |
+| care-bff → battery-insights-service (in development) | `upstream-sim` | `drivelink-battery-insights` (`--battery-insights virtual`, `env isolate care-bff`) | not available: the service is not built |
 | test-data-service → owner services | — | none: it must write the real data stores | the services of this environment |
 
 Each internal seam has one virtual service per API ([quality-engineering/virtual-services/internal/](quality-engineering/virtual-services/internal/)). A consumer contract suite runs against the real services and against those virtual services. `platform/bin/env isolate <part>` starts one part with a virtual service at each of its HTTP seams. Kafka events are not an HTTP seam: no virtual service stands in for them.
 
-`CARE_API_MODE` (`services` or `virtual`) selects the target of `/care/api` at the gateway: care-bff or `drivelink-care-api` (`CARE_API_VIRTUAL_URL`). `UPSTREAM_MODE` (`local` or `virtual`) selects the upstream URLs and the stand-in of battery-insights-service (`BATTERY_INSIGHTS_URL`). `GATEWAY_MODE` (`services` or `virtual`) and the optional `GATEWAY_VIRTUAL_GROUPS` (for example `vehicles,charging`) select the gateway routes. In `virtual` the gateway sends `/v1` to the mobile-api virtual service and does not verify tokens on those routes (the virtual service accepts any token).
+`CARE_API_MODE` (`services` or `virtual`) selects the target of `/care/api` at the gateway: care-bff or `drivelink-care-api` (`CARE_API_VIRTUAL_URL`). `UPSTREAM_MODE` (`local` or `virtual`) selects the upstream URLs. `BATTERY_INSIGHTS_MODE` (`local` or `virtual`, default the value of `UPSTREAM_MODE`) selects the stand-in of battery-insights-service (`BATTERY_INSIGHTS_URL`). `GATEWAY_MODE` (`services` or `virtual`) and the optional `GATEWAY_VIRTUAL_GROUPS` (for example `vehicles,charging`) select the gateway routes. In `virtual` the gateway sends `/v1` to the mobile-api virtual service and does not verify tokens on those routes (the virtual service accepts any token).
 
 ## 8. Environment variables
 

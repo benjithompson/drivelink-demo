@@ -13,7 +13,7 @@ The originals are Claude artifacts. They are private to their owner: [Continuous
 
 ## Demo Control
 
-Demo Control (its own repository, `demo-control`) is the local web page that runs the demo: start the environment, open the public URL, start and reset the virtual services, and run every test, on the live system map. Start it with `platform/bin/control`. Its home page shows customers the system diagram: who owns each part, and where Perfecto and BlazeMeter remove each blocker. The controls are in its admin console (**Menu → Admin console**). Its **Demo** selector switches between DriveLink and the second demo, [Arcwell Health](../demos/arcwell/README.md) (specialty health benefits with EDI claims), which runs on the platform of a DriveLink environment.
+Demo Control (its own repository, `demo-control`) is the local web page that runs the demo: start the environment, open the public URL, start and reset the virtual services, and run every test, on the live system map. Start it with `platform/bin/control`. Its home page shows customers the system diagram: who owns each part, and where Perfecto and BlazeMeter remove each blocker. The controls are in its admin console (**Menu → Admin console**). Its app switch (**Menu → App to demo**) selects DriveLink, [Arcwell Health](../demos/arcwell/README.md) (specialty health benefits with EDI claims) or [Perfectum](../demos/perfectum/README.md) (a patient portal with two Demo Apps). The two add-on demos run on the platform of a DriveLink environment.
 
 ## Resources
 
@@ -92,7 +92,7 @@ All virtual services are in account 291446, workspace 2194183, BlazeMeter cloud,
 | `drivelink-crm` | 448860 | 373332 | CRM. Stateful contacts and cases. | `CRM_VS_URL` |
 | `drivelink-dms` | 448861 | 373333 | Dealer system (SOAP) | `DMS_VS_URL` |
 | `drivelink-proto` | 447563 | 361664 | The whole mobile API `/v1`. Stateful for 501 cars, 14 scenarios. | `MOCK_BASE_URL` |
-| `drivelink-mock` | 447558 | 361526 | The mobile API, no state (legacy) | `LEGACY_MOCK_BASE_URL` |
+| `drivelink-mock` | 447558 | 361526 | The mobile API, no state (legacy). Not in Demo Control. | `LEGACY_MOCK_BASE_URL` |
 | `drivelink-identity` | 448865 | 373430 | identity-service internal API | `IDENTITY_VS_URL` |
 | `drivelink-vehicle` | 448866 | 373431 | vehicle-service internal API | `VEHICLE_VS_URL` |
 | `drivelink-charging` | 448867 | 373432 | charging-service internal API | `CHARGING_VS_URL` |
@@ -100,6 +100,8 @@ All virtual services are in account 291446, workspace 2194183, BlazeMeter cloud,
 | `drivelink-notification` | 448864 | 373429 | notification-service internal API | `NOTIFICATION_VS_URL` |
 | `drivelink-care-api` | 448869 | 373434 | care-bff Care API `/care/api` | `CARE_API_VS_URL` |
 | `drivelink-battery-insights` | 449116 | 374757 | battery-insights-service, still in development | `BATTERY_INSIGHTS_VS_URL` |
+
+The 6 Arcwell virtual services and the Perfectum virtual service are in [demos/arcwell/virtual-services/](../demos/arcwell/virtual-services/README.md) and [demos/perfectum/virtual-services/](../demos/perfectum/virtual-services/README.md).
 
 Details and commands (status, deploy, stop, reset):
 

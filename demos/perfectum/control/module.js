@@ -14,11 +14,12 @@
     const kit = window.DemoKit(ctx, ctx.manifest);
     const OV = () => map.view() === "layers";
     const word = { ok: "running", warn: "starting", err: "unhealthy", off: "stopped" };
-    const SRC = { browser: "This browser", local: "Local service", cloud: "Cloud service", other: "Another URL" };
-    const PHONE = { Device: "This phone", Local: "Local service", Cloud: "Cloud service" };
     const P = () => ctx.plugin() || { web: {}, mobile: {} };      // the live state of the plug-in (server.py of this demo)
     const PC = () => ctx.manifest.plugin || {};                     // its catalog
-    const pfOf = (e) => { const d = e?.demos?.perfectum || {}; return { ...d, api: d.seams?.api || "services" }; };
+    const SRC = { ...PC().sources, other: "Another URL" }, PHONE = PC().phoneSources || {};
+    const PATIENTS = ctx.manifest.accounts?.rows || [];             // [label, user]
+    /** The Perfectum state of an environment: on, health and the seams (the server fills in their defaults). */
+    const pfOf = (e) => { const d = kit.st(e); return { ...d, ...d.seams }; };
     const VSK = "patient-api";
 
     /* ---------- the diagram ---------- */
@@ -36,7 +37,7 @@
       ["services", "seam-api"].forEach((k) => map.G[k].g.classList.toggle("gone", !on));
       // the Demo Apps
       const webSt = !w.configured ? "off" : w.server ? (w.code === 200 ? "ok" : "warn") : "idle";
-      const webLive = !w.configured ? "Folder not set: control.local.properties" : w.server ? `localhost:3100 · ${w.tunnel?.open ? "tunnel open" : "no tunnel"}` : "Stopped";
+      const webLive = !w.configured ? "Folder not set: control.local.properties" : w.server ? `localhost:${PC().webPort} · ${w.tunnel?.open ? "tunnel open" : "no tunnel"}` : "Stopped";
       const webSub = w.configured ? `Data: ${SRC[w.source] || "?"}${w.source === "local" && w.env ? " · " + w.env : ""}` : "";
       map.setNode("web", webSt, webLive, { sub: webSub });
       map.setNode("l-web", webSt, webLive);
@@ -45,7 +46,7 @@
       const andLive = !m.configured ? "Folder not set: control.local.properties" : dev ? `${dev.emulator ? "Emulator" : "Device"} connected · ${dev.model}` : "No emulator connected";
       map.setNode("and", andSt, andLive, { sub: m.configured ? `New install: ${PHONE[m.source] || "?"}` : "" });
       map.setNode("l-and", andSt, andLive);
-      map.setNode("perfecto", "idle", `Suite “${ctx.manifest.perfecto?.suite || ""}” · web, Chrome`);
+      map.setNode("perfecto", "idle", `Suite “${ctx.manifest.perfecto?.suites?.[0]?.name || ""}” · web, Chrome`);
       map.setNode("perf", "idle", "AI scenarios of the Web Demo App");
       // which lines the Demo Apps use now
       const why = { gw: "This Demo App does not use an environment now. Change its data source on the Test environments page.",
@@ -153,14 +154,13 @@
     /* ---------- admin: the generic panels come from the manifest (DemoKit); this module adds the Demo Apps ---------- */
     const status = kit.status, virtualInUse = kit.virtualInUse;
     const hint = () => { const e = ctx.env(); return !e ? "" : pfOf(e).on ? `The Patient API runs inside ${e.name}. The Demo Apps run on this Mac.` : `Perfectum is off in ${e.name}. The Demo Apps can still use the cloud service.`; };
-    const busyOf = (type) => ctx.runningJob((j) => j.kind?.demo === "perfectum" && j.kind?.type === type);
-    const lastHtml = (j) => `<i></i>${j.status === "running" ? "Running · " + ctx.dur(j) : `${j.status[0].toUpperCase() + j.status.slice(1)} · ${ctx.ago(j.ended || j.started)} ago`}`;
+    const busyOf = (type) => ctx.runningJob((j) => j.kind?.demo === ctx.manifest.id && j.kind?.type === type);
 
     /** Reset one or all Demo Patients through the API, in this environment or in the cloud service. Keeps the seed date. */
     const resetRow = (rid) => `
       <div class="trow" data-pf-reset="${rid}"><div><b>Reset Demo Patients</b><span class="desc">Brings Demo Patients back to the seed data: no refill requests, the seed appointments and the seed messages. Reset here before a demo or a Perfecto run: the scenarios do not reset. About 1 s for each patient.</span>
         <div class="opts"><select data-r="target" aria-label="Where to reset"><option value="cloud">Cloud service</option><option value="env">Local service · ${esc(ctx.envName())}</option></select>
-          <select data-r="patient" aria-label="Demo Patient"><option value="all">All 10 Demo Patients</option>${(PC().patients || []).map((x) => `<option value="${x.user}">${esc(x.name)} · ${x.user}</option>`).join("")}</select></div>
+          <select data-r="patient" aria-label="Demo Patient"><option value="all">All ${PATIENTS.length} Demo Patients</option>${PATIENTS.map(([name, user]) => `<option value="${user}">${esc(name)} · ${user}</option>`).join("")}</select></div>
         <span class="why" hidden></span></div>
         <div class="t-side"><button class="last" type="button" hidden></button><button class="btn sm primary" type="button" data-pfr="go">Reset</button></div></div>`;
     function wireReset(root) {
@@ -168,7 +168,7 @@
         $("[data-pfr]", row).addEventListener("click", () => {
           const target = $("[data-r=target]", row).value, patient = $("[data-r=patient]", row).value;
           const where = target === "cloud" ? "the cloud service" : ctx.envName();
-          const who = patient === "all" ? "all 10 Demo Patients" : $("[data-r=patient]", row).selectedOptions[0].textContent;
+          const who = patient === "all" ? `all ${PATIENTS.length} Demo Patients` : $("[data-r=patient]", row).selectedOptions[0].textContent;
           act("pf.reset.patients", { target, patient, env: ctx.envName() }, { confirm: [`Reset ${who} in ${where}?`, "Their refill requests, new appointments, cancellations, new messages and read marks go away. A Demo App that is signed in as one of them shows the seed data after a reload.", "Reset"] });
         });
         $(".last", row).addEventListener("click", (ev) => { if (ev.currentTarget.dataset.job) ctx.openJob(ev.currentTarget.dataset.job); });
@@ -186,7 +186,7 @@
         const w = $(".why", row); w.textContent = why; w.hidden = !why;
         const b = $("[data-pfr]", row); b.disabled = !!why || !!running || (t === "cloud" ? !cloudOk : !localOk); b.textContent = running ? "Resetting…" : "Reset";
         const l = $(".last", row); l.hidden = !last;
-        if (last) { l.dataset.job = last.id; l.className = "last " + last.status; l.innerHTML = lastHtml(last); }
+        if (last) { l.dataset.job = last.id; l.className = "last " + last.status; l.innerHTML = kit.lastHtml(last); }
       }
     }
 
@@ -195,7 +195,7 @@
       const n = ctx.envName();
       if (!slot) return;
       kit.envPanel(slot);
-      if (ctx.current() !== "perfectum") return;
+      if (ctx.current() !== ctx.manifest.id) return;
       slot.insertAdjacentHTML("afterend", `<section class="panel flush tgroup" id="pf-apps">
         <div class="tgroup-head" style="--c:var(--perf)"><i></i><h2>Demo Apps on this Mac</h2></div>
         <div class="trow"><div><b>Web Demo App</b> <span class="state" id="pf-web-state"></span>
@@ -251,7 +251,7 @@
         b.title = k === "local" ? (on && up ? `The Patient API in ${n}` : `Perfectum is not running in ${n}`) : k === "cloud" ? "The virtual service perfectum-patient-api" : "Data in the browser, no API";
       });
       const t = w.tunnel || {};
-      const html = !w.configured ? "" : `<div class="tl-line">${w.server ? ctx.extLink("Open on this Mac", `http://localhost:${PC().webPort || 3100}/login`) : ""}${w.source === "local" && w.env && w.env !== n ? `<span class="tl-item">Uses <span class="mono">${esc(w.env)}</span></span>` : ""}${t.open ? `<span class="tl-item">${ctx.extLink("Tunnel", t.url + "/login")}<button class="btn sm" type="button" id="pf-tun-copy">Copy address</button>${t.restarts ? `<small class="muted">restarted ${t.restarts}×</small>` : ""}</span>` : t.starting ? `<span class="tl-item">Tunnel starting…</span>` : `<span class="tl-item muted">No tunnel: Perfecto cannot reach it</span>`}</div>`;
+      const html = !w.configured ? "" : `<div class="tl-line">${w.server ? ctx.extLink("Open on this Mac", `http://localhost:${PC().webPort}/login`) : ""}${w.source === "local" && w.env && w.env !== n ? `<span class="tl-item">Uses <span class="mono">${esc(w.env)}</span></span>` : ""}${t.open ? `<span class="tl-item">${ctx.extLink("Tunnel", t.url + "/login")}<button class="btn sm" type="button" id="pf-tun-copy">Copy address</button>${t.restarts ? `<small class="muted">restarted ${t.restarts}×</small>` : ""}</span>` : t.starting ? `<span class="tl-item">Tunnel starting…</span>` : `<span class="tl-item muted">No tunnel: Perfecto cannot reach it</span>`}</div>`;
       const lk = $("#pf-web-links"); if (lk.dataset.h !== html) { lk.innerHTML = html; lk.dataset.h = html; const c = $("#pf-tun-copy"); if (c) c.onclick = async () => { try { await navigator.clipboard.writeText(t.url); ctx.toast("Copied the tunnel address."); } catch (err) { ctx.toast(t.url); } }; }
       const wwhy = !w.configured ? "Set PERFECTUM_WEBAPP_DIR in control.local.properties at the repository root." : wb ? `${wb.label} · ${wb.last || "…"}` : "";
       $("#pf-web-why").textContent = wwhy; $("#pf-web-why").hidden = !wwhy;

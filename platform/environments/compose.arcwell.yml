@@ -6,9 +6,7 @@
 # databases), Kafka (topics arcwell.*) and network. Start it with: platform/bin/env up --name <env> --arcwell on
 # All six containers run the same image (one build), with SERVICE choosing the service.
 #
-# Seams (platform/bin/env up --arcwell-partners local|virtual, --arcwell-portal-api services|virtual):
-#   ARCWELL_*_BASE_URL   the partners: arcwell-partner-sim (local) or the BlazeMeter virtual services (virtual)
-#   CLINICAL_REVIEW_URL  clinical-review-service is in development, so a stand-in answers in every mode
+# Seams: env.seams and env.vars of demos/arcwell/demo.json ("platform/bin/env help" lists the options).
 x-arcwell: &arcwell
   image: arcwell-services:local
   restart: unless-stopped

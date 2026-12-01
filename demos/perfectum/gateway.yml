@@ -8,7 +8,7 @@
 #@section services
   # --- Perfectum (third demo) ---
   - name: perfectum-api
-    url: "${url:PERFECTUM_API_URL:-http://perfectum-api:8080}"
+    url: "http://perfectum-api:8080"
 #@if env:PERFECTUM_API_MODE=virtual
   - name: perfectum-api-virtual
     url: "${url:PERFECTUM_API_VIRTUAL_URL}"

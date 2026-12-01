@@ -81,4 +81,4 @@ To run the suite against the virtual service, set `PERFECTUM_API_URL` to the val
 | Client | Data sources | Where |
 | --- | --- | --- |
 | Android Demo App | This phone (offline), Local service, Cloud service | Its own project, ADR 0004 |
-| Web Demo App | This browser (offline), the Patient API through a Next.js proxy | Its own project, ADR 0003 |
+| Web Demo App | This browser (offline), Local service, Cloud service (through a Next.js proxy) | Its own project, ADR 0003 |

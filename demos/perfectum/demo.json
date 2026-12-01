@@ -38,10 +38,6 @@
               "patient-api"
             ]
           }
-        ],
-        "values": [
-          "services",
-          "virtual"
         ]
       }
     ],
@@ -194,11 +190,10 @@
   "perfecto": {
     "title": "AI tests of the Web Demo App",
     "desc": "Three plain-language scenarios in Perforce Autonomous Testing: sign in with two-step verification, request a refill, schedule an appointment. The browser opens the tunnel address in step 1. Reset the Demo Patients before a run: the scenarios do not reset.",
-    "suite": "Perfectum MaiChart – Core Flows",
-    "scenarios": [
-      2497,
-      2498,
-      2499
+    "suites": [
+      {
+        "name": "Perfectum MaiChart – Core Flows"
+      }
     ],
     "autonomous": "https://demo.autonomous-testing.perforce.com"
   },
