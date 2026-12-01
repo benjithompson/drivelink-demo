@@ -55,7 +55,7 @@ def bind(server_module, manifest: dict) -> None:
 
 
 def _bzm_ui() -> str:
-    return f"https://a.blazemeter.com/app/#/accounts/{S.ACCOUNT}/workspaces/{S.WORKSPACE}/projects/{PROJECT}"
+    return S.bzm_project_url(PROJECT)
 
 
 # --- hooks ----------------------------------------------------------------------------------------
@@ -85,7 +85,7 @@ def catalog_top() -> dict:
     ui = _bzm_ui()
     return {
         "virtualServices": [{k: v[k] for k in ("key", "name", "id", "node", "group", "for")} for v in M["virtualServices"]],
-        "bzmTests": [{"id": t[0], "name": t[1], "description": t[2], "entry": t[3], "url": f"{ui}/tests/{t[0]}"} for t in BZM_TESTS],
+        "bzmTests": [{"id": t[0], "name": t[1], "description": t[2], "entry": t[3], "url": f"{ui}/tests/{t[0]}" if ui else ""} for t in BZM_TESTS],
         "patSuites": [{"id": s, "name": n} for s, n in PAT_SUITES],
         "packTemplates": PACK_TEMPLATES,
         "parts": [{"part": k, "port": v} for k, v in PARTS.items()],
