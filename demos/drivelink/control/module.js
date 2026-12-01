@@ -447,7 +447,7 @@
         <thead><tr><th>Virtual service</th><th>Stands in for</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
         <tbody>${Object.keys(VS_GROUP).map((grp) => `<tr class="grp"><td colspan="4">${esc(VS_GROUP[grp])}</td></tr>` + c.virtualServices.filter((v) => v.group === grp).map((v) => `
           <tr id="vs-${v.key}" data-node="${v.node}"><td class="name">${esc(v.name)}</td><td class="for">${esc(v.for)}</td><td><span class="state" id="vsd-${v.key}"></span></td>
-          <td class="acts"><button class="btn sm" type="button" data-vs="deploy" data-key="${v.key}">Start</button><button class="btn sm" type="button" data-vs="stop" data-key="${v.key}">Stop</button><button class="btn sm" type="button" data-vs="reset" data-key="${v.key}">Reset</button></td></tr>`).join("")).join("")}</tbody>
+          <td class="acts"><button class="btn sm" type="button" data-vs="start" data-key="${v.key}">Start</button><button class="btn sm" type="button" data-vs="stop" data-key="${v.key}">Stop</button><button class="btn sm" type="button" data-vs="reset" data-key="${v.key}">Reset</button></td></tr>`).join("")).join("")}</tbody>
       </table></div></section>
       <p class="note">A running virtual service uses the BlazeMeter Service Virtualization allowance. Stop the ones that no environment uses.</p>`;
     SW.wire();
@@ -471,7 +471,7 @@
       if (d) { d.className = "state " + (busy ? "warn busy" : s === "RUNNING" ? "sv" : ""); d.textContent = busy ? "Working…" : s === "RUNNING" ? "Running" : s === "…" ? "…" : s === "NOT_DEPLOYED" ? "Not deployed" : s.charAt(0) + s.slice(1).toLowerCase(); }
       $$(`#vs-${v.key} [data-vs]`).forEach((b) => {
         const op = b.dataset.vs;
-        b.hidden = s === "…" || s === "UNKNOWN" || (op === "deploy" && s === "RUNNING") || (op !== "deploy" && s !== "RUNNING");
+        b.hidden = s === "…" || s === "UNKNOWN" || (op === "start" && s === "RUNNING") || (op !== "start" && s !== "RUNNING");
         b.disabled = !!busy;
       });
     }

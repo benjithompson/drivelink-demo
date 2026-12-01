@@ -154,6 +154,8 @@
     /* ---------- admin: the generic panels come from the manifest (DemoKit); this module adds the Demo Apps ---------- */
     const status = kit.status, virtualInUse = kit.virtualInUse;
     const hint = () => { const e = ctx.env(); return !e ? "" : pfOf(e).on ? `The Patient API runs inside ${e.name}. The Demo Apps run on this Mac.` : `Perfectum is off in ${e.name}. The Demo Apps can still use the cloud service.`; };
+    /** Run a command of the manifest: the same as "platform/bin/env run perfectum <key> --<param> <value>". */
+    const run = (key, params = {}, opts = {}) => act("demo.run", { demo: ctx.manifest.id, key, env: ctx.envName(), params }, opts);
     const busyOf = (type) => ctx.runningJob((j) => j.kind?.demo === ctx.manifest.id && j.kind?.type === type);
 
     /** Reset one or all Demo Patients through the API, in this environment or in the cloud service. Keeps the seed date. */
@@ -169,7 +171,7 @@
           const target = $("[data-r=target]", row).value, patient = $("[data-r=patient]", row).value;
           const where = target === "cloud" ? "the cloud service" : ctx.envName();
           const who = patient === "all" ? `all ${PATIENTS.length} Demo Patients` : $("[data-r=patient]", row).selectedOptions[0].textContent;
-          act("pf.reset.patients", { target, patient, env: ctx.envName() }, { confirm: [`Reset ${who} in ${where}?`, "Their refill requests, new appointments, cancellations, new messages and read marks go away. A Demo App that is signed in as one of them shows the seed data after a reload.", "Reset"] });
+          run("reset-patients", { target, patient }, { confirm: [`Reset ${who} in ${where}?`, "Their refill requests, new appointments, cancellations, new messages and read marks go away. A Demo App that is signed in as one of them shows the seed data after a reload.", "Reset"] });
         });
         $(".last", row).addEventListener("click", (ev) => { if (ev.currentTarget.dataset.job) ctx.openJob(ev.currentTarget.dataset.job); });
       });
@@ -180,7 +182,7 @@
         const sel = $("[data-r=target]", row);
         sel.options[1].disabled = !localOk; sel.options[0].disabled = !cloudOk;
         if (sel.selectedOptions[0]?.disabled) { const ok = [...sel.options].find((o) => !o.disabled); if (ok) sel.value = ok.value; }
-        const t = sel.value, mine = (j) => j.action === "pf.reset.patients" && (t === "cloud" ? j.kind?.target === "cloud" : j.kind?.env === ctx.envName());
+        const t = sel.value, mine = (j) => j.kind?.key === "reset-patients" && j.kind?.params?.target === t && (t === "cloud" || j.kind?.env === ctx.envName());
         const running = ctx.runningJob(mine), last = ctx.jobs().find(mine);
         const why = !localOk && !cloudOk ? "Start the cloud service, or turn Perfectum on in this environment." : "";
         const w = $(".why", row); w.textContent = why; w.hidden = !why;
@@ -218,21 +220,21 @@
         const src = b.dataset.src, w = P().web || {};
         if (src === w.source && (src !== "local" || w.env === n)) return;
         const name = src === "local" ? `Local service (${n})` : SRC[src];
-        act("pf.web.source", { source: src, env: n, restart: !!w.server }, { confirm: [`Use ${name} for the Web Demo App?`, w.server ? "The demo server builds and restarts (about a minute). The tunnel and its address stay." : "The next start uses this data source.", "Change"] });
+        run("web-source", { source: src, restart: w.server ? "yes" : "no" }, { confirm: [`Use ${name} for the Web Demo App?`, w.server ? "The demo server builds and restarts (about a minute). The tunnel and its address stay." : "The next start uses this data source.", "Change"] });
       }));
       wireReset($("#pf-apps")); kit.wire($("#pf-apps"));
       $$("#pf-apps [data-pf]").forEach((b) => b.addEventListener("click", () => {
         const k = b.dataset.pf, src = $("#pf-and-src").value;
-        if (k === "web-start") act("pf.web.start", {});
-        if (k === "web-stop") act("pf.web.stop", {}, { confirm: ["Stop the Web Demo App?", "Perfecto scenarios that run now fail. The tunnel stays open.", "Stop"] });
-        if (k === "web-tunnel") act("pf.web.tunnel", {});
-        if (k === "web-tunnel-stop") act("pf.web.tunnel-stop", {}, { confirm: ["Close the tunnel?", "Perfecto can no longer reach the Web Demo App. The next tunnel gets a new address, so step 1 of each Perfecto scenario needs the new address.", "Close"] });
-        if (k === "and-install") act("pf.mobile.install", { source: src, env: n });
-        if (k === "and-build") act("pf.mobile.build", { source: src, env: n });
+        if (k === "web-start") run("web-start");
+        if (k === "web-stop") run("web-stop", {}, { confirm: ["Stop the Web Demo App?", "Perfecto scenarios that run now fail. The tunnel stays open.", "Stop"] });
+        if (k === "web-tunnel") run("web-tunnel");
+        if (k === "web-tunnel-stop") run("web-tunnel-stop", {}, { confirm: ["Close the tunnel?", "Perfecto can no longer reach the Web Demo App. The next tunnel gets a new address, so step 1 of each Perfecto scenario needs the new address.", "Close"] });
+        if (k === "and-install") run("mobile-install", { source: src });
+        if (k === "and-build") run("mobile-build", { source: src });
         if (k === "and-upload") {
           const m = P().mobile || {}, note = m.apkNote || {};
           const built = note.source ? `It was built with the data source ${note.sourceName || note.source}.` : "This console did not build it, so its data source is the default of perfectum.properties.";
-          act("pf.mobile.upload", {}, { confirm: [`Upload the release APK to Perfecto as ${m.perfectoName}?`, `${built} It replaces the ${m.perfectoName} that is in the Perfecto repository folder now. Perfecto devices cannot reach this Mac: use the Cloud service for a device run.`, "Upload"] });
+          run("mobile-upload", {}, { confirm: [`Upload the release APK to Perfecto as ${m.perfectoName}?`, `${built} It replaces the ${m.perfectoName} that is in the Perfecto repository folder now. Perfecto devices cannot reach this Mac: use the Cloud service for a device run.`, "Upload"] });
         }
       }));
     }

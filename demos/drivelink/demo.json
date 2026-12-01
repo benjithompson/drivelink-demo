@@ -230,6 +230,192 @@
       "for": "battery-insights-service (in development)"
     }
   ],
+  "tests": [
+    {
+      "key": "api",
+      "title": "API tests",
+      "type": "api",
+      "needs": "env",
+      "cwd": "../../quality-engineering/api-tests",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with-requirements",
+        "requirements.txt",
+        "pytest",
+        "-n",
+        "4",
+        "-m",
+        "not slow",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "envVars": {
+        "GATEWAY_URL": "{gateway}",
+        "TEST_DATA_KEY": "{testDataKey}"
+      },
+      "timeout": 900
+    },
+    {
+      "key": "part-care-bff",
+      "title": "Tests of care-bff alone",
+      "type": "part-test",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "pytest",
+        "customer-care/tests/isolated",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "envVars": {
+        "ISOLATED_URL": "http://localhost:{partPort:care-bff}"
+      },
+      "timeout": 600
+    },
+    {
+      "key": "part-vehicle-service",
+      "title": "Tests of vehicle-service alone",
+      "type": "part-test",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "pytest",
+        "connected-vehicle/tests/isolated",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "envVars": {
+        "ISOLATED_URL": "http://localhost:{partPort:vehicle-service}"
+      },
+      "timeout": 600
+    },
+    {
+      "key": "conformance-partners",
+      "title": "Contract checks · partner virtual services",
+      "type": "conformance",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "python3",
+        "quality-engineering/virtual-services/upstreams/sv.py",
+        "test",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "timeout": 900
+    },
+    {
+      "key": "conformance-internal",
+      "title": "Contract checks · internal virtual services",
+      "type": "conformance",
+      "cwd": "../..",
+      "run": [
+        "uv",
+        "run",
+        "--quiet",
+        "--with",
+        "pytest",
+        "python3",
+        "quality-engineering/virtual-services/internal/build.py",
+        "test",
+        "-q",
+        "-p",
+        "no:cacheprovider"
+      ],
+      "timeout": 900
+    },
+    {
+      "key": "bzm",
+      "title": "BlazeMeter load test",
+      "type": "load",
+      "bzmKey": true,
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "quality-engineering/performance/ci/blazemeter_load.py"
+      ],
+      "envVars": {
+        "BLAZEMETER_API_KEY_ID": "{json:api-key.json#id}",
+        "BLAZEMETER_API_KEY_SECRET": "{json:api-key.json#secret}",
+        "BLAZEMETER_TEST_ID": "{param:test}",
+        "TIMEOUT_S": "1500"
+      },
+      "params": [
+        {
+          "key": "test",
+          "label": "BlazeMeter test",
+          "options": [
+            "16078709",
+            "16078760",
+            "16078836",
+            "15970009",
+            "15966561"
+          ]
+        }
+      ],
+      "timeout": 1600
+    },
+    {
+      "key": "apimon",
+      "title": "API Monitoring · bucket DriveLink",
+      "type": "apimon",
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "quality-engineering/api-tests/ci/api_monitoring.py"
+      ],
+      "envVars": {
+        "BZM_APITEST_TRIGGER_URL": "{file:api-testing-trigger-url.txt}",
+        "BZM_APITEST_TOKEN": "{file:api-testing-token.txt}"
+      },
+      "timeout": 400
+    },
+    {
+      "key": "pat",
+      "title": "Perfecto AI suite",
+      "type": "perfecto",
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "mobile/tests/ci/pat_suite.py"
+      ],
+      "envVars": {
+        "PAT_AUTHORIZATION": "{file?:pat-authorization.txt}",
+        "PAT_API_TOKEN": "{file?:pat-api-token.txt}",
+        "PAT_SUITE_ID": "{param:suite}"
+      },
+      "params": [
+        {
+          "key": "suite",
+          "label": "Suite",
+          "options": [
+            "587",
+            "584",
+            "583"
+          ]
+        }
+      ],
+      "timeout": 1800
+    }
+  ],
   "control": {
     "server": "control/server.py",
     "actions": [

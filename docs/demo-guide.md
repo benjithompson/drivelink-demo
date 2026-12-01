@@ -220,7 +220,7 @@ Do the prep the day before and again 30 minutes before the call. Keys and endpoi
 **Day before**
 
 - [ ] Start the environment `drivelink-vs` (port 18081) with virtual upstreams: Demo Control → **Test environments** → Start, then **Virtual services** → Upstream dependencies → Virtual (CLI: `platform/bin/env up --name drivelink-vs --port 18081 --upstreams virtual`)
-- [ ] Check that the TSP, CRM, DMS and battery-insights virtual services are running: Demo Control → **Virtual services** (CLI: `sv.py status` in `quality-engineering/virtual-services/upstreams/`; `build.py status` in `quality-engineering/virtual-services/internal/`). Run the conformance suite once on **Run tests**
+- [ ] Check that the TSP, CRM, DMS and battery-insights virtual services are running: Demo Control → **Virtual services** (CLI: `platform/bin/env vs status`). Run the conformance suite once on **Run tests**
 - [ ] Expose the environment for cloud engines and devices: Demo Control → **Test environments** → **Access for Perfecto and BlazeMeter cloud** (CLI: `platform/bin/env expose --name drivelink-vs --apply`)
 - [ ] Upload a fresh DriveLink APK built for the gateway to the Perfecto repository, then run the Autonomous Testing suite "DriveLink – Smoke" once
 - [ ] Check that the Care Console classic and 2.0 both load and that the agent can sign in
@@ -237,5 +237,5 @@ Do the prep the day before and again 30 minutes before the call. Keys and endpoi
 
 - [ ] Set the app demo console scenario back to `default` if a failure scenario did not reset
 - [ ] Delete any data packs you kept (`DELETE /qe/test-data/v1/packs/{packId}`); the TTL (120 min for the packs of Demo Control) removes forgotten ones
-- [ ] Reset the stateful virtual services if you enrolled demo cars: Demo Control → **Virtual services** → Reset on `drivelink-tsp` and `drivelink-crm` (CLI: `sv.py reset`; it keeps the baseline rows)
-- [ ] Stop the virtual services that nobody uses (Demo Control → **Virtual services** → Stop; CLI: `build.py stop`) and stop the environment (**Test environments** → Stop; CLI: `platform/bin/env down --name drivelink-vs --volumes`)
+- [ ] Reset the stateful virtual services if you enrolled demo cars: Demo Control → **Virtual services** → Reset on `drivelink-tsp` and `drivelink-crm` (CLI: `platform/bin/env vs reset tsp`, then `crm`; it keeps the baseline rows)
+- [ ] Stop the virtual services that nobody uses (Demo Control → **Virtual services** → Stop; CLI: `platform/bin/env vs stop <key>`) and stop the environment (**Test environments** → Stop; CLI: `platform/bin/env down --name drivelink-vs --volumes`)

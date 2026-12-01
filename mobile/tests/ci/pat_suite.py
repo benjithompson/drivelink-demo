@@ -85,9 +85,13 @@ def summary(lines: list[str]) -> None:
 
 
 def main() -> int:
+    # The full header value, or the plain PAT API token (the server expects "Bearer <token>").
     authorization = os.environ.get("PAT_AUTHORIZATION", "")
+    token = os.environ.get("PAT_API_TOKEN", "")
+    if not authorization and token:
+        authorization = token if token.split(" ", 1)[0] in ("Bearer", "Basic", "Token") else "Bearer " + token
     if not authorization:
-        print("Set PAT_AUTHORIZATION.", file=sys.stderr)
+        print("Set PAT_AUTHORIZATION or PAT_API_TOKEN.", file=sys.stderr)
         return 2
     cloud = os.environ.get("PAT_CLOUD") or "demo"
     app = os.environ.get("PAT_APPLICATION_ID") or "227"

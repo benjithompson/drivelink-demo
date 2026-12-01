@@ -17,9 +17,13 @@ Every Demo Patient, provider, date and value is fictional. No real brand name or
 
 It runs inside a DriveLink environment and uses its gateway and Postgres. It adds no Kafka topic.
 
-Demo Control manages it from two files in this folder: [demo.json](demo.json) (the manifest: on or off, the seam, the
-virtual service, the conformance suites, the reseed, the Demo Patients) and [control/](control/) (the diagram, the page
-module, and the server plug-in for the Demo Apps, the reset of single Demo Patients and the upload of the APK to Perfecto).
+Demo Control manages it from [demo.json](demo.json) (the manifest: on or off, the seam, the virtual service, the
+conformance suites, the reseed, the Demo Patients, and the commands of the Demo Apps in
+[tools/demo_apps.py](tools/demo_apps.py)) and [control/](control/) (the diagram, the page module, and a server plug-in
+that reads the state of the Demo Apps).
+
+Each thing that Demo Control does is also a CLI command, run the same way: `platform/bin/env run perfectum` lists
+them (`reset-patients`, `web-start`, `web-source`, `mobile-build`, `mobile-upload`, the conformance suites, `reseed`), and `platform/bin/env vs start|stop patient-api` starts or stops the cloud service.
 
 ## Run it
 

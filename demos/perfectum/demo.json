@@ -141,6 +141,222 @@
       "timeout": 300
     }
   ],
+  "commands": [
+    {
+      "key": "reset-patients",
+      "title": "Reset Demo Patients",
+      "type": "reset",
+      "desc": "Signs in as each chosen Demo Patient and calls its reset: no refill requests, the seed appointments and the seed messages. The seed date stays. About 1 s for each patient.",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "reset-patients",
+        "--target",
+        "{param:target}",
+        "--patient",
+        "{param:patient}"
+      ],
+      "envVars": {
+        "PERFECTUM_LOCAL_URL": "{gateway?}/perfectum/api/v1",
+        "PERFECTUM_CLOUD_URL": "{vs?:patient-api}/perfectum/api/v1"
+      },
+      "params": [
+        {
+          "key": "target",
+          "label": "Where to reset",
+          "options": [
+            "cloud",
+            "env"
+          ]
+        },
+        {
+          "key": "patient",
+          "label": "Demo Patient",
+          "options": [
+            "all",
+            "tmorgan",
+            "jellis",
+            "cnguyen",
+            "rpatel",
+            "mbrooks",
+            "achen",
+            "qramirez",
+            "dkowalski",
+            "jokoro",
+            "shart"
+          ]
+        }
+      ],
+      "timeout": 300
+    },
+    {
+      "key": "web-start",
+      "title": "Start the Web Demo App (build, then serve on port 3100)",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:start"
+      ],
+      "timeout": 600
+    },
+    {
+      "key": "web-stop",
+      "title": "Stop the Web Demo App",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:stop"
+      ],
+      "timeout": 120
+    },
+    {
+      "key": "web-tunnel",
+      "title": "Open the tunnel of the Web Demo App",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:tunnel"
+      ],
+      "timeout": 300
+    },
+    {
+      "key": "web-tunnel-stop",
+      "title": "Close the tunnel of the Web Demo App",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "npm",
+        "run",
+        "demo:tunnel:stop"
+      ],
+      "timeout": 120
+    },
+    {
+      "key": "web-source",
+      "title": "Web Demo App data source",
+      "type": "web",
+      "lock": "pf:web",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "web-source",
+        "--source",
+        "{param:source}",
+        "--restart",
+        "{param:restart}"
+      ],
+      "envVars": {
+        "PERFECTUM_WEBAPP_DIR": "{local:PERFECTUM_WEBAPP_DIR}",
+        "PERFECTUM_LOCAL_URL": "{gateway?}/perfectum/api/v1",
+        "PERFECTUM_CLOUD_URL": "{vs?:patient-api}/perfectum/api/v1"
+      },
+      "params": [
+        {
+          "key": "source",
+          "label": "Data source",
+          "options": [
+            "browser",
+            "local",
+            "cloud"
+          ]
+        },
+        {
+          "key": "restart",
+          "label": "Restart the server",
+          "options": [
+            "no",
+            "yes"
+          ],
+          "default": "no"
+        }
+      ],
+      "timeout": 600
+    },
+    {
+      "key": "mobile-install",
+      "title": "Install the Android Demo App on the emulator",
+      "type": "mobile",
+      "lock": "pf:mobile",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "mobile-install",
+        "--source",
+        "{param:source}"
+      ],
+      "envVars": {
+        "PERFECTUM_MOBILEAPP_DIR": "{local:PERFECTUM_MOBILEAPP_DIR}",
+        "PERFECTUM_LOCAL_PORT": "{gatewayPort?}"
+      },
+      "params": [
+        {
+          "key": "source",
+          "label": "Data source of a fresh install",
+          "options": [
+            "Device",
+            "Local",
+            "Cloud"
+          ]
+        }
+      ],
+      "timeout": 1200
+    },
+    {
+      "key": "mobile-build",
+      "title": "Build the Android Demo App for Perfecto",
+      "type": "mobile",
+      "lock": "pf:mobile",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "mobile-build",
+        "--source",
+        "{param:source}"
+      ],
+      "envVars": {
+        "PERFECTUM_MOBILEAPP_DIR": "{local:PERFECTUM_MOBILEAPP_DIR}",
+        "PERFECTUM_LOCAL_PORT": "{gatewayPort?}"
+      },
+      "params": [
+        {
+          "key": "source",
+          "label": "Data source of a fresh install",
+          "options": [
+            "Device",
+            "Local",
+            "Cloud"
+          ]
+        }
+      ],
+      "timeout": 1200
+    },
+    {
+      "key": "mobile-upload",
+      "title": "Upload the Android Demo App to Perfecto as perfectum-maichart.apk",
+      "type": "mobile",
+      "lock": "pf:mobile",
+      "run": [
+        "{python}",
+        "tools/demo_apps.py",
+        "upload"
+      ],
+      "envVars": {
+        "SECRETS_DIR": "{secretsDir}",
+        "PERFECTUM_PERFECTO_FOLDER": "{local?:PERFECTUM_PERFECTO_FOLDER}"
+      },
+      "timeout": 900
+    }
+  ],
   "accounts": {
     "title": "Demo Patients",
     "note": "10 fictional Demo Patients. Password Demo2026!, code 123456. The Perfecto scenarios use tmorgan.",
@@ -199,7 +415,6 @@
   },
   "control": {
     "server": "control/server.py",
-    "prefix": "pf.",
     "scripts": [
       "control/map.js",
       "control/module.js"

@@ -2,7 +2,8 @@
 
 Owner: Platform Engineering for the DriveLink teams. ../demo.json describes DriveLink (its services, its virtual
 services, its state keys). This plug-in adds the DriveLink catalog (BlazeMeter tests, Perfecto suites, API Monitoring,
-data pack templates, the parts that run alone) and the DriveLink actions. Control (demo-control: control/demo_manifests.py)
+data pack templates, the parts that run alone) and the DriveLink actions. Each action runs one CLI command:
+"platform/bin/env up|pack|isolate|down" or "platform/bin/env run drivelink <test>" (the tests of ../demo.json). Control (demo-control: control/demo_manifests.py)
 calls bind(server, manifest), then catalog_top(), env_fields(props), parts(), bzm_test_ids(), apimon_tests() and
 action(name, p) for the actions that control.actions lists.
 
@@ -10,7 +11,6 @@ The scripts run from HOME, the root of the DriveLink repository (manifest "home"
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 S = None      # the server module
@@ -110,10 +110,13 @@ def catalog_top() -> dict:
 # --- actions --------------------------------------------------------------------------------------
 
 def action(name: str, p: dict):
-    BadRequest, start_job, run_cmd, need_env, env_port, env_key = S.BadRequest, S.start_job, S.run_cmd, S.need_env, S.env_port, S.env_key
+    BadRequest, start_job, run_cmd, need_env = S.BadRequest, S.start_job, S.run_cmd, S.need_env
     ENV_CMD = S.ENV_CMD
-    py = sys.executable
-    uv = ["uv", "run", "--quiet"]
+
+    def run(key: str, *args: str, timeout: int | None = None):
+        """A test of the manifest, the same as "platform/bin/env run drivelink <key> <args>"."""
+        t = next(x for x in M["tests"] if x["key"] == key)
+        return lambda j: run_cmd(j, [ENV_CMD, "run", "drivelink", key, *args], timeout=timeout or int(t.get("timeout", 600)) + 60)
     if name == "env.modes":
         n = need_env(p)
         up, gw, care = str(p.get("upstreams", "")), str(p.get("gateway", "")), str(p.get("careApi", ""))
@@ -143,49 +146,32 @@ def action(name: str, p: dict):
                          lambda j: run_cmd(j, [ENV_CMD, "down", "--name", f"iso-{part}"]))
     if name == "test.api":
         n = need_env(p)
-
-        def fn(j):
-            key = env_key(n)
-            return run_cmd(j, uv + ["--with-requirements", "requirements.txt", "pytest", "-n", "4", "-m", "not slow", "-q",
-                                    "-p", "no:cacheprovider"], cwd=HOME / "quality-engineering" / "api-tests",
-                           env={"GATEWAY_URL": f"http://localhost:{env_port(n)}", "TEST_DATA_KEY": key}, timeout=900)
-        return start_job(name, f"API tests on {n}", {"type": "api", "env": n}, f"test:api:{n}", fn)
+        S.SCRUB.vals = S.secret_values()  # the test data key of this environment is then scrubbed from the log
+        return start_job(name, f"API tests on {n}", {"type": "api", "env": n}, f"test:api:{n}", run("api", "--name", n, timeout=960))
     if name == "test.part":
         part = str(p.get("part", ""))
-        folder = {"care-bff": "customer-care/tests/isolated", "vehicle-service": "connected-vehicle/tests/isolated"}.get(part)
-        if not folder:
+        if not any(t["key"] == f"part-{part}" for t in M["tests"]):
             raise BadRequest("This part has no isolated test suite.")
-        return start_job(name, f"Tests of {part} alone", {"type": "part-test", "part": part}, f"test:part:{part}",
-                         lambda j: run_cmd(j, uv + ["--with", "pytest", "pytest", folder, "-q", "-p", "no:cacheprovider"], cwd=HOME,
-                                           env={"ISOLATED_URL": f"http://localhost:{PARTS[part]}"}, timeout=600))
+        return start_job(name, f"Tests of {part} alone", {"type": "part-test", "part": part}, f"test:part:{part}", run(f"part-{part}"))
     if name == "test.conformance":
         which = str(p.get("which", ""))
-        script = {"partners": "quality-engineering/virtual-services/upstreams/sv.py",
-                  "internal": "quality-engineering/virtual-services/internal/build.py"}.get(which)
-        if not script:
+        t = next((x for x in M["tests"] if x["key"] == f"conformance-{which}"), None)
+        if not t:
             raise BadRequest("Unknown suite.")
-        label = "Contract checks · partner virtual services" if which == "partners" else "Contract checks · internal virtual services"
-        return start_job(name, label, {"type": "conformance", "which": which}, f"test:conf:{which}",
-                         lambda j: run_cmd(j, uv + ["--with", "pytest", "python3", script, "test", "-q", "-p", "no:cacheprovider"], cwd=HOME, timeout=900))
+        return start_job(name, t["title"], {"type": "conformance", "which": which}, f"test:conf:{which}", run(t["key"]))
     if name == "bzm.run":
         tid = int(p.get("test", 0))
         if tid not in BZM_BY_ID:
             raise BadRequest("Unknown BlazeMeter test.")
-        k = S.bzm_key()
-        if not k:
-            raise BadRequest("No BlazeMeter API key: put api-key.json in the repository root.")
+        if not S.bzm_key():
+            raise BadRequest("No BlazeMeter API key: put api-key.json in SECRETS_DIR.")
         t = BZM_BY_ID[tid]
-        return start_job(name, f"BlazeMeter · {t[1]}", {"type": "load", "entry": t[3], "test": tid}, "bzm",
-                         lambda j: run_cmd(j, [py, "quality-engineering/performance/ci/blazemeter_load.py"], cwd=HOME,
-                                           env={"BLAZEMETER_API_KEY_ID": k[0], "BLAZEMETER_API_KEY_SECRET": k[1],
-                                                "BLAZEMETER_TEST_ID": str(tid), "TIMEOUT_S": "1500"}, timeout=1600))
+        return start_job(name, f"BlazeMeter · {t[1]}", {"type": "load", "entry": t[3], "test": tid}, "bzm", run("bzm", "--test", str(tid)))
     if name == "apimon.run":
         url, tok = S.read_text("api-testing-trigger-url.txt"), S.read_text("api-testing-token.txt")
         if not (url and tok):
             raise BadRequest("API Monitoring needs api-testing-trigger-url.txt and api-testing-token.txt.")
-        return start_job(name, "API Monitoring · bucket DriveLink", {"type": "apimon"}, "apimon",
-                         lambda j: run_cmd(j, [py, "quality-engineering/api-tests/ci/api_monitoring.py"], cwd=HOME,
-                                           env={"BZM_APITEST_TRIGGER_URL": url, "BZM_APITEST_TOKEN": tok}, timeout=400))
+        return start_job(name, "API Monitoring · bucket DriveLink", {"type": "apimon"}, "apimon", run("apimon"))
     if name == "pat.run":
         sid = int(p.get("suite", 0))
         if sid not in PAT_BY_ID:
@@ -193,9 +179,7 @@ def action(name: str, p: dict):
         label = f"Perfecto AI · suite {sid} {PAT_BY_ID[sid]}"
         auth = S.pat_authorization()
         if auth:
-            return start_job(name, label, {"type": "perfecto"}, "pat",
-                             lambda j: run_cmd(j, [py, "mobile/tests/ci/pat_suite.py"], cwd=HOME,
-                                               env={"PAT_AUTHORIZATION": auth, "PAT_SUITE_ID": str(sid)}, timeout=1800))
+            return start_job(name, label, {"type": "perfecto"}, "pat", run("pat", "--suite", str(sid)))
         if not S.gh_ready():
             raise BadRequest("Perfecto AI needs pat-api-token.txt, pat-authorization.txt, PAT_AUTHORIZATION, or a signed-in gh.")
         return start_job(name, label + " (GitHub Actions)", {"type": "perfecto"}, "pat",
