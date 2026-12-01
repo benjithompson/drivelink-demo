@@ -1,0 +1,44 @@
+# Perfectum: the third demo (demos/perfectum). The Patient API of a fictional patient portal.
+# The Web Demo App and the Android Demo App (separate projects) use it.
+# Owner: the Perfectum demo; Platform Engineering owns this file.
+#
+# It adds 1 container (and a one-shot database setup) to a DriveLink environment and reuses that environment's
+# gateway and Postgres (database perfectum). Start it with: platform/bin/env up --name <env> --perfectum on
+# Seam (platform/bin/env up --perfectum-api services|virtual): with "virtual", the gateway sends /perfectum/api
+# to the BlazeMeter virtual service perfectum-patient-api (PERFECTUM_API_VIRTUAL_URL) instead of perfectum-api.
+services:
+  # The gateway of the environment gets the Perfectum routes (demos/perfectum/gateway.yml) and the Patient API seam.
+  gateway:
+    volumes:
+      - ../../demos/perfectum/gateway.yml:/opt/drivelink-gateway/routes.d/perfectum.yml:ro
+    environment:
+      PERFECTUM_API_MODE: ${PERFECTUM_API_MODE:-services}
+      PERFECTUM_API_VIRTUAL_URL: ${PERFECTUM_API_VIRTUAL_URL:-}
+
+  # Creates the Perfectum database and role in the shared Postgres, then exits.
+  perfectum-db-init:
+    image: postgres:17-alpine
+    restart: "no"
+    environment:
+      PGPASSWORD: platform
+    volumes:
+      - ./infra/perfectum-init.sql:/perfectum-init.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-q", "-h", "postgres", "-U", "platform", "-d", "postgres", "-f", "/perfectum-init.sql"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  perfectum-api:
+    image: perfectum-api:local
+    build:
+      context: ../../demos/perfectum
+      dockerfile: services/Dockerfile
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: "8080"
+      SERVICE: api
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgres://perfectum:perfectum@postgres:5432/perfectum
+    depends_on:
+      perfectum-db-init: { condition: service_completed_successfully }

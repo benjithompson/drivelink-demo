@@ -1,0 +1,12 @@
+{
+  "status": 401,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://drivelink.test/problems/token-expired",
+    "title": "Session expired",
+    "status": 401,
+    "code": "TOKEN_EXPIRED",
+    "detail": "No session. Sign in to the Care Console.",
+    "correlationId": "rec-1"
+  }
+}

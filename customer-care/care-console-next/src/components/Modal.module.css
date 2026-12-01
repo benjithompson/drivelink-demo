@@ -1,0 +1,37 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 48, 45, 0.42);
+}
+.dialog {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  padding: 22px 24px 24px;
+  border-radius: 18px;
+  background: var(--cn-paper);
+  box-shadow: var(--cn-shadow-lift);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.head h2 {
+  font-size: 1.25rem;
+  color: var(--cn-brand);
+}
+.x {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cn-plain-soft);
+  font-size: 1.3rem;
+  cursor: pointer;
+}

@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "status": "UP",
+    "service": "aftersales-service",
+    "version": "1.0.0",
+    "dependencies": {
+      "postgres": "UP",
+      "kafka": "UP"
+    }
+  }
+}

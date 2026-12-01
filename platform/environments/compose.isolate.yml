@@ -1,0 +1,27 @@
+# Owner: Platform Engineering.
+# Isolate overlay: one part of DriveLink alone, with a BlazeMeter virtual service at each HTTP seam.
+#   platform/bin/env isolate care-bff | vehicle-service | care-console   (see platform/README.md)
+# platform/bin/env writes the virtual service URLs into .state/<name>.env (from secrets.properties).
+# The defaults below are the real hosts, so that Compose can read this file in every case.
+services:
+  care-bff:
+    ports: ["127.0.0.1:${ISOLATE_PORT:-18090}:8080"]
+    environment:
+      IDENTITY_URL: ${IDENTITY_VS_URL:-http://identity-service:8080}
+      VEHICLE_URL: ${VEHICLE_VS_URL:-http://vehicle-service:8080}
+      CHARGING_URL: ${CHARGING_VS_URL:-http://charging-service:8080}
+      AFTERSALES_URL: ${AFTERSALES_VS_URL:-http://aftersales-service:8080}
+      NOTIFICATION_URL: ${NOTIFICATION_VS_URL:-http://notification-service:8080}
+      BATTERY_INSIGHTS_URL: ${BATTERY_INSIGHTS_VS_URL:-http://upstream-sim:8080}
+      # The data packs of the virtual services do not exist; links in the console point here.
+      GATEWAY_PUBLIC_URL: http://localhost:${ISOLATE_PORT:-18090}
+
+  vehicle-service:
+    ports: ["127.0.0.1:${ISOLATE_PORT:-18090}:8080"]
+    environment:
+      IDENTITY_URL: ${IDENTITY_VS_URL:-http://identity-service:8080}
+
+  gateway:
+    environment:
+      # /care (and /care/api) goes to drivelink-care-api. /care/next stays on care-console-next.
+      CARE_BFF_URL: ${CARE_API_VS_URL:-http://care-bff:8080}

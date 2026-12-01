@@ -1,0 +1,6 @@
+# Per-environment state of platform/bin/env: settings, virtual service URLs, tunnel URL and PID.
+environments/.state/
+# Local overrides of environments/.env.example.
+environments/.env
+# The root .gitignore ignores ".env*" and "*.env". Keep the committed defaults.
+!environments/.env.example

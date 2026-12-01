@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: notification-service internal API
+  version: 1.0.0
+  description: |
+    Internal API of notification-service. Owner: Notifications team.
+
+    The gateway does not route `/internal/...`. Only callers on the environment network can reach it.
+    Callers send `X-Caller: <service-name>`. Each response has `X-Correlation-Id`.
+
+    The public operations (`GET /v1/alerts`, `POST /v1/alerts/{alertId}/read`) are in the public mobile API
+    contract (`api-platform/contracts/mobile-api/openapi.yaml`). They are listed here too, for completeness.
+
+    Test data hooks (`/internal/test-data/...`) are on only when `TEST_DATA_ENABLED=true`. They need
+    `X-Test-Data-Key`. When the hooks are off, they return `404`.
+servers:
+  - url: http://notification-service:8080
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      responses:
+        '200':
+          description: All dependencies are up
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: A required dependency is down
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+  /internal/alerts:
+    get:
+      operationId: listAlertsInternal
+      summary: Alerts of a user, of a VIN, or both. Newest first, max 100.
+      parameters:
+        - $ref: '#/components/parameters/XCaller'
+        - name: userId
+          in: query
+          required: false
+          schema: { type: string, example: usr-1001 }
+        - name: vin
+          in: query
+          required: false
+          schema: { type: string, example: DLEV26AURA0000101 }
+      responses:
+        '200':
+          description: Alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/InternalAlert' }
+        '400':
+          description: Neither userId nor vin is given
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+
+  /internal/test-data/alerts:
+    post:
+      operationId: seedAlert
+      summary: Test data hook. Stores one alert (for example the two baseline alerts).
+      parameters:
+        - $ref: '#/components/parameters/XTestDataKey'
+        - $ref: '#/components/parameters/XDataPackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AlertSeed' }
+            example:
+              id: alr-901
+              userId: usr-1001
+              vin: DLEV26AURA0000101
+              type: CHARGE_COMPLETE
+              severity: INFO
+              title: Charge complete
+              body: Aurora reached its 80% charge limit.
+              createdAt: '2026-10-02T06:12:00Z'
+              read: false
+      responses:
+        '201':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/InternalAlert'
+                  - type: object
+                    properties:
+                      dataPackId: { type: string, nullable: true }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+
+  /internal/test-data/packs/{packId}:
+    parameters:
+      - name: packId
+        in: path
+        required: true
+        schema: { type: string, example: pk-7f3k2q }
+      - $ref: '#/components/parameters/XTestDataKey'
+    get:
+      operationId: countPack
+      summary: Count the records of a data pack
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packId, service, counts]
+                properties:
+                  packId: { type: string }
+                  service: { type: string, enum: [notification-service] }
+                  counts: { $ref: '#/components/schemas/PackEntities' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deletePack
+      summary: Teardown of a data pack (alerts and owner projection rows)
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packId, service, deleted]
+                properties:
+                  packId: { type: string }
+                  service: { type: string, enum: [notification-service] }
+                  deleted: { $ref: '#/components/schemas/PackEntities' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+  /v1/alerts:
+    get:
+      operationId: listAlerts
+      summary: Public. Alerts of the token user, newest first (max 100).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: vin
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Alert' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /v1/alerts/{alertId}/read:
+    post:
+      operationId: markAlertRead
+      summary: Public. Mark an alert of the token user as read.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Marked as read }
+        '401': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XCaller:
+      name: X-Caller
+      in: header
+      required: false
+      schema: { type: string, example: care-bff }
+    XDataPackId:
+      name: X-Data-Pack-Id
+      in: header
+      required: false
+      description: Stored as `dataPackId` on the alert
+      schema: { type: string }
+    XTestDataKey:
+      name: X-Test-Data-Key
+      in: header
+      required: true
+      schema: { type: string }
+  responses:
+    Problem:
+      description: Problem (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Health:
+      type: object
+      required: [status, service, version, dependencies]
+      properties:
+        status: { type: string, enum: [UP, DOWN] }
+        service: { type: string, enum: [notification-service] }
+        version: { type: string }
+        dependencies:
+          type: object
+          properties:
+            mongo: { type: string, enum: [UP, DOWN] }
+            kafka:
+              type: string
+              enum: [UP, DOWN]
+              description: UP when the consumer is in its group and the broker answers
+    AlertType:
+      type: string
+      enum: [DOOR_OPEN, DOOR_UNLOCKED, LOW_TIRE, LOW_RANGE, CHARGE_COMPLETE, THEFT_ALARM, SERVICE_DUE, RECALL]
+    Severity:
+      type: string
+      enum: [INFO, WARN, CRITICAL]
+    Alert:
+      type: object
+      required: [id, type, severity, title, body, createdAt, read]
+      properties:
+        id: { type: string, example: alr-3f9a1c7b2e04 }
+        vin: { type: string }
+        type: { $ref: '#/components/schemas/AlertType' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        title: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time, example: '2026-10-02T06:12:00Z' }
+        read: { type: boolean }
+    InternalAlert:
+      allOf:
+        - $ref: '#/components/schemas/Alert'
+        - type: object
+          required: [userId]
+          properties:
+            userId: { type: string }
+    AlertSeed:
+      type: object
+      required: [userId, type, severity, title, body]
+      properties:
+        id:
+          type: string
+          pattern: '^alr-[A-Za-z0-9-]{1,40}$'
+          description: Optional fixed id (the baseline pack uses alr-900 and alr-901). Default alr-<random>.
+        userId: { type: string }
+        vin: { type: string, nullable: true }
+        type: { $ref: '#/components/schemas/AlertType' }
+        severity: { $ref: '#/components/schemas/Severity' }
+        title: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time, description: Default now }
+        read: { type: boolean, default: false }
+    PackEntities:
+      type: object
+      required: [alerts, vehicleOwners]
+      properties:
+        alerts: { type: integer }
+        vehicleOwners: { type: integer }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          description: Public codes come from the public contract. Internal-only codes are `FORBIDDEN` (403) and `CONFLICT` (409).
+          enum: [INVALID_REQUEST, TOKEN_EXPIRED, FORBIDDEN, NOT_FOUND, CONFLICT, INTERNAL]
+        detail: { type: string }
+        correlationId: { type: string }

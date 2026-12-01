@@ -1,0 +1,3 @@
+email,password,pin,userId,vin,powertrain,nickname,crmContactId,packId
+pk-xmpl23.u01@drivelink.test,example-only,0000,usr-00000000-0000-4000-8000-000000000001,DLEV26XMPL2300001,EV,Fleet 1,C-usr-00000000-0000-4000-8000-000000000001,pk-xmpl23
+pk-xmpl23.u02@drivelink.test,example-only,0000,usr-00000000-0000-4000-8000-000000000002,DLEV26XMPL2300002,EV,Fleet 2,C-usr-00000000-0000-4000-8000-000000000002,pk-xmpl23

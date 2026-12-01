@@ -1,0 +1,8 @@
+{
+  "type": "https://drivelink.test/problems/not-found",
+  "title": "Not found",
+  "status": 404,
+  "code": "NOT_FOUND",
+  "detail": "No battery insights for this VIN. Only EVs have battery insights.",
+  "correlationId": "example-1"
+}

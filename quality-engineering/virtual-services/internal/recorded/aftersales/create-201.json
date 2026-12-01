@@ -1,0 +1,8 @@
+{
+  "status": 201,
+  "contentType": "application/json",
+  "body": {
+    "requestId": "srq-946c1d87c1bf",
+    "status": "CONFIRMED"
+  }
+}

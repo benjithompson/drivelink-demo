@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="DriveLink Care Console 2.0: the internal web app for customer care agents." />
+    <title>Care Console 2.0 · DriveLink</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>The Care Console needs JavaScript.</noscript>
+    <!-- Runtime settings (public/config.js, or the one that nginx writes at container start). Before the app. -->
+    <script src="/care/next/config.js"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

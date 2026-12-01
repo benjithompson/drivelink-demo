@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "vin": "DLGS25SLACE000202",
+    "nickname": "Solace",
+    "model": "Solace",
+    "trim": "SEL · 2.5L",
+    "year": 2025,
+    "color": "Ember Red",
+    "powertrain": "ICE",
+    "imageKey": "sedan-ember-red",
+    "ownerUserId": "usr-1001",
+    "enrolledAt": "2026-11-21T00:28:36.737Z",
+    "dataPackId": "baseline"
+  }
+}

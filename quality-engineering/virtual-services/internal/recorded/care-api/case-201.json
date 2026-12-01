@@ -1,0 +1,14 @@
+{
+  "status": 201,
+  "contentType": "application/json",
+  "body": {
+    "caseNumber": "CS-100023",
+    "contactId": "C-usr-1001",
+    "subject": "Customer called about charging",
+    "status": "NEW",
+    "createdAt": "2026-11-21T14:15:16.375Z",
+    "description": "Logged by record.py.",
+    "channel": "CARE",
+    "vin": "DLEV26AURA0000101"
+  }
+}

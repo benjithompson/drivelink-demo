@@ -1,0 +1,131 @@
+openapi: 3.0.3
+info:
+  title: battery-insights-service — internal API (contract first, service in development)
+  version: 1.0.0
+  description: |
+    Owner: Vehicle Data team. Source of truth: ARCHITECTURE.md section 4 (battery-insights-service).
+
+    The service is not built yet. The Vehicle Data team publishes this contract first, so consumers can
+    build against it now. Two stand-ins implement the contract:
+
+    - the BlazeMeter virtual service `drivelink-battery-insights` (quality-engineering/virtual-services/internal/build.py)
+    - `upstream-sim` (local, for environments without BlazeMeter)
+
+    The first consumer is care-bff (Customer 360, "Battery health" card).
+
+    Scenarios (request header `X-Scenario`, lower case). Each scenario is a case that the real service
+    will produce, and that the consumer must handle:
+
+    | Scenario | Answer | The case |
+    | --- | --- | --- |
+    | (none) | `200`, status `READY`, example `ready` | Normal answer |
+    | `insights-unavailable` | `503` problem, code `UNAVAILABLE`, on every path except `/healthz` | The service is down |
+    | `insights-slow` | `200` as the default, after 4 to 8 s | The model is slow (inference time) |
+    | `insights-not-ready` | `202`, status `COMPUTING`, example `computing` | No insights yet (a new car) |
+    | `insights-bad-data` | `200`, example `bad-data`: health 112 %, range -12 mi, confidence null, degradation -3.5, computed in 2019 | The model sends values that are not possible |
+    | `insights-v2-preview` | `200`, example `v2-preview`: the planned version 2 (`sohPct`, `fullChargeRangeKm`) | The owner team changes the contract |
+
+    An EV VIN (`DL` + `EV` + 13 characters) gets insights. Every other VIN gets `404` (ICE cars have no
+    traction battery). The stand-ins give the same values for every EV; `vin` echoes the path and
+    `computedAt` is the time of the answer.
+servers:
+  - url: http://battery-insights-service:8080
+paths:
+  /internal/vehicles/{vin}/battery-insights:
+    get:
+      operationId: getBatteryInsights
+      summary: Battery health and full-charge range of one EV
+      parameters:
+        - name: vin
+          in: path
+          required: true
+          schema: { type: string, minLength: 17, maxLength: 17 }
+        - name: X-Correlation-Id
+          in: header
+          schema: { type: string }
+        - name: X-Scenario
+          in: header
+          schema:
+            type: string
+            enum: [insights-unavailable, insights-slow, insights-not-ready, insights-bad-data, insights-v2-preview]
+      responses:
+        "200":
+          description: The insights are ready.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BatteryInsights" }
+              examples:
+                ready: { externalValue: examples/ready.json }
+        "202":
+          description: The insights are being calculated. Ask again after `retryAfterS` seconds.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Computing" }
+              examples:
+                computing: { externalValue: examples/computing.json }
+        "404":
+          description: Not an EV, or an unknown VIN.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              examples:
+                not-found: { externalValue: examples/not-found.json }
+        "503":
+          description: The service is not available.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+              examples:
+                unavailable: { externalValue: examples/unavailable.json }
+  /healthz:
+    get:
+      operationId: healthz
+      responses:
+        "200":
+          description: The service is up.
+components:
+  schemas:
+    BatteryInsights:
+      type: object
+      additionalProperties: false
+      required: [vin, status, stateOfHealthPct, fullChargeRangeMi, rangeConfidence, degradationPctPerYear, computedAt, modelVersion]
+      properties:
+        vin: { type: string }
+        status: { type: string, enum: [READY] }
+        stateOfHealthPct:
+          description: Usable capacity of the battery against a new battery.
+          type: number
+          minimum: 0
+          maximum: 100
+        fullChargeRangeMi:
+          description: Predicted range on a full charge, with the present state of health.
+          type: number
+          minimum: 0
+          maximum: 1000
+        rangeConfidence: { type: string, enum: [LOW, MEDIUM, HIGH] }
+        degradationPctPerYear:
+          type: number
+          minimum: 0
+          maximum: 100
+        computedAt:
+          description: When the model calculated the values. Consumers mark values older than 7 days as out of date.
+          type: string
+          format: date-time
+        modelVersion: { type: string }
+    Computing:
+      type: object
+      required: [vin, status, retryAfterS]
+      properties:
+        vin: { type: string }
+        status: { type: string, enum: [COMPUTING] }
+        retryAfterS: { type: integer, minimum: 1 }
+    Problem:
+      type: object
+      required: [type, title, status, code, detail, correlationId]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string }

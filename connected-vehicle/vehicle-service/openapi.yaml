@@ -1,0 +1,396 @@
+openapi: 3.0.3
+info:
+  title: vehicle-service internal API
+  version: 1.0.0
+  description: |
+    Internal API of vehicle-service (owner: Connected Vehicle team). The gateway does not route these
+    paths. Only callers on the environment network reach them. See ARCHITECTURE.md section 4.
+
+    The service also implements the public operations listVehicles, getVehicleStatus, sendCommand,
+    getCommand, getVehicleLocation and listTrips under `/v1`. Their contract is
+    `api-platform/contracts/mobile-api/openapi.yaml`. This file does not repeat them.
+
+    Common headers:
+    - `X-Correlation-Id`: read from the request (made when absent), returned in the response, sent on every outbound call and event.
+    - `X-Scenario`: forwarded unchanged to every TSP call.
+    - `X-Caller`: name of the calling service. Logged.
+    - `X-Data-Pack-Id`: on `POST /internal/vehicles`. Copied to the rows and to the event envelopes.
+servers:
+  - url: http://vehicle-service:8080
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      summary: Health of the service and its data stores
+      responses:
+        '200':
+          description: Postgres and Kafka are up. Redis is a cache; when it is down the status is still UP.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+        '503':
+          description: Postgres or Kafka is down
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Health'}
+
+  /internal/vehicles:
+    post:
+      operationId: enrollVehicle
+      summary: Enroll a car
+      description: |
+        Enrolls the car at the TSP (`POST /tsp/v1/enrollments`), stores the registry row, makes
+        `trips` synthetic trips and publishes `VehicleEnrolled` on `vehicle.lifecycle.v1`.
+        The caller chooses the VIN. When a later step fails, the service removes the TSP enrollment again.
+      parameters:
+        - {$ref: '#/components/parameters/XDataPackId'}
+        - {$ref: '#/components/parameters/XCorrelationId'}
+        - {$ref: '#/components/parameters/XScenario'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EnrollRequest'}
+            example:
+              vin: DLEV26AURA0000101
+              ownerUserId: usr-1001
+              model: Aurora EV
+              trim: Limited AWD · Long Range
+              year: 2026
+              color: Glacier Blue
+              powertrain: EV
+              nickname: Aurora
+              imageKey: crossover-glacier-blue
+              trips: 5
+      responses:
+        '201':
+          description: Enrolled
+          headers:
+            Location: {schema: {type: string}, description: '/internal/vehicles/{vin}'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RegistryVehicle'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '502': {$ref: '#/components/responses/Problem'}
+    get:
+      operationId: listVehiclesOfOwner
+      summary: Vehicles of one user (registry data)
+      parameters:
+        - name: ownerUserId
+          in: query
+          required: true
+          schema: {type: string, example: usr-1001}
+      responses:
+        '200':
+          description: Vehicles, oldest enrollment first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/RegistryVehicle'}
+        '400': {$ref: '#/components/responses/Problem'}
+
+  /internal/vehicles/{vin}:
+    parameters:
+      - {$ref: '#/components/parameters/Vin'}
+    get:
+      operationId: getRegistryVehicle
+      summary: One vehicle with its owner
+      responses:
+        '200':
+          description: Vehicle
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RegistryVehicle'}
+        '404': {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: unenrollVehicle
+      summary: Unenroll a car
+      description: Unenrolls the car at the TSP, deletes it with its commands and trips, and publishes `VehicleUnenrolled`.
+      responses:
+        '204': {description: Deleted}
+        '404': {$ref: '#/components/responses/Problem'}
+        '502': {$ref: '#/components/responses/Problem'}
+
+  /internal/vehicles/{vin}/status:
+    parameters:
+      - {$ref: '#/components/parameters/Vin'}
+      - {$ref: '#/components/parameters/XScenario'}
+    get:
+      operationId: getInternalVehicleStatus
+      summary: Vehicle status, same body as the public getVehicleStatus
+      responses:
+        '200':
+          description: The public `VehicleStatus` schema
+          content:
+            application/json:
+              schema: {type: object, description: 'VehicleStatus of the public contract'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '502': {$ref: '#/components/responses/Problem'}
+
+  /internal/vehicles/{vin}/commands:
+    parameters:
+      - {$ref: '#/components/parameters/Vin'}
+    post:
+      operationId: sendAgentCommand
+      summary: Agent command (no PIN)
+      parameters:
+        - name: X-Actor
+          in: header
+          required: true
+          description: The agent userId. Stored as the command actor and sent in `CommandCompleted`.
+          schema: {type: string, example: usr-agent-01}
+        - {$ref: '#/components/parameters/XScenario'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: {$ref: '#/components/schemas/CommandType'}
+                params: {type: object, description: 'ClimateParams of the public contract'}
+      responses:
+        '202':
+          description: Queued. Poll `GET /internal/commands/{commandId}`.
+          headers:
+            Location: {schema: {type: string}, description: '/internal/commands/{commandId}'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Command'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '502': {$ref: '#/components/responses/Problem'}
+    get:
+      operationId: listCommandHistory
+      summary: Command history (audit), newest first
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 200, default: 20}
+      responses:
+        '200':
+          description: Commands
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/CommandHistoryItem'}
+        '404': {$ref: '#/components/responses/Problem'}
+
+  /internal/commands/{commandId}:
+    get:
+      operationId: pollInternalCommand
+      summary: Poll a command without ownership check (for agent commands)
+      description: |
+        Same logic as the public getCommand: each call on an open command adds one to the poll count and
+        asks the TSP with `X-Poll-Attempt` = poll count. A final command answers from the database.
+        This path is an addition to ARCHITECTURE.md section 4.
+      parameters:
+        - name: commandId
+          in: path
+          required: true
+          schema: {type: string, example: cmd-5b1e7c40}
+        - {$ref: '#/components/parameters/XScenario'}
+      responses:
+        '200':
+          description: Command
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Command'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '502': {$ref: '#/components/responses/Problem'}
+
+  /internal/test-data/packs/{packId}:
+    parameters:
+      - name: packId
+        in: path
+        required: true
+        schema: {type: string, example: pk-7f3k2q}
+      - name: X-Test-Data-Key
+        in: header
+        required: true
+        schema: {type: string}
+    get:
+      operationId: getPackCounts
+      summary: Test data hook. Counts of the rows of a data pack.
+      description: Only when `TEST_DATA_ENABLED=true` (else `404`). A missing or wrong key gives `403`.
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packId, service, counts]
+                properties:
+                  packId: {type: string}
+                  service: {type: string, example: vehicle-service}
+                  counts: {$ref: '#/components/schemas/PackEntities'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: deletePack
+      summary: Test data hook. Teardown of a data pack.
+      description: |
+        Removes the TSP enrollment of each car of the pack, deletes the cars and every command and trip
+        of the pack, and publishes one `VehicleUnenrolled` per car.
+      responses:
+        '200':
+          description: Deleted counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packId, service, deleted]
+                properties:
+                  packId: {type: string}
+                  service: {type: string, example: vehicle-service}
+                  deleted: {$ref: '#/components/schemas/PackEntities'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '502': {$ref: '#/components/responses/Problem'}
+
+components:
+  parameters:
+    Vin:
+      name: vin
+      in: path
+      required: true
+      schema: {type: string, pattern: '^[A-HJ-NPR-Z0-9]{17}$', example: DLEV26AURA0000101}
+    XDataPackId:
+      name: X-Data-Pack-Id
+      in: header
+      required: false
+      schema: {type: string, example: pk-7f3k2q}
+    XCorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: {type: string}
+    XScenario:
+      name: X-Scenario
+      in: header
+      required: false
+      description: Forwarded unchanged to the TSP.
+      schema: {type: string, example: vehicle-offline}
+
+  responses:
+    Problem:
+      description: RFC 9457 problem (`application/problem+json`)
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+
+  schemas:
+    Health:
+      type: object
+      required: [status, service, version, dependencies]
+      properties:
+        status: {type: string, enum: [UP, DOWN]}
+        service: {type: string, example: vehicle-service}
+        version: {type: string, example: 1.0.0}
+        dependencies:
+          type: object
+          properties:
+            postgres: {type: string, enum: [UP, DOWN]}
+            redis: {type: string, enum: [UP, DOWN]}
+            kafka: {type: string, enum: [UP, DOWN]}
+
+    EnrollRequest:
+      type: object
+      required: [vin, ownerUserId, model, year, powertrain, nickname, imageKey]
+      properties:
+        vin: {type: string, pattern: '^[A-HJ-NPR-Z0-9]{17}$'}
+        ownerUserId: {type: string}
+        model: {type: string}
+        trim: {type: string}
+        year: {type: integer, minimum: 1990, maximum: 2100}
+        color: {type: string}
+        powertrain: {type: string, enum: [EV, ICE, HYBRID]}
+        nickname: {type: string}
+        imageKey: {type: string}
+        initialState:
+          type: object
+          description: |
+            Start state at the TSP. Defaults: locked true, batteryPct 72 (EV, HYBRID), fuelPct 62 (ICE, HYBRID),
+            rangeMi 226 (EV) or 318 (ICE, HYBRID), odometerMi 18452, lat/lon near 47.6, -122.3.
+            The TSP also gets acTargetPct 80 and dcTargetPct 90 for an EV or HYBRID.
+          properties:
+            locked: {type: boolean}
+            batteryPct: {type: integer, minimum: 0, maximum: 100}
+            rangeMi: {type: integer, minimum: 0}
+            fuelPct: {type: integer, minimum: 0, maximum: 100}
+            odometerMi: {type: integer, minimum: 0}
+            lat: {type: number}
+            lon: {type: number}
+        trips: {type: integer, minimum: 0, maximum: 200, default: 0, description: Number of synthetic trips to make}
+
+    RegistryVehicle:
+      type: object
+      required: [vin, ownerUserId, nickname, model, year, powertrain, imageKey, enrolledAt, dataPackId]
+      properties:
+        vin: {type: string}
+        ownerUserId: {type: string}
+        nickname: {type: string}
+        model: {type: string}
+        trim: {type: string}
+        year: {type: integer}
+        color: {type: string}
+        powertrain: {type: string, enum: [EV, ICE, HYBRID]}
+        imageKey: {type: string}
+        enrolledAt: {type: string, format: date-time}
+        dataPackId: {type: string, nullable: true}
+
+    CommandType:
+      type: string
+      enum: [LOCK, UNLOCK, START, STOP, HORN_LIGHTS, LIGHTS, CHARGE_START, CHARGE_STOP]
+
+    Command:
+      type: object
+      required: [commandId, type, status, createdAt, updatedAt]
+      properties:
+        commandId: {type: string, example: cmd-5b1e7c40}
+        type: {$ref: '#/components/schemas/CommandType'}
+        status: {type: string, enum: [QUEUED, PENDING, SUCCEEDED, FAILED]}
+        reason: {type: string, enum: [WAKING, DOOR_OPEN, HOOD_OPEN, ENGINE_RUNNING, KEY_IN_VEHICLE, LOW_BATTERY, UNKNOWN]}
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+
+    CommandHistoryItem:
+      allOf:
+        - $ref: '#/components/schemas/Command'
+        - type: object
+          required: [vin, ownerUserId, actor, pollCount, tspCommandId, completedAt, dataPackId]
+          properties:
+            vin: {type: string}
+            ownerUserId: {type: string}
+            actor: {type: string, description: The customer userId, or the agent userId from X-Actor}
+            pollCount: {type: integer}
+            tspCommandId: {type: string}
+            completedAt: {type: string, format: date-time, nullable: true}
+            dataPackId: {type: string, nullable: true}
+
+    PackEntities:
+      type: object
+      required: [vehicles, commands, trips]
+      properties:
+        vehicles: {type: integer}
+        commands: {type: integer}
+        trips: {type: integer}
+
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer}
+        code:
+          type: string
+          description: Public contract codes, plus ALREADY_ENROLLED (409) and FORBIDDEN (403, test data key) on internal paths.
+        detail: {type: string}
+        correlationId: {type: string}

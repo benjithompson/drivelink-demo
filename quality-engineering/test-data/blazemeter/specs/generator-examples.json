@@ -1,0 +1,752 @@
+{
+ "api_version": 1,
+ "result": [
+  {
+   "tags": [
+    "PERSONALDATA"
+   ],
+   "name": "Addresses",
+   "description": "Generates samples addresses including street, city and state .",
+   "variants": [
+    {
+     "name": "US Address",
+     "parameters": {
+      "usaddress": "valueFromSeedlist(\"usaddressbig-multicol\", ${usseq}, 2)",
+      "uscity": "valueFromSeedlist(\"usaddressbig-multicol\", ${usseq}, 5)",
+      "usstate": "valueFromSeedlist(\"usaddressbig-multicol\", ${usseq}, 4)",
+      "uszip": "valueFromSeedlist(\"usaddressbig-multicol\", ${usseq}, 1)",
+      "usseq": "randInt(1,100000)"
+     }
+    },
+    {
+     "name": "UK Address",
+     "parameters": {
+      "ukaddress": "valueFromSeedlist(\"usaddressbig-multicol\", ${ukseq}, 2)",
+      "ukcity": "valueFromSeedlist(\"ukpostcode-multicol\", ${ukseq}, 2)",
+      "ukcounty": "valueFromSeedlist(\"ukpostcode-multicol\", ${ukseq}, 3)",
+      "ukpostcode": "valueFromSeedlist(\"ukpostcode-multicol\", ${ukseq}, 1)",
+      "ukseq": "randInt(1,100000)"
+     }
+    },
+    {
+     "name": "Australian Address",
+     "parameters": {
+      "ausaddress": "valueFromSeedlist(\"usaddressbig-multicol\", ${ausseq}, 2)",
+      "auscity": "valueFromSeedlist(\"australianpostalcodes-multicol\", ${ausseq}, 2)",
+      "auspostcode": "valueFromSeedlist(\"australianpostalcodes-multicol\", ${ausseq}, 1)",
+      "ausseq": "randInt(1,100000)"
+     }
+    }
+   ],
+   "displayTags": [
+    "Personal Data"
+   ]
+  },
+  {
+   "tags": [
+    "PERSONALDATA"
+   ],
+   "name": "UK Data Example",
+   "description": "Examples of functions to generate personal details which are required when synthetically generating details for a UK Citizen.\n\n     Every UK citizen has the following identifiers  -  National Insurance number, NHS number and Tax Indentifier number:\n      \n        National Insurance number format is made up of two letters, six numbers and a final letter, which is always A, B, C, or D \n        NHS Number is a 10 Digit Number \n        UK Tax Identifier is a 10 Digit Number ",
+   "variants": [
+    {
+     "name": "UK Personal Data Examples",
+     "parameters": {
+      "ninumber": "(randChars(2,2,'ABCDEFGHIJKLMNOPQRSTUVWXYZ'))+(randDigits(6, 6))+(randChars(1,1,'ABCD'))",
+      "nhsnumber": "(randDigits(3,3))+' '+(randDigits(3, 3))+' '+(randDigits(4, 4))",
+      "taxidentifier": "randDigits(10,10)"
+     }
+    }
+   ],
+   "displayTags": [
+    "Personal Data"
+   ]
+  },
+  {
+   "tags": [
+    "PERSONALDATA"
+   ],
+   "name": "UK Driving License",
+   "description": "\n        Driving licence holders in England, Scotland and Wales each have a unique driving license string comprising of 16 characters. \n\n       The driving license string is constructed in the following way:\n\n        1\u20135:    The first five characters of the surname(padded with 9s if less than 5 characters)\n          6:    The decade digit from the year of birth(e.g.for 1987 it would be 8)\n        7\u20138:    The month of birth(7th character incremented by 5 if driver is female i.e. 51\u201362 instead of 01\u201312)\n       9\u201310:    The date within the month of birth\n         11:    The year digit from the year of birth(e.g.for 1987 it would be 7)\n      12\u201313:    The first two initials of the first names, padded with a 9 if no middle name\n         14:    Arbitrary digit \u2013 usually 9, but decremented to differentiate drivers with the first 13 characters in common\n      15\u201316:    Two computer check digits.\n      17\u201318:    Appended, two digits representing the licence issue, which increases by 1 for each licence issued.",
+   "variants": [
+    {
+     "name": "Male Driving License",
+     "parameters": {
+      "FirstName": "randFromSeedlist(\"firstnames\")",
+      "LastName": "randFromSeedlist(\"lastnames\")",
+      "dob": "datetime(dateOfBirth(18, 100, now()),'MM / DD / YYYY')",
+      "MaleDrivingLicense": "upper(mid(${LastName},1,5).padEnd(5,'9'))+mid(${dob},9,1)+mid(${dob},1,2)+mid(${dob},4,2)+mid(${dob},10,1)+mid(${FirstName},1,1)+randFromList(['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],10).replace(null,'9')+'9'+upper(randText(2,2))+' '+randRange(1,20,2)"
+     }
+    },
+    {
+     "name": "Female Driving License",
+     "parameters": {
+      "FirstName": "randFromSeedlist(\"firstnames\")",
+      "LastName": "randFromSeedlist(\"lastnames\")",
+      "dob": "datetime(dateOfBirth(18, 100, now()),'MM / DD / YYYY')",
+      "FemaleDrivingLicense": "upper(mid(${LastName},1,5).padEnd(5,'9'))+mid(${dob},9,1)+add(parseInt(mid(${dob},1,1)),5)+mid(${dob},4,2)+mid(${dob},10,1)+mid(${FirstName},1,1)+randFromList(['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],10).replace(null,'9')+'9'+upper(randText(2,2))+' '+randRange(1,20,2)"
+     }
+    }
+   ],
+   "displayTags": [
+    "Personal Data"
+   ]
+  },
+  {
+   "tags": [
+    "PERSONALDATA"
+   ],
+   "name": "Registration Form Examples",
+   "description": "These are typical parameters required when testing a user registration form",
+   "variants": [
+    {
+     "name": "US Registration Form",
+     "parameters": {
+      "usregfirstName": "ifCondition(${usregtitle} == \"Mr.\",randFromSeedlist(\"firstnamemaleamerican\"),randFromSeedlist(\"firstnamefemaleamerican\")).replace(/ /g,\".\")",
+      "usreglastName": "randFromSeedlist(\"lastnames\").replace(/ /g,\".\")",
+      "usregtitle": "randFromList([\"Mr.\",\"Mrs.\",\"Ms.\"])",
+      "usregdob": "datetime(dateOfBirth(18, 100, \"1990-02-10\"), \"MM-DD-YYYY\")",
+      "usregusPhoneNumber": "\"(\"+randDigits(3, 3)+\")\"+\" \"+randDigits(3,3)+\"-\"+randDigits(4,4)",
+      "usregusaddress": "valueFromSeedlist(\"usaddressbig-multicol\",${usregseq},2)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usregseq},3)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usregseq},1)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usregseq},4)",
+      "usregssn": "randDigits(3, 3)+\"-\"+randDigits(2, 2)+\"-\"+randDigits(4, 4)",
+      "usregseq": "randInt(1,10000)",
+      "usregeMailAddress": "${usregfirstName}+\".\"+${usreglastName}+randFromList([\"@acme.com\",\"@gmail.com\",\"@hotmail.com\"])"
+     }
+    },
+    {
+     "name": "UK Registration Form",
+     "parameters": {
+      "ukregfirstName": "ifCondition(${ukregtitle} == \"Mr.\",randFromSeedlist(\"malenames\"),randFromSeedlist(\"femalenames\")).replace(/ /g,\".\")",
+      "ukreglastName": "randFromSeedlist(\"lastnameenglish\").replace(/ /g,\".\")",
+      "ukregtitle": "randFromList([\"Mr.\",\"Mrs.\",\"Ms.\"])",
+      "ukregdob": "datetime(dateOfBirth(18, 100, \"1990-02-10\"), \"DD-MM-YYYY\")",
+      "ukregukPhoneNumber": "\"(\"+randDigits(5, 5)+\")\"+\" \"+randDigits(6,6)",
+      "ukregukaddress": "valueFromSeedlist(\"usaddressbig-multicol\",${ukregseq},2)+\" \"+valueFromSeedlist(\"ukpostcode-multicol\", ${ukregseq},2)+\" \"+valueFromSeedlist(\"ukpostcode-multicol\",${ukregseq},3)+\" \"+valueFromSeedlist(\"ukpostcode-multicol\",${ukregseq},1)",
+      "ukregninumber": "randChars(2,2,\"ABCDEFGHIJKLMNOPQRSTUVWXYZ\")+randDigits(6,6)+randChars(1,1,\"ABCD\")",
+      "ukregseq": "randInt(1,10000)",
+      "ukregeMailAddress": "${ukregfirstName}+\".\"+${ukreglastName}+randFromList([\"@acme.com\",\"@gmail.com\",\"@hotmail.com\",\"@bt.com\"])"
+     }
+    }
+   ],
+   "displayTags": [
+    "Personal Data"
+   ]
+  },
+  {
+   "tags": [
+    "DT"
+   ],
+   "name": "Date Examples",
+   "description": "Examples of Adjusting Dates for Testing",
+   "variants": [
+    {
+     "name": "Current Day of Week",
+     "parameters": {
+      "currentdayofweek": "dow(now())"
+     }
+    },
+    {
+     "name": "Day Offset",
+     "parameters": {
+      "thirtydaysfromNow": "addDays(now(), +30)",
+      "thirtydaysinthepast": "addDays(now(), -30)"
+     }
+    },
+    {
+     "name": "Last Month",
+     "parameters": {
+      "lastmonth": "addMonths(now(), -1)"
+     }
+    },
+    {
+     "name": "Last Year",
+     "parameters": {
+      "lastyear": "addYears(now(), -1)"
+     }
+    },
+    {
+     "name": "Last Working day of the Month",
+     "parameters": {
+      "lastworkingdayofthemonth": "((dayOfWeek(lastDay(now())) == 6) || (dayOfWeek(lastDay(now()))) == 0) ?((dayOfWeek(lastDay(now())) == 6) ?addDays(lastDay(now()), -1) :addDays(lastDay(now()), -2)):lastDay(now())"
+     }
+    },
+    {
+     "name": "Next Month",
+     "parameters": {
+      "nextmonth": "addMonths(now(), +1)"
+     }
+    },
+    {
+     "name": "Next Year",
+     "parameters": {
+      "nextyear": "addYears(now(), +1)"
+     }
+    },
+    {
+     "name": "Tomorrow",
+     "parameters": {
+      "tomorrow": "addDays(now(), +1)"
+     }
+    },
+    {
+     "name": "Yesterday",
+     "parameters": {
+      "yesterday": "addDays(now(), -1)"
+     }
+    }
+   ],
+   "displayTags": [
+    "Date/Time"
+   ]
+  },
+  {
+   "tags": [
+    "DT"
+   ],
+   "name": "Time Examples",
+   "description": "Examples of Adjusting Time values",
+   "variants": [
+    {
+     "name": "Current Time",
+     "parameters": {
+      "currenttime": "time(now())"
+     }
+    },
+    {
+     "name": "Five Minutes Ahead",
+     "parameters": {
+      "fiveminutesahead": "addSecondsToTime(time(now()),360)"
+     }
+    },
+    {
+     "name": "Five Minutes Behind",
+     "parameters": {
+      "fiveminutesbehind": "addSecondsToTime(time(now()),-360)"
+     }
+    },
+    {
+     "name": "Random Time",
+     "parameters": {
+      "randomtime": "randTime(\"00:00:00\",\"23:59:59\")"
+     }
+    }
+   ],
+   "displayTags": [
+    "Date/Time"
+   ]
+  },
+  {
+   "tags": [
+    "FINANCIAL"
+   ],
+   "name": "Credit Cards",
+   "description": "Example of a Credit Card which is Expired / inValid and Valid",
+   "variants": [
+    {
+     "name": "Expired Credit Card - AMEX",
+     "parameters": {
+      "expAMEXcreditcard": "randCreditCard(\"AMEX\")",
+      "expiredExpDate": "mid(${expiredexp2Date},6,2)+\"/\"+mid(${expiredexp2Date},3,2)",
+      "expiredexp2Date": "addMonths(now(),-randRange(1,12))",
+      "expiredCVC": "randDigits(3,3)",
+      "expiredPINNumber": "randDigits(4,4)",
+      "expiredCreditCardHoldersName": "randFromSeedlist(\"firstnames\")+\" \"+randFromSeedlist(\"lastnames\")"
+     }
+    },
+    {
+     "name": "InValid VISA Credit Card Number",
+     "parameters": {
+      "invalidVISAcreditcard": "randCreditCard(\"AMEX\")",
+      "invalidExpDate": "mid(${invalidexpiryDate},6,2)+\"/\"+mid(${invalidexpiryDate},3,2)",
+      "invalidexpiryDate": "addMonths(now(),+randRange(1,12))",
+      "invalidCVC": "randDigits(3,3)",
+      "invalidPINNumber": "randDigits(4,4)",
+      "invalidCreditCardHoldersName": "randFromSeedlist(\"firstnames\")+\" \"+randFromSeedlist(\"lastnames\")"
+     }
+    },
+    {
+     "name": "Valid Credit Card - VISA",
+     "parameters": {
+      "validVISAcreditcard": "randCreditCard(\"VISA\")",
+      "validExpDate": "mid(${validexpiryDate},6,2)+\"/\"+mid(${validexpiryDate},3,2)",
+      "validexpiryDate": "addMonths(now(),+randRange(1,12))",
+      "validCVC": "randDigits(3,3)",
+      "validPINNumber": "randDigits(4,4)",
+      "validCreditCardHoldersName": "randFromSeedlist(\"firstnames\")+\" \"+randFromSeedlist(\"lastnames\")"
+     }
+    }
+   ],
+   "displayTags": [
+    "Financial Examples"
+   ]
+  },
+  {
+   "tags": [
+    "FINANCIAL"
+   ],
+   "name": "Bank Details",
+   "description": "Seed lists of Financial data that contain strings to help you generate realistic test data",
+   "variants": [
+    {
+     "name": "Bank Details",
+     "parameters": {
+      "banknames": "randFromSeedlist(\"banknames\")",
+      "bankaccountno": "randFromSeedlist(\"bankaccountno\")",
+      "swiftbic": "randFromSeedlist(\"swift-bic\")",
+      "ibanrandom": "randFromSeedlist(\"iban-random\")"
+     }
+    }
+   ],
+   "displayTags": [
+    "Financial Examples"
+   ]
+  },
+  {
+   "tags": [
+    "TEXT"
+   ],
+   "name": "Text Examples",
+   "description": "The following are some examples of the Text functions which can be used to format text strings",
+   "variants": [
+    {
+     "name": "Capitalized String",
+     "parameters": {
+      "capatalisedstring": "wordcap(randChars(5, 10, \"ABCDEFGHI\")+\" \"+randChars(5, 10, \"ABCDEFGHI\"))"
+     }
+    },
+    {
+     "name": "Lower Case String",
+     "parameters": {
+      "lowercasestring": "lower(randChars(5, 10, \"ABCDEFGHI\"))"
+     }
+    },
+    {
+     "name": "Random Characters",
+     "parameters": {
+      "randomcharacters": "randChars(8, 16, \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\")",
+      "randomcharacterslong": "randChars(30, 40, \"ABCDEFGHIJKLMNOPQRSTUVWXYZ\")"
+     }
+    },
+    {
+     "name": "Random Value From List",
+     "parameters": {
+      "randomfromlist": "randFromList([\"one\", \"two\", \"three\"])"
+     }
+    }
+   ],
+   "displayTags": [
+    "Text Examples"
+   ]
+  },
+  {
+   "tags": [
+    "JavaScript"
+   ],
+   "name": "JavaScript Examples",
+   "description": "These are some examples of how Java Script functions can be used.",
+   "variants": [
+    {
+     "name": "Complex Example",
+     "parameters": {
+      "combined": "\"Sample String to be Combined \".replace(/ /g,\".\").substring(9).padEnd(9,\"AB\").repeat(3)"
+     }
+    },
+    {
+     "name": "Pad end of String",
+     "parameters": {
+      "padding": "mid(randFromSeedlist(\"firstnames\"),1,5).padEnd(10,\"9\")"
+     }
+    },
+    {
+     "name": "Repeat Text",
+     "parameters": {
+      "repeat": "\"BlazeMeter Rocks!  \".repeat(3)"
+     }
+    },
+    {
+     "name": "Search and Replace Example",
+     "parameters": {
+      "searchandreplace": "\"Sample String with Spaces\".replace(/ /g,\".\")"
+     }
+    },
+    {
+     "name": "Split String",
+     "parameters": {
+      "substrings": "\"This is a sample string split here 12345  \".substring(23)"
+     }
+    }
+   ],
+   "displayTags": [
+    "JavaScript Examples"
+   ]
+  },
+  {
+   "tags": [
+    "JSON"
+   ],
+   "name": "JSON Examples",
+   "description": "The following examples show how a remote URL can be used to return a json object. The seq parameter is used to select a random value between 1 and 3 from the json file",
+   "variants": [
+    {
+     "name": "JSON Examples",
+     "parameters": {
+      "userId": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].userId\", ${seq})",
+      "jobtitle": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].jobTitle\", ${seq})",
+      "employeefirstname": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].firstName\", ${seq})",
+      "employeelastname": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].lastName\", ${seq})",
+      "employeecode": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].employeeCode\", ${seq})",
+      "region": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].region\", ${seq})",
+      "emailaddress": "valueFromJson(\"https://storage.googleapis.com/blaze-sample-data/SampleEmployees.json \", \"$.Employees[*].emailAddress\", ${seq})",
+      "seq": "randInt(1,3)"
+     }
+    }
+   ],
+   "displayTags": [
+    "JSON Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists Names Examples",
+   "description": "Name Seed lists contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "American Names",
+     "parameters": {
+      "lastName": "randFromSeedlist(\"lastnames\")",
+      "firstnamefemaleamerican": "randFromSeedlist(\"firstnamefemaleamerican\")",
+      "firstnamemaleamerican": "randFromSeedlist(\"firstnamemaleamerican\")",
+      "honorifictitles": "randFromSeedlist(\"honorific-titles\")",
+      "emailaddresses": "randFromSeedlist(\"emailaddresses\")"
+     }
+    },
+    {
+     "name": "General Names",
+     "parameters": {
+      "firstName": "randFromSeedlist(\"firstnames\")",
+      "femalenames": "randFromSeedlist(\"femalenames\")",
+      "malenames": "randFromSeedlist(\"malenames\")",
+      "lastnameenglish": "randFromSeedlist(\"lastnameenglish\")",
+      "honorifictitles": "randFromSeedlist(\"honorific-titles\")",
+      "emailaddresses": "randFromSeedlist(\"emailaddresses\")"
+     }
+    },
+    {
+     "name": "German Names",
+     "parameters": {
+      "germanFirstName": "randFromSeedlist(\"firstnamegerman\")",
+      "lastnamegerman": "randFromSeedlist(\"lastnamegerman\")",
+      "honorifictitlesgerman": "randFromSeedlist(\"honorific-titles-german\")"
+     }
+    },
+    {
+     "name": "Indian Names",
+     "parameters": {
+      "lastnameindian": "randFromSeedlist(\"lastnameindian\")"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists Address Examples",
+   "description": "Addresses Seed lists contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "Autralian Addresses",
+     "parameters": {
+      "australianpostalcodesmulticol": "valueFromSeedlist(\"australianpostalcodes-multicol\",${ausseq},1)+\" \"+valueFromSeedlist(\"australianpostalcodes-multicol\",${ausseq},2)",
+      "ausseq": "randInt(1,3000)"
+     }
+    },
+    {
+     "name": "Indian Cities",
+     "parameters": {
+      "indiancities": "randFromSeedlist(\"indiancities\")"
+     }
+    },
+    {
+     "name": "Other Addresses",
+     "parameters": {
+      "country": "randFromSeedlist(\"country\")",
+      "streetnames": "randFromSeedlist(\"streetnames\")",
+      "germanpostalcodes": "randFromSeedlist(\"germanpostalcodes\")",
+      "japanzipcodesfull": "randFromSeedlist(\"japan-zip-codes-full\")",
+      "swedishpostalcodes": "randFromSeedlist(\"swedishpostalcodes\")"
+     }
+    },
+    {
+     "name": "UK Addresses",
+     "parameters": {
+      "ukstreetnames": "randFromSeedlist(\"streetnames\")",
+      "uktowns": "randFromSeedlist(\"uktowns\")",
+      "ukcounties": "randFromSeedlist(\"ukcounties\")",
+      "ukpostcodessample": "randFromSeedlist(\"ukpostcodes-sample\")",
+      "ukpostcodemulticol": "valueFromSeedlist(\"ukpostcode-multicol\", ${ukseq},1)+\" \"+valueFromSeedlist(\"ukpostcode-multicol\",${ukseq},2)+\" \"+valueFromSeedlist(\"ukpostcode-multicol\",${ukseq},3)",
+      "ukseq": "randInt(1,3000)"
+     }
+    },
+    {
+     "name": "US Addresses",
+     "parameters": {
+      "usstreetnames": "randFromSeedlist(\"streetnames\")",
+      "usaddressmulticol": "valueFromSeedlist(\"usaddress-multicol\",${usseq},1)+\" \"+valueFromSeedlist(\"usaddress-multicol\",${usseq},2)+\" \"+valueFromSeedlist(\"usaddress-multicol\",${usseq},3)+\" \"+valueFromSeedlist(\"usaddress-multicol\",${usseq},4)",
+      "usaddressbigmulticol": "valueFromSeedlist(\"usaddressbig-multicol\",${usseq},1)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usseq},2)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usseq},3)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usseq},4)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usseq},5)+\" \"+valueFromSeedlist(\"usaddressbig-multicol\",${usseq},6)",
+      "uszipmulticol": "valueFromSeedlist(\"uszip-multicol\",${usseq},1)+\" \"+valueFromSeedlist(\"uszip-multicol\",${usseq},2)+\" \"+valueFromSeedlist(\"uszip-multicol\",${usseq},3)+\" \"+valueFromSeedlist(\"uszip-multicol\",${usseq},4)+\" \"+valueFromSeedlist(\"uszip-multicol\", ${usseq},5)",
+      "usseq": "randInt(1,3000)"
+     }
+    },
+    {
+     "name": "US States",
+     "parameters": {
+      "usstates": "valueFromSeedlist(\"usstates-multicol\", ${usstateseq},1)",
+      "usstateabbreviations": "valueFromSeedlist(\"usstates-multicol\", ${usstateseq}, 2)",
+      "usstateseq": "randInt(1,52)"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists Financial Examples",
+   "description": "Financial Seed lists contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "Bank Account Number",
+     "parameters": {
+      "bankaccountno": "randFromSeedlist(\"bankaccountno\")"
+     }
+    },
+    {
+     "name": "Bank Names",
+     "parameters": {
+      "bankname": "randFromSeedlist(\"banknames\")"
+     }
+    },
+    {
+     "name": "Credit Cards",
+     "parameters": {
+      "creditcard": "randFromSeedlist(\"creditcard\")"
+     }
+    },
+    {
+     "name": "Currency Codes",
+     "parameters": {
+      "currencycode": "randFromSeedlist(\"currencycode\")"
+     }
+    },
+    {
+     "name": "Iban Random",
+     "parameters": {
+      "ibanrandom": "randFromSeedlist(\"iban-random\")"
+     }
+    },
+    {
+     "name": "Swift Bic",
+     "parameters": {
+      "swiftbic": "randFromSeedlist(\"swift-bic\")"
+     }
+    },
+    {
+     "name": "UK Bank Sort Codes",
+     "parameters": {
+      "uksortcode": "randFromSeedlist(\"uksortcodes\")"
+     }
+    },
+    {
+     "name": "US Bank Names",
+     "parameters": {
+      "bankname": "valueFromSeedlist(\"usbanks-multicol\",${nameseq},1)",
+      "bankcity": "valueFromSeedlist(\"usbanks-multicol\",${nameseq},2)",
+      "bankstate": "valueFromSeedlist(\"usbanks-multicol\",${nameseq},3)",
+      "bankrssdid": "valueFromSeedlist(\"usbanks-multicol\",${nameseq},4)",
+      "nameseq": "randInt(1,149)"
+     }
+    },
+    {
+     "name": "US Bank Names with Address",
+     "parameters": {
+      "fullbanklongname": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},1)",
+      "fullbankshortname": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},2)",
+      "fullbankaddress": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},3)",
+      "fullbankcity": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},4)",
+      "fullbankcountry": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},5)",
+      "fullbankzipcode": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},6)",
+      "fullbankrssdid": "valueFromSeedlist(\"usbanksbig-multicol\",${fullseq},7)",
+      "fullseq": "randInt(1,64000)"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists General Examples",
+   "description": "Seed lists contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "Basic Colors",
+     "parameters": {
+      "color": "randFromSeedlist(\"colors\")"
+     }
+    },
+    {
+     "name": "Pantone Colors",
+     "parameters": {
+      "colorname": "valueFromSeedlist(\"colorsbig-multicol\",${colorseq},1)",
+      "colorhex": "valueFromSeedlist(\"colorsbig-multicol\",${colorseq},2)",
+      "colorr": "valueFromSeedlist(\"colorsbig-multicol\",${colorseq},3)",
+      "colorg": "valueFromSeedlist(\"colorsbig-multicol\",${colorseq},4)",
+      "colorb": "valueFromSeedlist(\"colorsbig-multicol\",${colorseq},5)",
+      "colorseq": "randInt(1,300)"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists Network Examples",
+   "description": "Network Seed lists contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "IPV4",
+     "parameters": {
+      "IPV4": "randFromSeedlist(\"IPV4\")",
+      "ipv4random": "randFromSeedlist(\"ipv4-random\")"
+     }
+    },
+    {
+     "name": "IPV6",
+     "parameters": {
+      "IPV6": "randFromSeedlist(\"IPV6\")",
+      "ipv6random": "randFromSeedlist(\"ipv6-random\")"
+     }
+    },
+    {
+     "name": "MAC Addresses",
+     "parameters": {
+      "macrandom": "randFromSeedlist(\"mac-random\")"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists UK Examples",
+   "description": "Seed lists of UK data that contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "Companies",
+     "parameters": {
+      "ukcompany": "randFromSeedlist(\"ukcompanies-multicol\")"
+     }
+    },
+    {
+     "name": "Ethnicity",
+     "parameters": {
+      "ethnicity": "randFromSeedlist(\"ukethnicity\")"
+     }
+    },
+    {
+     "name": "Gender",
+     "parameters": {
+      "gender": "randFromSeedlist(\"ukgender\")"
+     }
+    },
+    {
+     "name": "Phone Numbers",
+     "parameters": {
+      "ukphonenumber": "randFromSeedlist(\"ukphonenumbers\")"
+     }
+    },
+    {
+     "name": "Religions",
+     "parameters": {
+      "religion": "randFromSeedlist(\"ukreligions\")"
+     }
+    },
+    {
+     "name": "Bank Sort Codes",
+     "parameters": {
+      "uksortcode": "randFromSeedlist(\"uksortcodes\")"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  },
+  {
+   "tags": [
+    "SeedLists"
+   ],
+   "name": "SeedLists US Companies",
+   "description": "Companies Seed lists contain common example strings to help you generate realistic test data.",
+   "variants": [
+    {
+     "name": "S&P 500 Companies",
+     "parameters": {
+      "spname": "valueFromSeedlist(\"spcompanies-multicol\",${spseq},1)",
+      "spvertical": "valueFromSeedlist(\"spcompanies-multicol\",${spseq},3)",
+      "spsymbol": "valueFromSeedlist(\"spcompanies-multicol\",${spseq},2)",
+      "spseq": "randInt(1,300)"
+     }
+    },
+    {
+     "name": "US Energy",
+     "parameters": {
+      "energyname": "randFromSeedlist(\"energycompanies\")"
+     }
+    },
+    {
+     "name": "US Manufacturers",
+     "parameters": {
+      "manufacturername": "valueFromSeedlist(\"usmanufacturercompanies-multicol\",${manuseq},1)",
+      "manufacturervertical": "valueFromSeedlist(\"usmanufacturercompanies-multicol\",${manuseq},3)",
+      "manufacturersymbol": "valueFromSeedlist(\"usmanufacturercompanies-multicol\",${manuseq},2)",
+      "manuseq": "randInt(1,300)"
+     }
+    },
+    {
+     "name": "US Retail",
+     "parameters": {
+      "retailname": "valueFromSeedlist(\"usretailcompanies-multicol\",${retailseq},1)",
+      "retailvertical": "valueFromSeedlist(\"usretailcompanies-multicol\",${retailseq},2)",
+      "retailsymbol": "valueFromSeedlist(\"usretailcompanies-multicol\",${retailseq},3)",
+      "retailseq": "randInt(1,300)"
+     }
+    }
+   ],
+   "displayTags": [
+    "SeedList Examples"
+   ]
+  }
+ ],
+ "request_id": "c2482284"
+}

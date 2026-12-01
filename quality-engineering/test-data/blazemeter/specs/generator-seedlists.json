@@ -1,0 +1,783 @@
+{
+ "api_version": 1,
+ "result": [
+  {
+   "name": "IPV4-multicol",
+   "path": "seedlist/IPV4-multicol.json",
+   "size": 2783908,
+   "description": "IPv4 addresses split into 4 columns.",
+   "columnsDescription": [
+    "Part 1",
+    "Part 2",
+    "Part 3",
+    "Part 4"
+   ],
+   "key": "IPV4-multicol"
+  },
+  {
+   "name": "IPV4",
+   "path": "seedlist/IPV4.json",
+   "size": 2963908,
+   "description": "A list of IPv4 addresses.",
+   "columnsDescription": [
+    "IPv4 Address"
+   ],
+   "key": "IPV4"
+  },
+  {
+   "name": "IPV6-multicol",
+   "path": "seedlist/IPV6-multicol.json",
+   "size": 3197789,
+   "description": "IPv6 addresses split into 8 columns.",
+   "columnsDescription": [
+    "Part 1",
+    "Part 2",
+    "Part 3",
+    "Part 4",
+    "Part 5",
+    "Part 6",
+    "Part 7",
+    "Part 8"
+   ],
+   "key": "IPV6-multicol"
+  },
+  {
+   "name": "IPV6",
+   "path": "seedlist/IPV6.json",
+   "size": 3477789,
+   "description": "A list of IPv6 addresses.",
+   "columnsDescription": [
+    "IPv6 Address"
+   ],
+   "key": "IPV6"
+  },
+  {
+   "name": "MF",
+   "path": "seedlist/MF.json",
+   "size": 259,
+   "description": "Contains the values 'M' and 'F' to generate random male/female values.",
+   "columnsDescription": [
+    "Gender"
+   ],
+   "key": "MF"
+  },
+  {
+   "name": "YN",
+   "path": "seedlist/YN.json",
+   "size": 259,
+   "description": "Contains the values 'Y' and 'N' to generate random yes/no values.",
+   "columnsDescription": [
+    "Yes/No"
+   ],
+   "key": "YN"
+  },
+  {
+   "name": "australianpostalcodes-multicol",
+   "path": "seedlist/australianpostalcodes-multicol.json",
+   "size": 2452005,
+   "description": "Australian postal codes and corresponding city/town names.",
+   "columnsDescription": [
+    "Postal Code",
+    "City/Town"
+   ],
+   "key": "australianpostalcodes-multicol"
+  },
+  {
+   "name": "bankaccountno",
+   "path": "seedlist/bankaccountno.json",
+   "size": 281787,
+   "description": "A list of bank account numbers.",
+   "columnsDescription": [
+    "Bank Account Number"
+   ],
+   "key": "bankaccountno"
+  },
+  {
+   "name": "banknames",
+   "path": "seedlist/banknames.json",
+   "size": 30273,
+   "description": "A list of bank names.",
+   "columnsDescription": [
+    "Bank Name"
+   ],
+   "key": "banknames"
+  },
+  {
+   "name": "colors",
+   "path": "seedlist/colors.json",
+   "size": 5021,
+   "description": "A list of color names.",
+   "columnsDescription": [
+    "Color Name"
+   ],
+   "key": "colors"
+  },
+  {
+   "name": "colorsbig-multicol",
+   "path": "seedlist/colorsbig-multicol.json",
+   "size": 124378,
+   "description": "Color names, hexadecimal values, and RGB color values.",
+   "columnsDescription": [
+    "Color Name",
+    "Hex Value",
+    "Red Value",
+    "Green Value",
+    "Blue Value"
+   ],
+   "key": "colorsbig-multicol"
+  },
+  {
+   "name": "companies",
+   "path": "seedlist/companies.json",
+   "size": 35460,
+   "description": "A list of company names.",
+   "columnsDescription": [
+    "Company Name"
+   ],
+   "key": "companies"
+  },
+  {
+   "name": "computergames",
+   "path": "seedlist/computergames.json",
+   "size": 564094,
+   "description": "A list of computer game titles.",
+   "columnsDescription": [
+    "Game Title"
+   ],
+   "key": "computergames"
+  },
+  {
+   "name": "country",
+   "path": "seedlist/country.json",
+   "size": 37192,
+   "description": "A list of country names.",
+   "columnsDescription": [
+    "Country Name"
+   ],
+   "key": "country"
+  },
+  {
+   "name": "creditcard",
+   "path": "seedlist/creditcard.json",
+   "size": 437648,
+   "description": "A list of credit card numbers.",
+   "columnsDescription": [
+    "Credit Card Number"
+   ],
+   "key": "creditcard"
+  },
+  {
+   "name": "currencycode",
+   "path": "seedlist/currencycode.json",
+   "size": 9559,
+   "description": "A list of currency codes.",
+   "columnsDescription": [
+    "Currency Code"
+   ],
+   "key": "currencycode"
+  },
+  {
+   "name": "dayofweek",
+   "path": "seedlist/dayofweek.json",
+   "size": 947,
+   "description": "A list of days of the week.",
+   "columnsDescription": [
+    "Day of Week"
+   ],
+   "key": "dayofweek"
+  },
+  {
+   "name": "emailaddresses",
+   "path": "seedlist/emailaddresses.json",
+   "size": 237430,
+   "description": "A list of email addresses.",
+   "columnsDescription": [
+    "Email Address"
+   ],
+   "key": "emailaddresses"
+  },
+  {
+   "name": "energycompanies",
+   "path": "seedlist/energycompanies.json",
+   "size": 144799,
+   "description": "A list of energy company names.",
+   "columnsDescription": [
+    "Company Name"
+   ],
+   "key": "energycompanies"
+  },
+  {
+   "name": "escommunities",
+   "path": "seedlist/escommunities.json",
+   "size": 2697,
+   "description": "A list of Spanish communities.",
+   "columnsDescription": [
+    "Community"
+   ],
+   "key": "escommunities"
+  },
+  {
+   "name": "escompanies-multicol",
+   "path": "seedlist/escompanies-multicol.json",
+   "size": 1044174,
+   "description": "Spanish company names and company emails.",
+   "columnsDescription": [
+    "Company Name",
+    "Company Email"
+   ],
+   "key": "escompanies-multicol"
+  },
+  {
+   "name": "femalenames",
+   "path": "seedlist/femalenames.json",
+   "size": 16990,
+   "description": "A list of female first names.",
+   "columnsDescription": [
+    "Female First Name"
+   ],
+   "key": "femalenames"
+  },
+  {
+   "name": "firstnamefemaleamerican",
+   "path": "seedlist/firstnamefemaleamerican.json",
+   "size": 137823,
+   "description": "A list of American female first names.",
+   "columnsDescription": [
+    "American Female First Name"
+   ],
+   "key": "firstnamefemaleamerican"
+  },
+  {
+   "name": "firstnamegerman",
+   "path": "seedlist/firstnamegerman.json",
+   "size": 48058,
+   "description": "A list of German first names.",
+   "columnsDescription": [
+    "German First Name"
+   ],
+   "key": "firstnamegerman"
+  },
+  {
+   "name": "firstnameitalian-multicol",
+   "path": "seedlist/firstnameitalian-multicol.json",
+   "size": 1270935,
+   "description": "Italian first names and gender (M or F).",
+   "columnsDescription": [
+    "Italian First Name",
+    "Gender"
+   ],
+   "key": "firstnameitalian-multicol"
+  },
+  {
+   "name": "firstnamemaleamerican",
+   "path": "seedlist/firstnamemaleamerican.json",
+   "size": 137481,
+   "description": "A list of American male first names.",
+   "columnsDescription": [
+    "American Male First Name"
+   ],
+   "key": "firstnamemaleamerican"
+  },
+  {
+   "name": "firstnames",
+   "path": "seedlist/firstnames.json",
+   "size": 41302,
+   "description": "A list of first names.",
+   "columnsDescription": [
+    "First Name"
+   ],
+   "key": "firstnames"
+  },
+  {
+   "name": "firstnamespanish-multicol",
+   "path": "seedlist/firstnamespanish-multicol.json",
+   "size": 7174662,
+   "description": "Spanish first names and gender (M or F).",
+   "columnsDescription": [
+    "Spanish First Name",
+    "Gender"
+   ],
+   "key": "firstnamespanish-multicol"
+  },
+  {
+   "name": "germanpostalcodes",
+   "path": "seedlist/germanpostalcodes.json",
+   "size": 1052982,
+   "description": "A list of German postal codes.",
+   "columnsDescription": [
+    "German Postal Code"
+   ],
+   "key": "germanpostalcodes"
+  },
+  {
+   "name": "honorific-titles-german",
+   "path": "seedlist/honorific-titles-german.json",
+   "size": 668,
+   "description": "A list of German honorific titles.",
+   "columnsDescription": [
+    "Honorific Title"
+   ],
+   "key": "honorific-titles-german"
+  },
+  {
+   "name": "honorific-titles",
+   "path": "seedlist/honorific-titles.json",
+   "size": 2575,
+   "description": "A list of honorific titles.",
+   "columnsDescription": [
+    "Honorific Title"
+   ],
+   "key": "honorific-titles"
+  },
+  {
+   "name": "iban-random",
+   "path": "seedlist/iban-random.json",
+   "size": 120155,
+   "description": "A list of random IBANs.",
+   "columnsDescription": [
+    "IBAN"
+   ],
+   "key": "iban-random"
+  },
+  {
+   "name": "icd10-multicol",
+   "path": "seedlist/icd10-multicol.json",
+   "size": 1604974,
+   "description": "ICD-10 codes and human-readable names.",
+   "columnsDescription": [
+    "ICD-10 Code",
+    "Description"
+   ],
+   "key": "icd10-multicol"
+  },
+  {
+   "name": "indiancities",
+   "path": "seedlist/indiancities.json",
+   "size": 67127,
+   "description": "A list of Indian cities.",
+   "columnsDescription": [
+    "Indian City"
+   ],
+   "key": "indiancities"
+  },
+  {
+   "name": "ipv4-random",
+   "path": "seedlist/ipv4-random.json",
+   "size": 582234,
+   "description": "A list of random IPv4 addresses.",
+   "columnsDescription": [
+    "IPv4 Address"
+   ],
+   "key": "ipv4-random"
+  },
+  {
+   "name": "ipv6-random",
+   "path": "seedlist/ipv6-random.json",
+   "size": 515092,
+   "description": "A list of random IPv6 addresses.",
+   "columnsDescription": [
+    "IPv6 Address"
+   ],
+   "key": "ipv6-random"
+  },
+  {
+   "name": "italiancities-multicol",
+   "path": "seedlist/italiancities-multicol.json",
+   "size": 1267385,
+   "description": "Italian city, province code, province name, region code, tax code, is capital (YES or empty), min zipcode, max zipcode.",
+   "columnsDescription": [
+    "City",
+    "Province Code",
+    "Province Name",
+    "Region Code",
+    "Tax Code",
+    "Is Capital",
+    "Min Zipcode",
+    "Max Zipcode"
+   ],
+   "key": "italiancities-multicol"
+  },
+  {
+   "name": "japan-zip-codes-full",
+   "path": "seedlist/japan-zip-codes-full.json",
+   "size": 17299835,
+   "description": "A list of Japanese zip codes.",
+   "columnsDescription": [
+    "Japanese Zip Code"
+   ],
+   "key": "japan-zip-codes-full"
+  },
+  {
+   "name": "lastnameenglish",
+   "path": "seedlist/lastnameenglish.json",
+   "size": 138043,
+   "description": "A list of English last names.",
+   "columnsDescription": [
+    "English Last Name"
+   ],
+   "key": "lastnameenglish"
+  },
+  {
+   "name": "lastnamegerman",
+   "path": "seedlist/lastnamegerman.json",
+   "size": 1312870,
+   "description": "A list of German last names.",
+   "columnsDescription": [
+    "German Last Name"
+   ],
+   "key": "lastnamegerman"
+  },
+  {
+   "name": "lastnameindian",
+   "path": "seedlist/lastnameindian.json",
+   "size": 79219,
+   "description": "A list of Indian last names.",
+   "columnsDescription": [
+    "Indian Last Name"
+   ],
+   "key": "lastnameindian"
+  },
+  {
+   "name": "lastnameitalian",
+   "path": "seedlist/lastnameitalian.json",
+   "size": 3096217,
+   "description": "A list of Italian last names.",
+   "columnsDescription": [
+    "Italian Last Name"
+   ],
+   "key": "lastnameitalian"
+  },
+  {
+   "name": "lastnames",
+   "path": "seedlist/lastnames.json",
+   "size": 561232,
+   "description": "A list of last names.",
+   "columnsDescription": [
+    "Last Name"
+   ],
+   "key": "lastnames"
+  },
+  {
+   "name": "lastnames10",
+   "path": "seedlist/lastnames10.json",
+   "size": 555946,
+   "description": "A list of last names.",
+   "columnsDescription": [
+    "Last Name"
+   ],
+   "key": "lastnames10"
+  },
+  {
+   "name": "lastnamespanish",
+   "path": "seedlist/lastnamespanish.json",
+   "size": 10576375,
+   "description": "A list of Spanish last names.",
+   "columnsDescription": [
+    "Spanish Last Name"
+   ],
+   "key": "lastnamespanish"
+  },
+  {
+   "name": "mac-random",
+   "path": "seedlist/mac-random.json",
+   "size": 450787,
+   "description": "A list of random MAC addresses.",
+   "columnsDescription": [
+    "MAC Address"
+   ],
+   "key": "mac-random"
+  },
+  {
+   "name": "malenames",
+   "path": "seedlist/malenames.json",
+   "size": 27808,
+   "description": "A list of male first names.",
+   "columnsDescription": [
+    "Male First Name"
+   ],
+   "key": "malenames"
+  },
+  {
+   "name": "month",
+   "path": "seedlist/month.json",
+   "size": 1579,
+   "description": "A list of month names.",
+   "columnsDescription": [
+    "Month Name"
+   ],
+   "key": "month"
+  },
+  {
+   "name": "spanishcities-multicol",
+   "path": "seedlist/spanishcities-multicol.json",
+   "size": 1372477,
+   "description": "Spanish city name, province code, province name, community, postal codes, postal code prefix, capital (values: Capoluogo or empty).",
+   "columnsDescription": [
+    "City Name",
+    "Province Code",
+    "Province Name",
+    "Community",
+    "Postal Codes",
+    "Postal Code Prefix",
+    "Capital"
+   ],
+   "key": "spanishcities-multicol"
+  },
+  {
+   "name": "spcompanies-multicol",
+   "path": "seedlist/spcompanies-multicol.json",
+   "size": 80330,
+   "description": "S&P500 company name, ticker symbol, industry sector.",
+   "columnsDescription": [
+    "Company Name",
+    "Ticker Symbol",
+    "Industry Sector"
+   ],
+   "key": "spcompanies-multicol"
+  },
+  {
+   "name": "streetnames",
+   "path": "seedlist/streetnames.json",
+   "size": 77452,
+   "description": "A list of street names.",
+   "columnsDescription": [
+    "Street Name"
+   ],
+   "key": "streetnames"
+  },
+  {
+   "name": "swedishpostalcodes",
+   "path": "seedlist/swedishpostalcodes.json",
+   "size": 2261007,
+   "description": "A list of Swedish postal codes.",
+   "columnsDescription": [
+    "Swedish Postal Code"
+   ],
+   "key": "swedishpostalcodes"
+  },
+  {
+   "name": "swift-bic",
+   "path": "seedlist/swift-bic.json",
+   "size": 654927,
+   "description": "A list of SWIFT/BIC codes.",
+   "columnsDescription": [
+    "SWIFT/BIC Code"
+   ],
+   "key": "swift-bic"
+  },
+  {
+   "name": "ukcompanies-multicol",
+   "path": "seedlist/ukcompanies-multicol.json",
+   "size": 288999,
+   "description": "UK company name, street address, city, county.",
+   "columnsDescription": [
+    "Company Name",
+    "Street Address",
+    "City",
+    "County"
+   ],
+   "key": "ukcompanies-multicol"
+  },
+  {
+   "name": "ukcounties",
+   "path": "seedlist/ukcounties.json",
+   "size": 12516,
+   "description": "A list of UK counties.",
+   "columnsDescription": [
+    "UK County"
+   ],
+   "key": "ukcounties"
+  },
+  {
+   "name": "ukethnicity",
+   "path": "seedlist/ukethnicity.json",
+   "size": 2441,
+   "description": "A list of UK ethnicities.",
+   "columnsDescription": [
+    "UK Ethnicity"
+   ],
+   "key": "ukethnicity"
+  },
+  {
+   "name": "ukgender",
+   "path": "seedlist/ukgender.json",
+   "size": 670,
+   "description": "A list of UK genders.",
+   "columnsDescription": [
+    "UK Gender"
+   ],
+   "key": "ukgender"
+  },
+  {
+   "name": "ukphonenumbers",
+   "path": "seedlist/ukphonenumbers.json",
+   "size": 213787,
+   "description": "A list of UK phone numbers.",
+   "columnsDescription": [
+    "UK Phone Number"
+   ],
+   "key": "ukphonenumbers"
+  },
+  {
+   "name": "ukpostcode-multicol",
+   "path": "seedlist/ukpostcode-multicol.json",
+   "size": 949588,
+   "description": "UK postal code, city, county, phone prefix.",
+   "columnsDescription": [
+    "UK Postal Code",
+    "City",
+    "County",
+    "Phone Prefix"
+   ],
+   "key": "ukpostcode-multicol"
+  },
+  {
+   "name": "ukpostcodes-sample",
+   "path": "seedlist/ukpostcodes-sample.json",
+   "size": 703635,
+   "description": "A sample list of UK postal codes.",
+   "columnsDescription": [
+    "UK Postal Code"
+   ],
+   "key": "ukpostcodes-sample"
+  },
+  {
+   "name": "ukreligions",
+   "path": "seedlist/ukreligions.json",
+   "size": 10897,
+   "description": "A list of UK religions.",
+   "columnsDescription": [
+    "UK Religion"
+   ],
+   "key": "ukreligions"
+  },
+  {
+   "name": "uksortcodes",
+   "path": "seedlist/uksortcodes.json",
+   "size": 139855,
+   "description": "A list of UK sort codes.",
+   "columnsDescription": [
+    "UK Sort Code"
+   ],
+   "key": "uksortcodes"
+  },
+  {
+   "name": "uktowns",
+   "path": "seedlist/uktowns.json",
+   "size": 1199262,
+   "description": "A list of UK towns.",
+   "columnsDescription": [
+    "UK Town"
+   ],
+   "key": "uktowns"
+  },
+  {
+   "name": "usaddress-multicol",
+   "path": "seedlist/usaddress-multicol.json",
+   "size": 7908,
+   "description": "US street address, city, two-letter state abbreviation, zip code.",
+   "columnsDescription": [
+    "US Street Address",
+    "City",
+    "State",
+    "Zip Code"
+   ],
+   "key": "usaddress-multicol"
+  },
+  {
+   "name": "usaddressbig-multicol",
+   "path": "seedlist/usaddressbig-multicol.json",
+   "size": 43732437,
+   "description": "US zip code, street address, city, two-letter state abbreviation, city alias, zip code.",
+   "columnsDescription": [
+    "US Zip Code",
+    "Street Address",
+    "City",
+    "State",
+    "City Alias",
+    "Zip Code"
+   ],
+   "key": "usaddressbig-multicol"
+  },
+  {
+   "name": "usbanks-multicol",
+   "path": "seedlist/usbanks-multicol.json",
+   "size": 24914,
+   "description": "US bank name, city, state, RSSD ID.",
+   "columnsDescription": [
+    "US Bank Name",
+    "City",
+    "State",
+    "RSSD ID"
+   ],
+   "key": "usbanks-multicol"
+  },
+  {
+   "name": "usbanksbig-multicol",
+   "path": "seedlist/usbanksbig-multicol.json",
+   "size": 13593601,
+   "description": "US bank name, short bank name, address, city, country, zip code, RSSD ID.",
+   "columnsDescription": [
+    "US Bank Name",
+    "Short Bank Name",
+    "Address",
+    "City",
+    "Country",
+    "Zip Code",
+    "RSSD ID"
+   ],
+   "key": "usbanksbig-multicol"
+  },
+  {
+   "name": "usmanufacturercompanies-multicol",
+   "path": "seedlist/usmanufacturercompanies-multicol.json",
+   "size": 556368,
+   "description": "US company name, ticker symbol, industry sector.",
+   "columnsDescription": [
+    "US Company Name",
+    "Ticker Symbol",
+    "Industry Sector"
+   ],
+   "key": "usmanufacturercompanies-multicol"
+  },
+  {
+   "name": "usretailcompanies-multicol",
+   "path": "seedlist/usretailcompanies-multicol.json",
+   "size": 556551,
+   "description": "US company name, ticker symbol, industry sector.",
+   "columnsDescription": [
+    "US Company Name",
+    "Ticker Symbol",
+    "Industry Sector"
+   ],
+   "key": "usretailcompanies-multicol"
+  },
+  {
+   "name": "usstates-multicol",
+   "path": "seedlist/usstates-multicol.json",
+   "size": 6904,
+   "description": "US state name, two-letter state abbreviation.",
+   "columnsDescription": [
+    "US State Name",
+    "State Abbreviation"
+   ],
+   "key": "usstates-multicol"
+  },
+  {
+   "name": "uszip-multicol",
+   "path": "seedlist/uszip-multicol.json",
+   "size": 13099610,
+   "description": "US zip code, two-letter state abbreviation, city, city alias, county, area code.",
+   "columnsDescription": [
+    "US Zip Code",
+    "State Abbreviation",
+    "City",
+    "City Alias",
+    "County",
+    "Area Code"
+   ],
+   "key": "uszip-multicol"
+  }
+ ],
+ "request_id": "ef45fdf4"
+}

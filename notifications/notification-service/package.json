@@ -1,0 +1,21 @@
+{
+  "name": "notification-service",
+  "version": "1.0.0",
+  "description": "DriveLink notification-service: alerts inbox from vehicle, aftersales and identity events. Owner: Notifications team.",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "jsonwebtoken": "9.0.3",
+    "kafkajs": "2.2.4",
+    "mongodb": "6.22.0"
+  }
+}

@@ -1,0 +1,4277 @@
+{
+  "serviceData": {
+    "dataModel": {
+      "description": "",
+      "entities": {
+        "vehicles_csv": {
+          "datasources": [
+            {
+              "id": {
+                "fileName": "vehicles.csv"
+              },
+              "loop": false,
+              "name": "vehicles.csv",
+              "type": "csv"
+            }
+          ],
+          "properties": {
+            "acTargetPct": {
+              "type": "string"
+            },
+            "batteryPct": {
+              "type": "string"
+            },
+            "dcTargetPct": {
+              "type": "string"
+            },
+            "engineOn": {
+              "type": "string"
+            },
+            "fuelPct": {
+              "type": "string"
+            },
+            "lat": {
+              "type": "string"
+            },
+            "locked": {
+              "type": "string"
+            },
+            "lon": {
+              "type": "string"
+            },
+            "odometerMi": {
+              "type": "string"
+            },
+            "powertrain": {
+              "type": "string"
+            },
+            "rangeMi": {
+              "type": "string"
+            },
+            "vin": {
+              "type": "string"
+            }
+          },
+          "requirements": {
+            "acTargetPct": "valueOfCSV(\"vehicles.csv\", \"acTargetPct\")",
+            "batteryPct": "valueOfCSV(\"vehicles.csv\", \"batteryPct\")",
+            "dcTargetPct": "valueOfCSV(\"vehicles.csv\", \"dcTargetPct\")",
+            "engineOn": "valueOfCSV(\"vehicles.csv\", \"engineOn\")",
+            "fuelPct": "valueOfCSV(\"vehicles.csv\", \"fuelPct\")",
+            "lat": "valueOfCSV(\"vehicles.csv\", \"lat\")",
+            "locked": "valueOfCSV(\"vehicles.csv\", \"locked\")",
+            "lon": "valueOfCSV(\"vehicles.csv\", \"lon\")",
+            "odometerMi": "valueOfCSV(\"vehicles.csv\", \"odometerMi\")",
+            "powertrain": "valueOfCSV(\"vehicles.csv\", \"powertrain\")",
+            "rangeMi": "valueOfCSV(\"vehicles.csv\", \"rangeMi\")",
+            "vin": "valueOfCSV(\"vehicles.csv\", \"vin\")"
+          },
+          "targets": {
+            "vehicles_csv": {
+              "file": "vehicles.csv",
+              "type": "csv"
+            }
+          },
+          "title": "vehicles",
+          "type": "object"
+        }
+      },
+      "id": "18933d75-1da9-4fb6-a0d2-f51d9dec7729",
+      "kind": "sdm",
+      "schema": "http://blazemeter.com/blazedata/schema",
+      "title": "MS-drivelink-tsp-448859",
+      "type": "object"
+    },
+    "globalVariables": {}
+  },
+  "transactions": [
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "server-error",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvaW50ZXJuYWwiLCAidGl0bGUiOiAiVFNQIGludGVybmFsIGVycm9yIiwgInN0YXR1cyI6IDUwMCwgImNvZGUiOiAiSU5URVJOQUwiLCAiZGV0YWlsIjogIlNjZW5hcmlvIHNlcnZlci1lcnJvciIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 500,
+          "statusCodeConditions": null,
+          "statusMessage": "Internal Server Error"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773178,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp any 500 server-error DELETE",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "server-error",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvaW50ZXJuYWwiLCAidGl0bGUiOiAiVFNQIGludGVybmFsIGVycm9yIiwgInN0YXR1cyI6IDUwMCwgImNvZGUiOiAiSU5URVJOQUwiLCAiZGV0YWlsIjogIlNjZW5hcmlvIHNlcnZlci1lcnJvciIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 500,
+          "statusCodeConditions": null,
+          "statusMessage": "Internal Server Error"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773175,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp any 500 server-error GET",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "server-error",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvaW50ZXJuYWwiLCAidGl0bGUiOiAiVFNQIGludGVybmFsIGVycm9yIiwgInN0YXR1cyI6IDUwMCwgImNvZGUiOiAiSU5URVJOQUwiLCAiZGV0YWlsIjogIlNjZW5hcmlvIHNlcnZlci1lcnJvciIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 500,
+          "statusCodeConditions": null,
+          "statusMessage": "Internal Server Error"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773176,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp any 500 server-error POST",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "server-error",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "PUT",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvaW50ZXJuYWwiLCAidGl0bGUiOiAiVFNQIGludGVybmFsIGVycm9yIiwgInN0YXR1cyI6IDUwMCwgImNvZGUiOiAiSU5URVJOQUwiLCAiZGV0YWlsIjogIlNjZW5hcmlvIHNlcnZlci1lcnJvciIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 500,
+          "statusCodeConditions": null,
+          "statusMessage": "Internal Server Error"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773177,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp any 500 server-error PUT",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [],
+            "model": "vehicles_csv",
+            "objectAction": "STORE_OBJECT",
+            "parameters": [
+              {
+                "key": "vin",
+                "value": "${jsonPath request.body '$.vin'}"
+              },
+              {
+                "key": "powertrain",
+                "value": "${jsonPath request.body '$.powertrain'}"
+              },
+              {
+                "key": "locked",
+                "value": "${#eq (jsonPath request.body '$.locked') ''}true${else}${jsonPath request.body '$.locked'}${/eq}"
+              },
+              {
+                "key": "engineOn",
+                "value": "false"
+              },
+              {
+                "key": "batteryPct",
+                "value": "${#eq (jsonPath request.body '$.batteryPct') ''}null${else}${jsonPath request.body '$.batteryPct'}${/eq}"
+              },
+              {
+                "key": "rangeMi",
+                "value": "${#eq (jsonPath request.body '$.rangeMi') ''}null${else}${jsonPath request.body '$.rangeMi'}${/eq}"
+              },
+              {
+                "key": "fuelPct",
+                "value": "${#eq (jsonPath request.body '$.fuelPct') ''}null${else}${jsonPath request.body '$.fuelPct'}${/eq}"
+              },
+              {
+                "key": "odometerMi",
+                "value": "${#eq (jsonPath request.body '$.odometerMi') ''}null${else}${jsonPath request.body '$.odometerMi'}${/eq}"
+              },
+              {
+                "key": "acTargetPct",
+                "value": "${#eq (jsonPath request.body '$.acTargetPct') ''}null${else}${jsonPath request.body '$.acTargetPct'}${/eq}"
+              },
+              {
+                "key": "dcTargetPct",
+                "value": "${#eq (jsonPath request.body '$.dcTargetPct') ''}null${else}${jsonPath request.body '$.dcTargetPct'}${/eq}"
+              },
+              {
+                "key": "lat",
+                "value": "${#eq (jsonPath request.body '$.lat') ''}33.6189${else}${jsonPath request.body '$.lat'}${/eq}"
+              },
+              {
+                "key": "lon",
+                "value": "${#eq (jsonPath request.body '$.lon') ''}-117.9298${else}${jsonPath request.body '$.lon'}${/eq}"
+              }
+            ]
+          },
+          "id": 42380,
+          "name": "store vehicle",
+          "priority": null,
+          "transactionId": 7773141,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/enrollments",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsImVucm9sbG1lbnRJZCI6ImVuci0ke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsInN0YXR1cyI6IkFDVElWRSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773141,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp enroll 201 new",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [],
+            "model": "vehicles_csv",
+            "objectAction": "STORE_OBJECT",
+            "parameters": [
+              {
+                "key": "vin",
+                "value": "${jsonPath request.body '$.vin'}"
+              },
+              {
+                "key": "powertrain",
+                "value": "${jsonPath request.body '$.powertrain'}"
+              },
+              {
+                "key": "locked",
+                "value": "${#eq (jsonPath request.body '$.locked') ''}true${else}${jsonPath request.body '$.locked'}${/eq}"
+              },
+              {
+                "key": "engineOn",
+                "value": "false"
+              },
+              {
+                "key": "batteryPct",
+                "value": "${#eq (jsonPath request.body '$.batteryPct') ''}null${else}${jsonPath request.body '$.batteryPct'}${/eq}"
+              },
+              {
+                "key": "rangeMi",
+                "value": "${#eq (jsonPath request.body '$.rangeMi') ''}null${else}${jsonPath request.body '$.rangeMi'}${/eq}"
+              },
+              {
+                "key": "fuelPct",
+                "value": "${#eq (jsonPath request.body '$.fuelPct') ''}null${else}${jsonPath request.body '$.fuelPct'}${/eq}"
+              },
+              {
+                "key": "odometerMi",
+                "value": "${#eq (jsonPath request.body '$.odometerMi') ''}null${else}${jsonPath request.body '$.odometerMi'}${/eq}"
+              },
+              {
+                "key": "acTargetPct",
+                "value": "${#eq (jsonPath request.body '$.acTargetPct') ''}null${else}${jsonPath request.body '$.acTargetPct'}${/eq}"
+              },
+              {
+                "key": "dcTargetPct",
+                "value": "${#eq (jsonPath request.body '$.dcTargetPct') ''}null${else}${jsonPath request.body '$.dcTargetPct'}${/eq}"
+              },
+              {
+                "key": "lat",
+                "value": "${#eq (jsonPath request.body '$.lat') ''}33.6189${else}${jsonPath request.body '$.lat'}${/eq}"
+              },
+              {
+                "key": "lon",
+                "value": "${#eq (jsonPath request.body '$.lon') ''}-117.9298${else}${jsonPath request.body '$.lon'}${/eq}"
+              }
+            ]
+          },
+          "id": 42388,
+          "name": "store vehicle",
+          "priority": null,
+          "transactionId": 7773151,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/enrollments",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsImVucm9sbG1lbnRJZCI6ImVuci0ke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsInN0YXR1cyI6IkFDVElWRSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773151,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp enroll 201 new @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "powertrain",
+                "value": "${jsonPath request.body '$.powertrain'}"
+              },
+              {
+                "key": "locked",
+                "value": "${#eq (jsonPath request.body '$.locked') ''}true${else}${jsonPath request.body '$.locked'}${/eq}"
+              },
+              {
+                "key": "engineOn",
+                "value": "false"
+              },
+              {
+                "key": "batteryPct",
+                "value": "${#eq (jsonPath request.body '$.batteryPct') ''}null${else}${jsonPath request.body '$.batteryPct'}${/eq}"
+              },
+              {
+                "key": "rangeMi",
+                "value": "${#eq (jsonPath request.body '$.rangeMi') ''}null${else}${jsonPath request.body '$.rangeMi'}${/eq}"
+              },
+              {
+                "key": "fuelPct",
+                "value": "${#eq (jsonPath request.body '$.fuelPct') ''}null${else}${jsonPath request.body '$.fuelPct'}${/eq}"
+              },
+              {
+                "key": "odometerMi",
+                "value": "${#eq (jsonPath request.body '$.odometerMi') ''}null${else}${jsonPath request.body '$.odometerMi'}${/eq}"
+              },
+              {
+                "key": "acTargetPct",
+                "value": "${#eq (jsonPath request.body '$.acTargetPct') ''}null${else}${jsonPath request.body '$.acTargetPct'}${/eq}"
+              },
+              {
+                "key": "dcTargetPct",
+                "value": "${#eq (jsonPath request.body '$.dcTargetPct') ''}null${else}${jsonPath request.body '$.dcTargetPct'}${/eq}"
+              },
+              {
+                "key": "lat",
+                "value": "${#eq (jsonPath request.body '$.lat') ''}33.6189${else}${jsonPath request.body '$.lat'}${/eq}"
+              },
+              {
+                "key": "lon",
+                "value": "${#eq (jsonPath request.body '$.lon') ''}-117.9298${else}${jsonPath request.body '$.lon'}${/eq}"
+              }
+            ]
+          },
+          "id": 42381,
+          "name": "update vehicle",
+          "priority": null,
+          "transactionId": 7773142,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 4,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnZpbiwgZXF1YWxUbygke3Zpbn0pXV0=",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/enrollments",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsImVucm9sbG1lbnRJZCI6ImVuci0ke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsInN0YXR1cyI6IkFDVElWRSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773142,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp enroll 201 re-enroll",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "powertrain",
+                "value": "${jsonPath request.body '$.powertrain'}"
+              },
+              {
+                "key": "locked",
+                "value": "${#eq (jsonPath request.body '$.locked') ''}true${else}${jsonPath request.body '$.locked'}${/eq}"
+              },
+              {
+                "key": "engineOn",
+                "value": "false"
+              },
+              {
+                "key": "batteryPct",
+                "value": "${#eq (jsonPath request.body '$.batteryPct') ''}null${else}${jsonPath request.body '$.batteryPct'}${/eq}"
+              },
+              {
+                "key": "rangeMi",
+                "value": "${#eq (jsonPath request.body '$.rangeMi') ''}null${else}${jsonPath request.body '$.rangeMi'}${/eq}"
+              },
+              {
+                "key": "fuelPct",
+                "value": "${#eq (jsonPath request.body '$.fuelPct') ''}null${else}${jsonPath request.body '$.fuelPct'}${/eq}"
+              },
+              {
+                "key": "odometerMi",
+                "value": "${#eq (jsonPath request.body '$.odometerMi') ''}null${else}${jsonPath request.body '$.odometerMi'}${/eq}"
+              },
+              {
+                "key": "acTargetPct",
+                "value": "${#eq (jsonPath request.body '$.acTargetPct') ''}null${else}${jsonPath request.body '$.acTargetPct'}${/eq}"
+              },
+              {
+                "key": "dcTargetPct",
+                "value": "${#eq (jsonPath request.body '$.dcTargetPct') ''}null${else}${jsonPath request.body '$.dcTargetPct'}${/eq}"
+              },
+              {
+                "key": "lat",
+                "value": "${#eq (jsonPath request.body '$.lat') ''}33.6189${else}${jsonPath request.body '$.lat'}${/eq}"
+              },
+              {
+                "key": "lon",
+                "value": "${#eq (jsonPath request.body '$.lon') ''}-117.9298${else}${jsonPath request.body '$.lon'}${/eq}"
+              }
+            ]
+          },
+          "id": 42389,
+          "name": "update vehicle",
+          "priority": null,
+          "transactionId": 7773152,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnZpbiwgZXF1YWxUbygke3Zpbn0pXV0=",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/enrollments",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsImVucm9sbG1lbnRJZCI6ImVuci0ke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nfSIsInN0YXR1cyI6IkFDVElWRSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773152,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp enroll 201 re-enroll @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "command-fails",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiRkFJTEVEIiwicmVhc29uIjoiRE9PUl9PUEVOIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773168,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 FAILED command-fails",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "vehicle-asleep",
+              "optional": false
+            },
+            {
+              "key": "X-Poll-Attempt",
+              "matcherName": "matches",
+              "matchingValue": "^[12]$",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiUEVORElORyIsInJlYXNvbiI6IldBS0lORyJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773171,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 PENDING WAKING vehicle-asleep attempt 1-2",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 4,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Poll-Attempt",
+              "matcherName": "matches",
+              "matchingValue": "^[12]$",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiUEVORElORyJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773165,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 PENDING attempt 1-2",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "command-fails",
+              "optional": false
+            },
+            {
+              "key": "X-Poll-Attempt",
+              "matcherName": "matches",
+              "matchingValue": "^1$",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiUEVORElORyJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773167,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 PENDING command-fails attempt 1",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "command-timeout",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiUEVORElORyJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773174,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 PENDING command-timeout",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            },
+            {
+              "key": "X-Poll-Attempt",
+              "matcherName": "matches",
+              "matchingValue": "^[1-8]$",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiUEVORElORyJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773169,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 PENDING slow-vehicle attempt 1-8",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "vehicle-asleep",
+              "optional": false
+            },
+            {
+              "key": "X-Poll-Attempt",
+              "matcherName": "matches",
+              "matchingValue": "^[34]$",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiUEVORElORyJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773172,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 PENDING vehicle-asleep attempt 3-4",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 6,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiU1VDQ0VFREVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773166,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 SUCCEEDED",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiU1VDQ0VFREVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773170,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 SUCCEEDED slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "vehicle-asleep",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/commands/[^/?]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiIke3JlcXVlc3QucGF0aC5bM119Iiwic3RhdHVzIjoiU1VDQ0VFREVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773173,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getCommand 200 SUCCEEDED vehicle-asleep",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/state",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke3Zpbn0iLCJwb3dlcnRyYWluIjoiJHtwb3dlcnRyYWlufSIsImxvY2tlZCI6JHtsb2NrZWR9LCJlbmdpbmVPbiI6JHtlbmdpbmVPbn0sImNvbm5lY3Rpdml0eSI6Ik9OTElORSIsImJhdHRlcnlQY3QiOiR7YmF0dGVyeVBjdH0sInJhbmdlTWkiOiR7cmFuZ2VNaX0sImZ1ZWxQY3QiOiR7ZnVlbFBjdH0sIm9kb21ldGVyTWkiOiR7b2RvbWV0ZXJNaX0sImFjVGFyZ2V0UGN0Ijoke2FjVGFyZ2V0UGN0fSwiZGNUYXJnZXRQY3QiOiR7ZGNUYXJnZXRQY3R9LCJsYXQiOiR7bGF0fSwibG9uIjoke2xvbn0sImNhcHR1cmVkQXQiOiIke25vd30ifQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773144,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp getState 200 default",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/state",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke3Zpbn0iLCJwb3dlcnRyYWluIjoiJHtwb3dlcnRyYWlufSIsImxvY2tlZCI6JHtsb2NrZWR9LCJlbmdpbmVPbiI6JHtlbmdpbmVPbn0sImNvbm5lY3Rpdml0eSI6Ik9OTElORSIsImJhdHRlcnlQY3QiOiR7YmF0dGVyeVBjdH0sInJhbmdlTWkiOiR7cmFuZ2VNaX0sImZ1ZWxQY3QiOiR7ZnVlbFBjdH0sIm9kb21ldGVyTWkiOiR7b2RvbWV0ZXJNaX0sImFjVGFyZ2V0UGN0Ijoke2FjVGFyZ2V0UGN0fSwiZGNUYXJnZXRQY3QiOiR7ZGNUYXJnZXRQY3R9LCJsYXQiOiR7bGF0fSwibG9uIjoke2xvbn0sImNhcHR1cmVkQXQiOiIke25vd30ifQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773154,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp getState 200 default @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "vehicle-offline",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/state",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ2aW4iOiIke3Zpbn0iLCJwb3dlcnRyYWluIjoiJHtwb3dlcnRyYWlufSIsImxvY2tlZCI6JHtsb2NrZWR9LCJlbmdpbmVPbiI6JHtlbmdpbmVPbn0sImNvbm5lY3Rpdml0eSI6Ik9GRkxJTkUiLCJiYXR0ZXJ5UGN0Ijoke2JhdHRlcnlQY3R9LCJyYW5nZU1pIjoke3JhbmdlTWl9LCJmdWVsUGN0Ijoke2Z1ZWxQY3R9LCJvZG9tZXRlck1pIjoke29kb21ldGVyTWl9LCJhY1RhcmdldFBjdCI6JHthY1RhcmdldFBjdH0sImRjVGFyZ2V0UGN0Ijoke2RjVGFyZ2V0UGN0fSwibGF0Ijoke2xhdH0sImxvbiI6JHtsb259LCJjYXB0dXJlZEF0IjoiJHtub3d9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773161,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp getState 200 vehicle-offline",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/vehicles/[^/]+/state$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvbm90LWZvdW5kIiwgInRpdGxlIjogIlZlaGljbGUgaXMgbm90IGVucm9sbGVkIiwgInN0YXR1cyI6IDQwNCwgImNvZGUiOiAiTk9UX0ZPVU5EIiwgImRldGFpbCI6ICJObyBlbnJvbGxtZW50IGZvciB0aGlzIFZJTiIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 404,
+          "statusCodeConditions": null,
+          "statusMessage": "Not Found"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773179,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp getState 404 unknown-vin",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "acTargetPct",
+                "value": "${jsonPath request.body '$.acTargetPct'}"
+              },
+              {
+                "key": "dcTargetPct",
+                "value": "${jsonPath request.body '$.dcTargetPct'}"
+              }
+            ]
+          },
+          "id": 42387,
+          "name": "store charge limits",
+          "priority": null,
+          "transactionId": 7773150,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "PUT",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/charge-limits",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJhY1RhcmdldFBjdCI6JHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuYWNUYXJnZXRQY3QnfSwiZGNUYXJnZXRQY3QiOiR7anNvblBhdGggcmVxdWVzdC5ib2R5ICckLmRjVGFyZ2V0UGN0J30gfQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773150,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp putChargeLimits 200 default",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "acTargetPct",
+                "value": "${jsonPath request.body '$.acTargetPct'}"
+              },
+              {
+                "key": "dcTargetPct",
+                "value": "${jsonPath request.body '$.dcTargetPct'}"
+              }
+            ]
+          },
+          "id": 42395,
+          "name": "store charge limits",
+          "priority": null,
+          "transactionId": 7773160,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "PUT",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/charge-limits",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJhY1RhcmdldFBjdCI6JHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuYWNUYXJnZXRQY3QnfSwiZGNUYXJnZXRQY3QiOiR7anNvblBhdGggcmVxdWVzdC5ib2R5ICckLmRjVGFyZ2V0UGN0J30gfQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773160,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp putChargeLimits 200 default @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "PUT",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/vehicles/[^/]+/charge-limits$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvbm90LWZvdW5kIiwgInRpdGxlIjogIlZlaGljbGUgaXMgbm90IGVucm9sbGVkIiwgInN0YXR1cyI6IDQwNCwgImNvZGUiOiAiTk9UX0ZPVU5EIiwgImRldGFpbCI6ICJObyBlbnJvbGxtZW50IGZvciB0aGlzIFZJTiIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 404,
+          "statusCodeConditions": null,
+          "statusMessage": "Not Found"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773181,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp putChargeLimits 404 unknown-vin",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "locked",
+                "value": "true"
+              }
+            ]
+          },
+          "id": 42383,
+          "name": "store locked=true",
+          "priority": null,
+          "transactionId": 7773145,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oTE9DSyldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiTE9DSyIsInN0YXR1cyI6IlFVRVVFRCJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773145,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 LOCK",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "locked",
+                "value": "true"
+              }
+            ]
+          },
+          "id": 42391,
+          "name": "store locked=true",
+          "priority": null,
+          "transactionId": 7773155,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oTE9DSyldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiTE9DSyIsInN0YXR1cyI6IlFVRVVFRCJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773155,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 LOCK @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "engineOn",
+                "value": "true"
+              }
+            ]
+          },
+          "id": 42385,
+          "name": "store engineOn=true",
+          "priority": null,
+          "transactionId": 7773147,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oU1RBUlQpXV0=",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiU1RBUlQiLCJzdGF0dXMiOiJRVUVVRUQifQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773147,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 START",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "engineOn",
+                "value": "true"
+              }
+            ]
+          },
+          "id": 42393,
+          "name": "store engineOn=true",
+          "priority": null,
+          "transactionId": 7773157,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oU1RBUlQpXV0=",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiU1RBUlQiLCJzdGF0dXMiOiJRVUVVRUQifQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773157,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 START @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "engineOn",
+                "value": "false"
+              }
+            ]
+          },
+          "id": 42386,
+          "name": "store engineOn=false",
+          "priority": null,
+          "transactionId": 7773148,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oU1RPUCldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiU1RPUCIsInN0YXR1cyI6IlFVRVVFRCJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773148,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 STOP",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "engineOn",
+                "value": "false"
+              }
+            ]
+          },
+          "id": 42394,
+          "name": "store engineOn=false",
+          "priority": null,
+          "transactionId": 7773158,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oU1RPUCldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiU1RPUCIsInN0YXR1cyI6IlFVRVVFRCJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773158,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 STOP @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "locked",
+                "value": "false"
+              }
+            ]
+          },
+          "id": 42384,
+          "name": "store locked=false",
+          "priority": null,
+          "transactionId": 7773146,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oVU5MT0NLKV1d",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiVU5MT0NLIiwic3RhdHVzIjoiUVVFVUVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773146,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 UNLOCK",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "locked",
+                "value": "false"
+              }
+            ]
+          },
+          "id": 42392,
+          "name": "store locked=false",
+          "priority": null,
+          "transactionId": 7773156,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIGVxdWFsVG8oVU5MT0NLKV1d",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiVU5MT0NLIiwic3RhdHVzIjoiUVVFVUVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773156,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 UNLOCK @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIG1hdGNoaW5nKExPQ0t8VU5MT0NLfFNUQVJUfFNUT1B8SE9STl9MSUdIVFN8TElHSFRTfENIQVJHRV9TVEFSVHxDSEFSR0VfU1RPUCldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "command-fails",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiJHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudHlwZSd9Iiwic3RhdHVzIjoiUVVFVUVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773163,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 command-fails",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIG1hdGNoaW5nKExPQ0t8VU5MT0NLfFNUQVJUfFNUT1B8SE9STl9MSUdIVFN8TElHSFRTfENIQVJHRV9TVEFSVHxDSEFSR0VfU1RPUCldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "command-timeout",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiJHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudHlwZSd9Iiwic3RhdHVzIjoiUVVFVUVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773164,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 command-timeout",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 6,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIG1hdGNoaW5nKEhPUk5fTElHSFRTfExJR0hUU3xDSEFSR0VfU1RBUlR8Q0hBUkdFX1NUT1ApXV0=",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiJHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudHlwZSd9Iiwic3RhdHVzIjoiUVVFVUVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773149,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 other",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLnR5cGUsIG1hdGNoaW5nKEhPUk5fTElHSFRTfExJR0hUU3xDSEFSR0VfU1RBUlR8Q0hBUkdFX1NUT1ApXV0=",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0c3BDb21tYW5kSWQiOiJ0c3AtJHtyYW5kb21WYWx1ZSBsZW5ndGg9MTIgdHlwZT0nQUxQSEFOVU1FUklDJyBsb3dlcmNhc2U9dHJ1ZX0iLCJ2aW4iOiIke3Zpbn0iLCJ0eXBlIjoiJHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudHlwZSd9Iiwic3RhdHVzIjoiUVVFVUVEIn0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 202,
+          "statusCodeConditions": null,
+          "statusMessage": "Accepted"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773159,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 202 other @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 8,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvaW52YWxpZC1yZXF1ZXN0IiwgInRpdGxlIjogIlVua25vd24gY29tbWFuZCB0eXBlIiwgInN0YXR1cyI6IDQwMCwgImNvZGUiOiAiSU5WQUxJRF9SRVFVRVNUIiwgImRldGFpbCI6ICJ0eXBlIG11c3QgYmUgb25lIG9mIExPQ0ssIFVOTE9DSywgU1RBUlQsIFNUT1AsIEhPUk5fTElHSFRTLCBMSUdIVFMsIENIQVJHRV9TVEFSVCwgQ0hBUkdFX1NUT1AiLCAiY29ycmVsYXRpb25JZCI6ICIkeyNpZiByZXF1ZXN0LmhlYWRlcnMuWC1Db3JyZWxhdGlvbi1JZH0ke3JlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7L2lmfSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 400,
+          "statusCodeConditions": null,
+          "statusMessage": "Bad Request"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773183,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 400 invalid-type",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/vehicles/[^/]+/commands$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvbm90LWZvdW5kIiwgInRpdGxlIjogIlZlaGljbGUgaXMgbm90IGVucm9sbGVkIiwgInN0YXR1cyI6IDQwNCwgImNvZGUiOiAiTk9UX0ZPVU5EIiwgImRldGFpbCI6ICJObyBlbnJvbGxtZW50IGZvciB0aGlzIFZJTiIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 404,
+          "statusCodeConditions": null,
+          "statusMessage": "Not Found"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773180,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 404 unknown-vin",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 3,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "vehicle-offline",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/vehicles/${vin}/commands",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvdmVoaWNsZS1vZmZsaW5lIiwgInRpdGxlIjogIlZlaGljbGUgaXMgb2ZmbGluZSIsICJzdGF0dXMiOiA0MDksICJjb2RlIjogIlZFSElDTEVfT0ZGTElORSIsICJkZXRhaWwiOiAiVGhlIHZlaGljbGUgZG9lcyBub3QgYW5zd2VyLiIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 409,
+          "statusCodeConditions": null,
+          "statusMessage": "Conflict"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773162,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp sendCommand 409 vehicle-offline",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "DELETE_OBJECT",
+            "parameters": []
+          },
+          "id": 42382,
+          "name": "delete vehicle",
+          "priority": null,
+          "transactionId": 7773143,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/enrollments/${vin}",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 204,
+          "statusCodeConditions": null,
+          "statusMessage": "No Content"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773143,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp unenroll 204 default",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "vin",
+                "operation": "EQUALS",
+                "values": [
+                  "${vin}"
+                ]
+              }
+            ],
+            "model": "vehicles_csv",
+            "objectAction": "DELETE_OBJECT",
+            "parameters": []
+          },
+          "id": 42390,
+          "name": "delete vehicle",
+          "priority": null,
+          "transactionId": 7773153,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 2,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "slow-vehicle",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/tsp/v1/enrollments/${vin}",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 2000,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 3000
+          },
+          "status": 204,
+          "statusCodeConditions": null,
+          "statusMessage": "No Content"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773153,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "tsp unenroll 204 default @slow-vehicle",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/tsp/v1/enrollments/[^/]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 204,
+          "statusCodeConditions": null,
+          "statusMessage": "No Content"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773182,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "tsp unenroll 204 unknown-vin",
+      "serviceId": 448859,
+      "serviceName": "drivelink-tsp",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    }
+  ]
+}

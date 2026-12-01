@@ -1,0 +1,84 @@
+# Perfectum: the third demo
+
+Perfectum is a fictional patient portal. It has two Demo Apps: a web app and an Android app, each a separate project. Perforce shows Perfecto AI tests on them. This folder holds their shared backend: the **Perfectum Patient API**.
+
+Every Demo Patient, provider, date and value is fictional. No real brand name or mark is in the API.
+
+## The parts
+
+| Part | What it does | Code |
+| --- | --- | --- |
+| Patient API contract | 9 paths under `/perfectum/api/v1`: sign-in with a 6-digit code, the record of a Demo Patient, refill, book, cancel, read, reset | [contracts/patient-api.openapi.json](contracts/patient-api.openapi.json) (written by [contracts/export.py](contracts/export.py)) |
+| perfectum-api | The reference implementation. FastAPI, records in Postgres (database `perfectum`) | [services/app/api.py](services/app/api.py), seed in [services/app/seed.py](services/app/seed.py) |
+| perfectum-patient-api | The stateful BlazeMeter virtual service. Same contract, the same state per Demo Patient | [virtual-services/](virtual-services/) |
+| Conformance suite | 23 tests that run against either implementation | [virtual-services/conformance/](virtual-services/conformance/) |
+| Gateway route | `/perfectum/api` → perfectum-api, or → the virtual service (only when Perfectum is on) | [gateway.yml](gateway.yml) |
+| Compose overlay | 1 container and a one-shot database setup | [compose.perfectum.yml](../../platform/environments/compose.perfectum.yml) |
+
+It runs inside a DriveLink environment and uses its gateway and Postgres. It adds no Kafka topic.
+
+Demo Control manages it from two files in this folder: [demo.json](demo.json) (the manifest: on or off, the seam, the
+virtual service, the conformance suites, the reseed, the Demo Patients) and [control/](control/) (the diagram, the page
+module, and the server plug-in for the Demo Apps, the reset of single Demo Patients and the upload of the APK to Perfecto).
+
+## Run it
+
+```sh
+platform/bin/env up --name drivelink --perfectum on                          # perfectum-api behind the gateway
+platform/bin/env up --name drivelink --perfectum on --perfectum-api virtual  # /perfectum/api goes to the virtual service
+platform/bin/env up --name drivelink --perfectum off                         # removes the container; the database stays
+```
+
+The API is at `http://localhost:<gateway port>/perfectum/api/v1`. The Android emulator reaches it at `http://10.0.2.2:<gateway port>/perfectum/api/v1`. Perfecto devices use the virtual service URL (`PERFECTUM_API_VS_URL` in `secrets.properties`) or a public gateway URL (`platform/bin/env expose`).
+
+## The Demo Patients
+
+10 Demo Patients, password `Demo2026!`, code `123456`. They have the same clinical data; only the name and the masked phone differ.
+
+| Id | Username | Name |
+| --- | --- | --- |
+| p01 | tmorgan | Taylor Morgan |
+| p02 | jellis | Jordan Ellis |
+| p03 | cnguyen | Casey Nguyen |
+| p04 | rpatel | Riley Patel |
+| p05 | mbrooks | Morgan Brooks |
+| p06 | achen | Avery Chen |
+| p07 | qramirez | Quinn Ramirez |
+| p08 | dkowalski | Drew Kowalski |
+| p09 | jokoro | Jamie Okoro |
+| p10 | shart | Skyler Hart (the conformance suite uses this one) |
+
+## Contract rules
+
+These rules keep the API servable by a stateful virtual service:
+
+1. The patient id is in every record path. Each record changes only through its own paths.
+2. The record has a fixed shape. "No value" is an empty string, never null or a missing field.
+3. The client makes the ids of new objects (`requestId`, the appointment `id`). A new message has the id `msg-<that id>`.
+4. A refill request is for one medication. A client sends one request for each selected medication.
+5. The client keeps the reference data (providers, locations, pharmacies, reasons) and computes the open times from `seededOn` and the booked appointments.
+
+## Tests
+
+```sh
+cd demos/perfectum/virtual-services
+PERFECTUM_API_URL=http://localhost:18080/perfectum/api/v1 uv run --with pytest pytest -q conformance
+```
+
+Measured on 2026-11-30:
+
+| Implementation | Result |
+| --- | --- |
+| perfectum-api, in memory | 23 passed |
+| perfectum-api through the gateway of environment `drivelink` (Postgres) | 23 passed |
+| Virtual service perfectum-patient-api (BlazeMeter cloud) | 23 passed, about 11 s |
+| Android Demo App, "Cloud service" source, emulator | All 31 steps of `scripts/screens.sh` passed. Refill, book, cancel and Demo Reset for `cnguyen` changed only record p03. With no network, the app showed the service banner and stayed on the screen. |
+
+To run the suite against the virtual service, set `PERFECTUM_API_URL` to the value of `PERFECTUM_API_VS_URL` plus `/perfectum/api/v1`. See [virtual-services/README.md](virtual-services/README.md) for the build, the reset and the 10 known differences from perfectum-api.
+
+## Clients
+
+| Client | Data sources | Where |
+| --- | --- | --- |
+| Android Demo App | This phone (offline), Local service, Cloud service | Its own project, ADR 0004 |
+| Web Demo App | This browser (offline), the Patient API through a Next.js proxy | Its own project, ADR 0003 |

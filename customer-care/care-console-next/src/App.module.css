@@ -1,0 +1,4 @@
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.main { flex: 1; width: 100%; max-width: var(--cn-max); margin: 0 auto; padding: 26px 28px 10px; }
+.main:focus { outline: none; }
+.boot { padding: 40px; color: var(--cn-ink-faint); text-align: center; }

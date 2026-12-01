@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "service": "care-bff",
+    "version": "1.0.0",
+    "environment": "drivelink",
+    "uiVersions": [
+      {
+        "id": "classic",
+        "label": "Care Console 1.x (classic)",
+        "path": "/care/",
+        "servedBy": "care-bff",
+        "default": true
+      },
+      {
+        "id": "next",
+        "label": "Care Console 2.0 (next)",
+        "path": "/care/next/",
+        "servedBy": "care-console-next",
+        "default": false
+      }
+    ],
+    "nextPercent": 0,
+    "assignedUi": null
+  }
+}

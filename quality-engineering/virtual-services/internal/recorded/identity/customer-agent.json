@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "userId": "usr-9001",
+    "email": "agent@drivelink.test",
+    "name": "Casey Morgan",
+    "role": "AGENT",
+    "crmContactId": "C-usr-9001",
+    "createdAt": "2026-11-21T00:28:36.653Z",
+    "phone": "+1 555 0199",
+    "tier": "STANDARD",
+    "units": {
+      "distance": "MI",
+      "temperature": "F"
+    },
+    "dataPackId": "baseline"
+  }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTP 200, Content-Type: text/xml; charset=utf-8 -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetDealerResponse xmlns="urn:dms:scheduling:v1">
+      <DealerCode>sc-415</DealerCode>
+      <Name>Lakeside EV Center</Name>
+      <Address>2210 Lakeshore Drive, Lakeside</Address>
+      <Phone>+1 555 0195</Phone>
+      <Hours>7am - 5pm</Hours>
+    </GetDealerResponse>
+  </soap:Body>
+</soap:Envelope>

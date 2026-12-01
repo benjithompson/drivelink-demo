@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "vin": "DLEV26AURA0000101",
+    "nickname": "Aurora",
+    "model": "Aurora EV",
+    "trim": "Limited AWD · Long Range",
+    "year": 2026,
+    "color": "Glacier Blue",
+    "powertrain": "EV",
+    "imageKey": "crossover-glacier-blue",
+    "ownerUserId": "usr-1001",
+    "enrolledAt": "2026-11-21T00:28:36.725Z",
+    "dataPackId": "baseline"
+  }
+}

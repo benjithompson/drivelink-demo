@@ -1,0 +1,330 @@
+# Owner: API Platform team.
+# Declarative Kong config of the DriveLink gateway (DB-less). render.lua makes kong.yml from this
+# template at container start. The syntax of ${...} and #@if is at the top of render.lua.
+#
+# API groups (GATEWAY_VIRTUAL_GROUPS): auth, vehicles, charging, aftersales, alerts.
+# Each group has a "services" block (owner service, JWT check) and a "virtual" block
+# (mobile-api virtual service, no JWT check). render.lua keeps one of the two.
+#
+# CARE_API_MODE (services | virtual): with "virtual", /care/api goes to the BlazeMeter virtual service
+# drivelink-care-api (CARE_API_VIRTUAL_URL). The Care Console files stay on care-bff and care-console-next.
+#
+# ARCWELL (on | off): with "on", the gateway also routes the second demo, Arcwell Health (demos/arcwell), which
+# runs on the data stores and the event bus of this environment. ARCWELL_PORTAL_API_MODE (services | virtual):
+# with "virtual", /arcwell/api goes to the BlazeMeter virtual service arcwell-portal-api (ARCWELL_PORTAL_API_VIRTUAL_URL).
+#
+# PERFECTUM (on | off): with "on", the gateway also routes the third demo, Perfectum (demos/perfectum), the Patient
+# API of the two Perfectum Demo Apps. PERFECTUM_API_MODE (services | virtual): with "virtual", /perfectum/api goes
+# to the BlazeMeter virtual service perfectum-patient-api (PERFECTUM_API_VIRTUAL_URL).
+_format_version: "3.0"
+_transform: true
+
+consumers:
+  # identity-service signs the access tokens (HS256, iss "drivelink-identity").
+  - username: drivelink-identity
+    jwt_secrets:
+      - key: "drivelink-identity"
+        algorithm: HS256
+        secret: "${JWT_SECRET}"
+  # Tests and pipelines that call test-data-service.
+  - username: qe-automation
+    keyauth_credentials:
+      - key: "${TEST_DATA_KEY}"
+
+services:
+  - name: identity-service
+    url: "${url:IDENTITY_URL:-http://identity-service:8080}"
+  - name: vehicle-service
+    url: "${url:VEHICLE_URL:-http://vehicle-service:8080}"
+    plugins:
+      - &jwt
+        name: jwt
+        config:
+          key_claim_name: iss
+          claims_to_verify: [exp]
+          secret_is_base64: false
+          header_names: [authorization]
+          uri_param_names: []
+          cookie_names: []
+          run_on_preflight: false
+  - name: charging-service
+    url: "${url:CHARGING_URL:-http://charging-service:8080}"
+    plugins: [*jwt]
+  - name: aftersales-service
+    url: "${url:AFTERSALES_URL:-http://aftersales-service:8080}"
+    plugins: [*jwt]
+  - name: notification-service
+    url: "${url:NOTIFICATION_URL:-http://notification-service:8080}"
+    plugins: [*jwt]
+  - name: care-bff
+    url: "${url:CARE_BFF_URL:-http://care-bff:8080}"
+  # Care Console 2.0 (next): static files of the React app. The API stays on care-bff (/care/api).
+  - name: care-console-next
+    url: "${url:CARE_CONSOLE_NEXT_URL:-http://care-console-next:8080}"
+#@if env:CARE_API_MODE=virtual
+  # BlazeMeter virtual service drivelink-care-api: the Care API (/care/api) when CARE_API_MODE=virtual.
+  - name: care-api-virtual
+    url: "${url:CARE_API_VIRTUAL_URL}"
+    connect_timeout: 10000
+    read_timeout: 30000
+    write_timeout: 30000
+    retries: 1
+#@endif
+  - name: test-data-service
+    url: "${url:TEST_DATA_URL:-http://test-data-service:8080}"
+#@if any-virtual
+  # BlazeMeter virtual service drivelink-proto: the whole /v1 API. It accepts any token.
+  # preserve_host is false on the routes, so Kong sends the Host header (and SNI) of this URL.
+  - name: mobile-api-virtual
+    url: "${url:VIRTUAL_MOBILE_API_URL}"
+    connect_timeout: 10000
+    read_timeout: 30000
+    write_timeout: 30000
+    retries: 1
+#@endif
+  # The services of the add-on demos: the services section of each file in routes.d (demos/<id>/gateway.yml).
+#@include services
+
+routes:
+  # The gateway answers this itself, in every mode.
+  - name: health
+    paths: ["~/v1/health$"]
+    methods: [GET, HEAD]
+    strip_path: false
+    plugins:
+      - name: request-termination
+        config:
+          status_code: 200
+          content_type: application/json
+          body: '{"status":"UP","version":"1.0.0","service":"drivelink-gateway"}'
+
+  # --- auth: identity-service -------------------------------------------------------------
+#@if services:auth
+  - name: auth-token
+    service: identity-service
+    paths: ["~/v1/auth/(token|refresh)$"]
+    strip_path: false
+  - name: me
+    service: identity-service
+    paths: ["~/v1/me$"]
+    strip_path: false
+    plugins: [*jwt]
+#@endif
+#@if virtual:auth
+  - name: auth-virtual
+    service: mobile-api-virtual
+    paths: ["~/v1/auth/(token|refresh)$", "~/v1/me$"]
+    strip_path: false
+#@endif
+
+  # --- vehicles: vehicle-service ----------------------------------------------------------
+#@if services:vehicles
+  - name: vehicles
+    service: vehicle-service
+    paths:
+      - "~/v1/vehicles$"
+      - "~/v1/vehicles/[^/]+/(status|commands|location|trips)$"
+      - "~/v1/commands/[^/]+$"
+    strip_path: false
+#@endif
+#@if virtual:vehicles
+  - name: vehicles-virtual
+    service: mobile-api-virtual
+    paths:
+      - "~/v1/vehicles$"
+      - "~/v1/vehicles/[^/]+/(status|commands|location|trips)$"
+      - "~/v1/commands/[^/]+$"
+    strip_path: false
+#@endif
+
+  # --- charging: charging-service ---------------------------------------------------------
+#@if services:charging
+  - name: charging
+    service: charging-service
+    paths: ["~/v1/vehicles/[^/]+/(charge-settings|climate-presets)$"]
+    strip_path: false
+#@endif
+#@if virtual:charging
+  - name: charging-virtual
+    service: mobile-api-virtual
+    paths: ["~/v1/vehicles/[^/]+/(charge-settings|climate-presets)$"]
+    strip_path: false
+#@endif
+
+  # --- aftersales: aftersales-service -----------------------------------------------------
+#@if services:aftersales
+  - name: aftersales
+    service: aftersales-service
+    paths: ["~/v1/vehicles/[^/]+/(maintenance|service-requests)$"]
+    strip_path: false
+#@endif
+#@if virtual:aftersales
+  - name: aftersales-virtual
+    service: mobile-api-virtual
+    paths: ["~/v1/vehicles/[^/]+/(maintenance|service-requests)$"]
+    strip_path: false
+#@endif
+
+  # --- alerts: notification-service -------------------------------------------------------
+#@if services:alerts
+  - name: alerts
+    service: notification-service
+    paths: ["~/v1/alerts$", "~/v1/alerts/[^/]+/read$"]
+    strip_path: false
+#@endif
+#@if virtual:alerts
+  - name: alerts-virtual
+    service: mobile-api-virtual
+    paths: ["~/v1/alerts$", "~/v1/alerts/[^/]+/read$"]
+    strip_path: false
+#@endif
+
+  # --- Care Console and its BFF -----------------------------------------------------------
+  # Care Console 2.0 (next) during the framework migration. The longer prefix wins over "/care",
+  # so /care/next/... goes to care-console-next and all other /care paths go to care-bff.
+  - name: care-next
+    service: care-console-next
+    paths: ["/care/next"]
+    strip_path: false
+  - name: care
+    service: care-bff
+    paths: ["/care"]
+    strip_path: false
+    plugins:
+      - &care_cors
+        name: cors
+        config:
+          origins: [${list:CARE_CORS_ORIGINS:-*}]
+          credentials: true
+          methods: [GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS]
+          headers: [Accept, Authorization, Content-Type, X-Correlation-Id, X-Scenario]
+          exposed_headers: [X-Correlation-Id, X-Gateway-Route]
+          max_age: 3600
+#@if env:CARE_API_MODE=virtual
+  # CARE_API_MODE=virtual: the Care API goes to the virtual service. The longer prefix /care/api wins
+  # over /care, so the classic Care Console files stay on care-bff and /care/next stays on care-console-next.
+  - name: care-api-virtual
+    service: care-api-virtual
+    paths: ["/care/api"]
+    strip_path: false
+    plugins: [*care_cors]
+#@endif
+
+  # --- Test data management (Quality Engineering) -----------------------------------------
+  - name: qe-test-data
+    service: test-data-service
+    paths: ["/qe/test-data"]
+    strip_path: false
+    plugins:
+      - name: key-auth
+        config:
+          key_names: [X-Test-Data-Key]
+          key_in_header: true
+          key_in_query: false
+          key_in_body: false
+          hide_credentials: false
+
+  # --- The routes of the add-on demos: the routes section of each file in routes.d (demos/<id>/gateway.yml).
+#@include routes
+
+plugins:
+  # Runs first. Reads X-Correlation-Id or makes a UUID, sends it upstream and back to the client.
+  - name: correlation-id
+    config:
+      header_name: X-Correlation-Id
+      generator: uuid
+      echo_downstream: true
+
+#@if env:RATE_LIMIT_PER_MINUTE!=0
+  # Per client IP. The JWT consumer is shared by all customers, so "consumer" is not a useful key.
+  - name: rate-limiting
+    config:
+      minute: ${int:RATE_LIMIT_PER_MINUTE:-1200}
+      policy: local
+      limit_by: ip
+      fault_tolerant: true
+      error_code: 429
+      error_message: "Wait before the next request."
+#@endif
+
+  # Metrics at http://<gateway>:8100/metrics (status listener, not published on the host).
+  - name: prometheus
+    config:
+      status_code_metrics: true
+      latency_metrics: true
+      bandwidth_metrics: true
+      upstream_health_metrics: false
+
+  # X-Gateway-Route on every answer, and the problem shape for every error that Kong makes
+  # itself (missing or bad token, missing test data key, rate limit, no route, upstream down).
+  # Errors from the services pass through unchanged.
+  - name: post-function
+    config:
+      header_filter:
+        - |
+          local problems = {
+            [401] = { "token-expired", "Session expired", "TOKEN_EXPIRED" },
+            [403] = { "forbidden", "Forbidden", "INVALID_REQUEST" },
+            [404] = { "not-found", "Not found", "NOT_FOUND" },
+            [429] = { "rate-limited", "Too many requests", "RATE_LIMITED" },
+            [502] = { "bad-gateway", "Bad gateway", "INTERNAL" },
+            [503] = { "service-unavailable", "Service unavailable", "INTERNAL" },
+            [504] = { "gateway-timeout", "Gateway timeout", "INTERNAL" },
+          }
+          return function()
+            local route = kong.router.get_route()
+            local name = route and route.name
+            if name then
+              kong.response.set_header("X-Gateway-Route", name)
+            end
+            local status = kong.response.get_status()
+            if status < 400 then return end
+            local source = kong.response.get_source()
+            if source ~= "exit" and source ~= "error" then return end
+            local ct = kong.response.get_header("Content-Type") or ""
+            if ct:find("problem+json", 1, true) then return end
+            local p = problems[status]
+            if not p then
+              if status >= 500 then
+                p = { "gateway-error", "Gateway error", "INTERNAL" }
+              else
+                p = { "invalid-request", "Invalid request", "INVALID_REQUEST" }
+              end
+            end
+            if status == 401 and (name == "qe-test-data" or name == "arcwell-test-data") then
+              p = { "test-data-key", "Test data key required", "INVALID_CREDENTIALS" }
+            end
+            kong.ctx.shared.drivelink_problem = { status = status, type = p[1], title = p[2], code = p[3], route = name }
+            kong.response.set_header("Content-Type", "application/problem+json")
+            kong.response.clear_header("Content-Length")
+          end
+      body_filter:
+        - |
+          local function esc(s)
+            s = tostring(s or "")
+            s = s:gsub('[%c"\\]', function(c)
+              if c == '"' then return '\\"' end
+              if c == "\\" then return "\\\\" end
+              return string.format("\\u%04x", c:byte())
+            end)
+            return s
+          end
+          local details = {
+            ["Unauthorized"] = "The request has no access token.",
+            ["No API key found in request"] = "The request has no X-Test-Data-Key header.",
+          }
+          return function()
+            local p = kong.ctx.shared.drivelink_problem
+            if not p then return end
+            local body = kong.response.get_raw_body()
+            if not body then return end
+            local msg = body:match('"message"%s*:%s*"(.-)"') or "The gateway rejected the request."
+            if (p.route == "qe-test-data" or p.route == "arcwell-test-data") and msg == "Unauthorized" then
+              msg = "The X-Test-Data-Key is not valid."
+            end
+            msg = details[msg] or msg
+            local cid = kong.response.get_header("X-Correlation-Id") or kong.request.get_header("X-Correlation-Id") or ""
+            kong.response.set_raw_body(string.format(
+              '{"type":"https://drivelink.test/problems/%s","title":"%s","status":%d,"code":"%s","detail":"%s","correlationId":"%s"}',
+              p.type, esc(p.title), p.status, p.code, esc(msg), esc(cid)))
+          end

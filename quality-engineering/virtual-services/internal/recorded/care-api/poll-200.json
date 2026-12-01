@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "commandId": "cmd-51d3730d",
+    "type": "LOCK",
+    "status": "SUCCEEDED",
+    "createdAt": "2026-11-21T14:15:16.404Z",
+    "updatedAt": "2026-11-21T14:15:17.527Z"
+  }
+}

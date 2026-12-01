@@ -1,0 +1,399 @@
+openapi: 3.0.3
+info:
+  title: identity-service internal API
+  version: 1.0.0
+  description: |
+    Internal API of identity-service. Owner: Identity & Access team.
+
+    The gateway does not route `/internal/...`. Only callers on the environment network can reach it.
+    Callers send `X-Caller: <service-name>`. Each response has `X-Correlation-Id`.
+
+    The public operations (`/v1/auth/token`, `/v1/auth/refresh`, `/v1/me`) are in the public mobile API
+    contract (`api-platform/contracts/mobile-api/openapi.yaml`). They are listed here too, for completeness.
+
+    Test data hooks (`/internal/test-data/...`) are on only when `TEST_DATA_ENABLED=true`. They need
+    `X-Test-Data-Key`. When the hooks are off, they return `404`.
+servers:
+  - url: http://identity-service:8080
+paths:
+  /healthz:
+    get:
+      operationId: getHealthz
+      responses:
+        '200':
+          description: All dependencies are up
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        '503':
+          description: A required dependency is down
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+
+  /internal/customers:
+    post:
+      operationId: createCustomer
+      summary: Create a customer, its CRM contact, and publish CustomerRegistered
+      description: |
+        Creates the user (bcrypt password hash), creates the CRM contact (`POST /crm/v2/contacts`,
+        `externalId=userId`), stores `crm_contact_id`, and publishes `CustomerRegistered` on `identity.customer.v1`.
+        When the CRM fails, the service deletes the user again and returns `502`.
+
+        `userId` is optional. It is a test data feature (for example the baseline user `usr-1001`).
+        The service accepts it only when test data hooks are on and `X-Test-Data-Key` is correct; else `403`.
+      parameters:
+        - $ref: '#/components/parameters/XCaller'
+        - $ref: '#/components/parameters/XCorrelationId'
+        - $ref: '#/components/parameters/XScenario'
+        - $ref: '#/components/parameters/XDataPackId'
+        - name: X-Test-Data-Key
+          in: header
+          required: false
+          description: Required only when the body has `userId`.
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerCreate' }
+            example:
+              email: pk-7f3k2q.u01@drivelink.test
+              password: Xy7k2mP9qR4t
+              name: Alex Rivera
+              pin: '1234'
+              role: CUSTOMER
+              units: { distance: MI, temperature: F }
+              phone: '+1-555-0100'
+              tier: STANDARD
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerCreated' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+    get:
+      operationId: searchCustomers
+      summary: Search by exact email, or by text in name or email (max 25, newest first)
+      description: Without `email` and `q`, the service returns the 25 newest customers.
+      parameters:
+        - $ref: '#/components/parameters/XCaller'
+        - name: email
+          in: query
+          required: false
+          schema: { type: string }
+        - name: q
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Customers
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 25
+                items: { $ref: '#/components/schemas/CustomerSummary' }
+
+  /internal/customers/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema: { type: string, example: usr-1001 }
+    get:
+      operationId: getCustomer
+      summary: One customer. `pin` is present only when `X-Caller` is `vehicle-service`.
+      parameters:
+        - $ref: '#/components/parameters/XCaller'
+      responses:
+        '200':
+          description: Customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Customer' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteCustomer
+      summary: Delete the customer and its CRM contact, revoke its refresh tokens, publish CustomerDeleted
+      description: When the CRM fails, the service keeps the customer and returns `502`. A retry is safe.
+      parameters:
+        - $ref: '#/components/parameters/XCaller'
+        - $ref: '#/components/parameters/XActor'
+        - $ref: '#/components/parameters/XScenario'
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+
+  /internal/test-data/packs/{packId}:
+    parameters:
+      - name: packId
+        in: path
+        required: true
+        schema: { type: string, example: pk-7f3k2q }
+      - $ref: '#/components/parameters/XTestDataKey'
+    get:
+      operationId: countPack
+      summary: Count the records of a data pack
+      responses:
+        '200':
+          description: Counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packId, service, counts]
+                properties:
+                  packId: { type: string }
+                  service: { type: string, enum: [identity-service] }
+                  counts:
+                    type: object
+                    required: [customers]
+                    properties:
+                      customers: { type: integer }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deletePack
+      summary: Teardown of a data pack (customers, CRM contacts, refresh tokens; publishes CustomerDeleted per customer)
+      description: |
+        When the CRM fails for a customer, the service keeps that customer, continues with the others,
+        and returns `502` with `failures`. A second call finishes the work.
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PackDeleted' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '502':
+          description: Some customers were kept because the CRM failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PackDeleted' }
+
+  /v1/auth/token:
+    post:
+      operationId: createToken
+      summary: Public. Sign in with email and password (see the public contract).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      summary: Public. Exchange a refresh token for new tokens. The old refresh token stops working (rotation).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Problem' }
+  /v1/me:
+    get:
+      operationId: getMe
+      summary: Public. The profile of the token user.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [userId, name, email, units]
+                properties:
+                  userId: { type: string }
+                  name: { type: string }
+                  email: { type: string }
+                  units: { $ref: '#/components/schemas/Units' }
+        '401': { $ref: '#/components/responses/Problem' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    XCaller:
+      name: X-Caller
+      in: header
+      required: false
+      schema: { type: string, example: care-bff }
+    XActor:
+      name: X-Actor
+      in: header
+      required: false
+      description: The agent userId for an agent action
+      schema: { type: string }
+    XCorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string }
+    XScenario:
+      name: X-Scenario
+      in: header
+      required: false
+      description: Forwarded unchanged to the CRM, for example `crm-unavailable`
+      schema: { type: string }
+    XDataPackId:
+      name: X-Data-Pack-Id
+      in: header
+      required: false
+      description: Stored as `data_pack_id` and copied into the event envelope
+      schema: { type: string }
+    XTestDataKey:
+      name: X-Test-Data-Key
+      in: header
+      required: true
+      schema: { type: string }
+  responses:
+    Problem:
+      description: Problem (RFC 9457)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Health:
+      type: object
+      required: [status, service, version, dependencies]
+      properties:
+        status: { type: string, enum: [UP, DOWN] }
+        service: { type: string, enum: [identity-service] }
+        version: { type: string }
+        dependencies:
+          type: object
+          properties:
+            postgres: { type: string, enum: [UP, DOWN] }
+            redis: { type: string, enum: [UP, DOWN] }
+            kafka: { type: string, enum: [UP, DOWN] }
+    Units:
+      type: object
+      required: [distance, temperature]
+      properties:
+        distance: { type: string, enum: [MI, KM], default: MI }
+        temperature: { type: string, enum: [F, C], default: F }
+    CustomerCreate:
+      type: object
+      required: [email, password, name]
+      properties:
+        userId:
+          type: string
+          pattern: '^usr-[A-Za-z0-9-]{1,64}$'
+          description: Test data only. Needs `X-Test-Data-Key`.
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1, maxLength: 72 }
+        name: { type: string }
+        pin: { type: string, pattern: '^[0-9]{4}$' }
+        role: { type: string, enum: [CUSTOMER, AGENT], default: CUSTOMER }
+        units: { $ref: '#/components/schemas/Units' }
+        phone: { type: string, nullable: true }
+        tier: { type: string, nullable: true, default: STANDARD }
+    CustomerCreated:
+      type: object
+      required: [userId, email, name, role, crmContactId]
+      properties:
+        userId: { type: string, example: usr-1001 }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [CUSTOMER, AGENT] }
+        crmContactId: { type: string, example: C-usr-1001 }
+    CustomerSummary:
+      type: object
+      required: [userId, email, name, role, crmContactId, createdAt]
+      properties:
+        userId: { type: string }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [CUSTOMER, AGENT] }
+        crmContactId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+    Customer:
+      allOf:
+        - $ref: '#/components/schemas/CustomerSummary'
+        - type: object
+          properties:
+            phone: { type: string, nullable: true }
+            tier: { type: string, nullable: true }
+            units: { $ref: '#/components/schemas/Units' }
+            dataPackId: { type: string, nullable: true }
+            pin:
+              type: string
+              description: Only when `X-Caller` is `vehicle-service`
+    PackDeleted:
+      type: object
+      required: [packId, service, deleted]
+      properties:
+        packId: { type: string }
+        service: { type: string, enum: [identity-service] }
+        deleted:
+          type: object
+          properties:
+            customers: { type: integer }
+            crmContacts: { type: integer }
+            refreshTokens: { type: integer }
+        failures:
+          type: array
+          items:
+            type: object
+            properties:
+              userId: { type: string }
+              detail: { type: string }
+    TokenResponse:
+      type: object
+      required: [accessToken, expiresIn, refreshToken]
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, example: 3600 }
+        refreshToken: { type: string }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code:
+          type: string
+          description: |
+            Public codes come from the public contract. Internal-only codes: `FORBIDDEN` (403),
+            `CONFLICT` (409), `UPSTREAM_UNAVAILABLE` (502).
+          enum: [INVALID_REQUEST, INVALID_CREDENTIALS, TOKEN_EXPIRED, FORBIDDEN, NOT_FOUND, CONFLICT, UPSTREAM_UNAVAILABLE, INTERNAL]
+        detail: { type: string }
+        correlationId: { type: string }

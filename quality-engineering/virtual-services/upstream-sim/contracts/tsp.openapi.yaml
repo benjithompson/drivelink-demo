@@ -1,0 +1,271 @@
+openapi: 3.0.3
+info:
+  title: TSP — Telematics Service Provider (stand-in contract)
+  version: 1.0.0
+  description: |
+    Owner: Quality Engineering. Source of truth: ARCHITECTURE.md section 7.1.
+    The BlazeMeter virtual service `drivelink-tsp` and `upstream-sim` implement this contract.
+
+    Scenarios (request header `X-Scenario`):
+
+    | Scenario | Behavior |
+    | --- | --- |
+    | (none) | Command polls 1-2 `PENDING`, then `SUCCEEDED`. |
+    | `vehicle-offline` | `POST .../commands` returns `409 {"code":"VEHICLE_OFFLINE"}`. State has `connectivity: OFFLINE`. |
+    | `command-fails` | Poll 1 `PENDING`, then `FAILED` reason `DOOR_OPEN`. The car state does not change. |
+    | `slow-vehicle` | Polls 1-8 `PENDING`, then `SUCCEEDED`. Each TSP call takes 2-3 s more. |
+    | `vehicle-asleep` | Polls 1-2 `PENDING` reason `WAKING`, polls 3-4 `PENDING`, then `SUCCEEDED`. |
+    | `command-timeout` | Always `PENDING`. The car state does not change. |
+    | `server-error` | Every TSP call returns `500`. |
+
+    The poll number comes from the request header `X-Poll-Attempt` (the vehicle-service sends its own count).
+    Without the header, the stand-in counts the polls of each command.
+    A poll without `X-Scenario` uses the scenario of the command request.
+servers:
+  - url: http://upstream-sim:8080
+security:
+  - tspApiKey: []
+paths:
+  /tsp/v1/enrollments:
+    post:
+      operationId: createEnrollment
+      summary: Enroll a car. The TSP stores the car state.
+      parameters: [{ $ref: '#/components/parameters/Scenario' }, { $ref: '#/components/parameters/CorrelationId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnrollmentRequest' }
+            example:
+              vin: DLEV26AURA0000101
+              powertrain: EV
+              locked: true
+              batteryPct: 72
+              rangeMi: 226
+              odometerMi: 18452
+              lat: 33.6189
+              lon: -117.9298
+              acTargetPct: 80
+              dcTargetPct: 90
+      responses:
+        '201':
+          description: Enrolled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Enrollment' }
+              example: { vin: DLEV26AURA0000101, enrollmentId: enr-DLEV26AURA0000101, status: ACTIVE }
+        '400': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /tsp/v1/enrollments/{vin}:
+    delete:
+      operationId: deleteEnrollment
+      summary: Unenroll a car. Idempotent.
+      parameters: [{ $ref: '#/components/parameters/Vin' }]
+      responses:
+        '204': { description: Deleted (also when the VIN is unknown) }
+  /tsp/v1/vehicles/{vin}/state:
+    get:
+      operationId: getVehicleState
+      parameters: [{ $ref: '#/components/parameters/Vin' }, { $ref: '#/components/parameters/Scenario' }]
+      responses:
+        '200':
+          description: Live state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehicleState' }
+              example:
+                vin: DLEV26AURA0000101
+                powertrain: EV
+                locked: true
+                engineOn: false
+                connectivity: ONLINE
+                batteryPct: 72
+                rangeMi: 226
+                fuelPct: null
+                odometerMi: 18452
+                acTargetPct: 80
+                dcTargetPct: 90
+                lat: 33.6189
+                lon: -117.9298
+                capturedAt: '2026-10-02T16:58:00.000Z'
+        '404': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /tsp/v1/vehicles/{vin}/commands:
+    post:
+      operationId: sendTspCommand
+      summary: Queue a remote command. LOCK sets locked=true, UNLOCK locked=false, START engineOn=true, STOP engineOn=false.
+      parameters: [{ $ref: '#/components/parameters/Vin' }, { $ref: '#/components/parameters/Scenario' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandRequest' }
+            example: { type: UNLOCK }
+      responses:
+        '202':
+          description: Queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandAccepted' }
+              example: { tspCommandId: tsp-3f9a1c2b7d10, vin: DLEV26AURA0000101, type: UNLOCK, status: QUEUED }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409':
+          description: Scenario vehicle-offline
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+              example: { type: 'https://drivelink.test/problems/vehicle-offline', title: Vehicle is offline, status: 409, code: VEHICLE_OFFLINE }
+        '500': { $ref: '#/components/responses/Problem' }
+  /tsp/v1/commands/{tspCommandId}:
+    get:
+      operationId: getTspCommand
+      parameters:
+        - name: tspCommandId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^tsp-[0-9a-z]+$' }
+        - name: X-Poll-Attempt
+          in: header
+          required: false
+          description: Poll number, starting at 1.
+          schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/Scenario'
+      responses:
+        '200':
+          description: Command status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandStatus' }
+              examples:
+                pending: { value: { tspCommandId: tsp-3f9a1c2b7d10, status: PENDING } }
+                waking: { value: { tspCommandId: tsp-3f9a1c2b7d10, status: PENDING, reason: WAKING } }
+                succeeded: { value: { tspCommandId: tsp-3f9a1c2b7d10, status: SUCCEEDED } }
+                failed: { value: { tspCommandId: tsp-3f9a1c2b7d10, status: FAILED, reason: DOOR_OPEN } }
+        '404': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+  /tsp/v1/vehicles/{vin}/charge-limits:
+    put:
+      operationId: putChargeLimits
+      parameters: [{ $ref: '#/components/parameters/Vin' }, { $ref: '#/components/parameters/Scenario' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChargeLimits' }
+            example: { acTargetPct: 85, dcTargetPct: 90 }
+      responses:
+        '200':
+          description: Stored. Same body as the request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChargeLimits' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '500': { $ref: '#/components/responses/Problem' }
+components:
+  securitySchemes:
+    tspApiKey: { type: apiKey, in: header, name: X-Tsp-Api-Key }
+  parameters:
+    Vin:
+      name: vin
+      in: path
+      required: true
+      schema: { type: string, minLength: 17, maxLength: 17 }
+    Scenario:
+      name: X-Scenario
+      in: header
+      required: false
+      schema:
+        type: string
+        enum: [vehicle-offline, command-fails, slow-vehicle, vehicle-asleep, command-timeout, server-error]
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string }
+  responses:
+    Problem:
+      description: Error (RFC 9457 problem)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Powertrain: { type: string, enum: [EV, ICE, HYBRID] }
+    EnrollmentRequest:
+      type: object
+      required: [vin, powertrain]
+      properties:
+        vin: { type: string, minLength: 17, maxLength: 17 }
+        powertrain: { $ref: '#/components/schemas/Powertrain' }
+        locked: { type: boolean, default: true }
+        batteryPct: { type: number, nullable: true }
+        rangeMi: { type: number }
+        fuelPct: { type: number, nullable: true }
+        odometerMi: { type: number }
+        lat: { type: number }
+        lon: { type: number }
+        acTargetPct: { type: number, nullable: true }
+        dcTargetPct: { type: number, nullable: true }
+    Enrollment:
+      type: object
+      required: [vin, enrollmentId, status]
+      properties:
+        vin: { type: string }
+        enrollmentId: { type: string, description: 'enr-<vin>' }
+        status: { type: string, enum: [ACTIVE] }
+    VehicleState:
+      type: object
+      required: [vin, powertrain, locked, engineOn, connectivity, odometerMi, lat, lon, capturedAt]
+      properties:
+        vin: { type: string }
+        powertrain: { $ref: '#/components/schemas/Powertrain' }
+        locked: { type: boolean }
+        engineOn: { type: boolean }
+        connectivity: { type: string, enum: [ONLINE, OFFLINE] }
+        batteryPct: { type: number, nullable: true }
+        rangeMi: { type: number, nullable: true }
+        fuelPct: { type: number, nullable: true }
+        odometerMi: { type: number }
+        acTargetPct: { type: number, nullable: true }
+        dcTargetPct: { type: number, nullable: true }
+        lat: { type: number }
+        lon: { type: number }
+        capturedAt: { type: string, format: date-time }
+    CommandRequest:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string, enum: [LOCK, UNLOCK, START, STOP, HORN_LIGHTS, LIGHTS, CHARGE_START, CHARGE_STOP] }
+        params: { type: object, additionalProperties: true }
+    CommandAccepted:
+      type: object
+      required: [tspCommandId, vin, type, status]
+      properties:
+        tspCommandId: { type: string, description: 'tsp-<random>' }
+        vin: { type: string }
+        type: { type: string }
+        status: { type: string, enum: [QUEUED] }
+    CommandStatus:
+      type: object
+      required: [tspCommandId, status]
+      properties:
+        tspCommandId: { type: string }
+        status: { type: string, enum: [PENDING, SUCCEEDED, FAILED] }
+        reason: { type: string, enum: [WAKING, DOOR_OPEN] }
+    ChargeLimits:
+      type: object
+      required: [acTargetPct, dcTargetPct]
+      properties:
+        acTargetPct: { type: number, minimum: 0, maximum: 100 }
+        dcTargetPct: { type: number, minimum: 0, maximum: 100 }
+    Problem:
+      type: object
+      required: [code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string }

@@ -1,0 +1,1435 @@
+{
+  "serviceData": {
+    "dataModel": {
+      "description": "",
+      "entities": {
+        "cases": {
+          "datasources": [],
+          "properties": {
+            "caseNumber": {
+              "type": "string"
+            },
+            "channel": {
+              "type": "string"
+            },
+            "contactId": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string"
+            },
+            "vin": {
+              "type": "string"
+            }
+          },
+          "repeat": 1,
+          "requirements": {
+            "caseNumber": "\"CS-100001\"",
+            "channel": "\"PHONE\"",
+            "contactId": "\"C-usr-1001\"",
+            "description": "\"Onboarding call for the new DriveLink account.\"",
+            "status": "\"NEW\"",
+            "subject": "\"Welcome call\"",
+            "vin": "\"DLEV26AURA0000101\""
+          },
+          "targets": {
+            "defaultCsv": {
+              "file": "model.csv",
+              "isHeadless": false,
+              "type": "csv"
+            }
+          },
+          "title": "cases",
+          "type": "object"
+        },
+        "contacts": {
+          "datasources": [],
+          "properties": {
+            "email": {
+              "type": "string"
+            },
+            "externalId": {
+              "type": "string"
+            },
+            "firstName": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "lastName": {
+              "type": "string"
+            },
+            "lifetimeValueUsd": {
+              "type": "string"
+            },
+            "marketingOptIn": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "tier": {
+              "type": "string"
+            }
+          },
+          "repeat": 1,
+          "requirements": {
+            "email": "\"alex.rivera@drivelink.test\"",
+            "externalId": "\"usr-1001\"",
+            "firstName": "\"Alex\"",
+            "id": "\"C-usr-1001\"",
+            "lastName": "\"Rivera\"",
+            "lifetimeValueUsd": "\"0\"",
+            "marketingOptIn": "\"false\"",
+            "phone": "\"+1 555 0101\"",
+            "tier": "\"GOLD\""
+          },
+          "targets": {
+            "defaultCsv": {
+              "file": "model.csv",
+              "isHeadless": false,
+              "type": "csv"
+            }
+          },
+          "title": "contacts",
+          "type": "object"
+        }
+      },
+      "id": "7f84e2a4-7d37-4cae-9017-94f680d171ae",
+      "kind": "sdm",
+      "schema": "http://blazemeter.com/blazedata/schema",
+      "title": "MS-drivelink-crm-448860",
+      "type": "object"
+    },
+    "globalVariables": {
+      "case_seq": "100001"
+    }
+  },
+  "transactions": [
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "crm-unavailable",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvdW5hdmFpbGFibGUiLCAidGl0bGUiOiAiQ1JNIGlzIHVuYXZhaWxhYmxlIiwgInN0YXR1cyI6IDUwMywgImNvZGUiOiAiVU5BVkFJTEFCTEUiLCAiZGV0YWlsIjogIlNjZW5hcmlvIGNybS11bmF2YWlsYWJsZSIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 503,
+          "statusCodeConditions": null,
+          "statusMessage": "Service Unavailable"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773198,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm any 503 crm-unavailable DELETE",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "crm-unavailable",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvdW5hdmFpbGFibGUiLCAidGl0bGUiOiAiQ1JNIGlzIHVuYXZhaWxhYmxlIiwgInN0YXR1cyI6IDUwMywgImNvZGUiOiAiVU5BVkFJTEFCTEUiLCAiZGV0YWlsIjogIlNjZW5hcmlvIGNybS11bmF2YWlsYWJsZSIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 503,
+          "statusCodeConditions": null,
+          "statusMessage": "Service Unavailable"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773195,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm any 503 crm-unavailable GET",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "crm-unavailable",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvdW5hdmFpbGFibGUiLCAidGl0bGUiOiAiQ1JNIGlzIHVuYXZhaWxhYmxlIiwgInN0YXR1cyI6IDUwMywgImNvZGUiOiAiVU5BVkFJTEFCTEUiLCAiZGV0YWlsIjogIlNjZW5hcmlvIGNybS11bmF2YWlsYWJsZSIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 503,
+          "statusCodeConditions": null,
+          "statusMessage": "Service Unavailable"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773196,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm any 503 crm-unavailable POST",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 1,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [
+            {
+              "key": "X-Scenario",
+              "matcherName": "equals",
+              "matchingValue": "crm-unavailable",
+              "optional": false
+            }
+          ],
+          "host": null,
+          "method": "PUT",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/.*$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvdW5hdmFpbGFibGUiLCAidGl0bGUiOiAiQ1JNIGlzIHVuYXZhaWxhYmxlIiwgInN0YXR1cyI6IDUwMywgImNvZGUiOiAiVU5BVkFJTEFCTEUiLCAiZGV0YWlsIjogIlNjZW5hcmlvIGNybS11bmF2YWlsYWJsZSIsICJjb3JyZWxhdGlvbklkIjogIiR7I2lmIHJlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7cmVxdWVzdC5oZWFkZXJzLlgtQ29ycmVsYXRpb24tSWR9JHsvaWZ9In0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 503,
+          "statusCodeConditions": null,
+          "statusMessage": "Service Unavailable"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773197,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm any 503 crm-unavailable PUT",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [],
+            "model": "",
+            "objectAction": "INCREMENT_VALUE",
+            "parameters": [
+              {
+                "key": "case_seq",
+                "value": "1"
+              }
+            ]
+          },
+          "id": 42400,
+          "name": "increment case_seq",
+          "priority": null,
+          "transactionId": 7773189,
+          "workspaceId": 2194183
+        },
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [],
+            "model": "cases",
+            "objectAction": "STORE_OBJECT",
+            "parameters": [
+              {
+                "key": "caseNumber",
+                "value": "CS-${case_seq}"
+              },
+              {
+                "key": "contactId",
+                "value": "${jsonPath request.body '$.contactId'}"
+              },
+              {
+                "key": "subject",
+                "value": "${jsonPath request.body '$.subject'}"
+              },
+              {
+                "key": "status",
+                "value": "NEW"
+              },
+              {
+                "key": "createdAt",
+                "value": "${now}"
+              },
+              {
+                "key": "description",
+                "value": "${jsonPath request.body '$.description'}"
+              },
+              {
+                "key": "channel",
+                "value": "${jsonPath request.body '$.channel'}"
+              },
+              {
+                "key": "vin",
+                "value": "${jsonPath request.body '$.vin'}"
+              }
+            ]
+          },
+          "id": 42401,
+          "name": "store case",
+          "priority": null,
+          "transactionId": 7773189,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLmNvbnRhY3RJZCwgZXF1YWxUbygke2lkfSldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/crm/v2/cases",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJjYXNlTnVtYmVyIjoiQ1MtJHtjYXNlX3NlcX0iLCJjb250YWN0SWQiOiIke2pzb25QYXRoIHJlcXVlc3QuYm9keSAnJC5jb250YWN0SWQnfSIsInN1YmplY3QiOiR7dG9Kc29uIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuc3ViamVjdCcpfSwic3RhdHVzIjoiTkVXIiwiY3JlYXRlZEF0IjoiJHtub3d9IiwiZGVzY3JpcHRpb24iOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuZGVzY3JpcHRpb24nKX0ke3RvSnNvbiAoanNvblBhdGggcmVxdWVzdC5ib2R5ICckLmRlc2NyaXB0aW9uJyl9JHtlbHNlfW51bGwkey9pZn0sImNoYW5uZWwiOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuY2hhbm5lbCcpfSR7dG9Kc29uIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuY2hhbm5lbCcpfSR7ZWxzZX1udWxsJHsvaWZ9LCJ2aW4iOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudmluJyl9JHt0b0pzb24gKGpzb25QYXRoIHJlcXVlc3QuYm9keSAnJC52aW4nKX0ke2Vsc2V9bnVsbCR7L2lmfSB9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773189,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "crm createCase 201 default",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/v2/cases$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvbm90LWZvdW5kIiwgInRpdGxlIjogIlVua25vd24gY29udGFjdCIsICJzdGF0dXMiOiA0MDQsICJjb2RlIjogIk5PVF9GT1VORCIsICJkZXRhaWwiOiAiTm8gY29udGFjdCB3aXRoIHRoaXMgaWQiLCAiY29ycmVsYXRpb25JZCI6ICIkeyNpZiByZXF1ZXN0LmhlYWRlcnMuWC1Db3JyZWxhdGlvbi1JZH0ke3JlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7L2lmfSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 404,
+          "statusCodeConditions": null,
+          "statusMessage": "Not Found"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773193,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm createCase 404 unknown-contact",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "externalId",
+                "operation": "EQUALS",
+                "values": [
+                  "${externalId}"
+                ]
+              }
+            ],
+            "model": "contacts",
+            "objectAction": "UPDATE_OBJECT",
+            "parameters": [
+              {
+                "key": "email",
+                "value": "${jsonPath request.body '$.email'}"
+              },
+              {
+                "key": "firstName",
+                "value": "${jsonPath request.body '$.firstName'}"
+              },
+              {
+                "key": "lastName",
+                "value": "${jsonPath request.body '$.lastName'}"
+              },
+              {
+                "key": "phone",
+                "value": "${jsonPath request.body '$.phone'}"
+              },
+              {
+                "key": "tier",
+                "value": "${jsonPath request.body '$.tier'}"
+              },
+              {
+                "key": "marketingOptIn",
+                "value": "${#eq (jsonPath request.body '$.marketingOptIn') ''}false${else}${jsonPath request.body '$.marketingOptIn'}${/eq}"
+              }
+            ]
+          },
+          "id": 42397,
+          "name": "update contact",
+          "priority": null,
+          "transactionId": 7773186,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 4,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [
+            {
+              "key": "body",
+              "matcherName": "matches_json",
+              "matchingValue": "W1skLmV4dGVybmFsSWQsIGVxdWFsVG8oJHtleHRlcm5hbElkfSldXQ==",
+              "optional": false
+            }
+          ],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/crm/v2/contacts",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJpZCI6IkMtJHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuZXh0ZXJuYWxJZCd9IiwiZXh0ZXJuYWxJZCI6IiR7anNvblBhdGggcmVxdWVzdC5ib2R5ICckLmV4dGVybmFsSWQnfSIsImVtYWlsIjoke3RvSnNvbiAoanNvblBhdGggcmVxdWVzdC5ib2R5ICckLmVtYWlsJyl9LCJmaXJzdE5hbWUiOiR7dG9Kc29uIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuZmlyc3ROYW1lJyl9LCJsYXN0TmFtZSI6JHt0b0pzb24gKGpzb25QYXRoIHJlcXVlc3QuYm9keSAnJC5sYXN0TmFtZScpfSwicGhvbmUiOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQucGhvbmUnKX0ke3RvSnNvbiAoanNvblBhdGggcmVxdWVzdC5ib2R5ICckLnBob25lJyl9JHtlbHNlfW51bGwkey9pZn0sInRpZXIiOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudGllcicpfSR7dG9Kc29uIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudGllcicpfSR7ZWxzZX1udWxsJHsvaWZ9LCJtYXJrZXRpbmdPcHRJbiI6JHsjZXEgKGpzb25QYXRoIHJlcXVlc3QuYm9keSAnJC5tYXJrZXRpbmdPcHRJbicpICcnfWZhbHNlJHtlbHNlfSR7anNvblBhdGggcmVxdWVzdC5ib2R5ICckLm1hcmtldGluZ09wdEluJ30key9lcX0sImxpZmV0aW1lVmFsdWVVc2QiOjAsImNyZWF0ZWRBdCI6IiR7bm93fSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773186,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "crm createContact 201 existing",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [],
+            "model": "contacts",
+            "objectAction": "STORE_OBJECT",
+            "parameters": [
+              {
+                "key": "id",
+                "value": "C-${jsonPath request.body '$.externalId'}"
+              },
+              {
+                "key": "externalId",
+                "value": "${jsonPath request.body '$.externalId'}"
+              },
+              {
+                "key": "email",
+                "value": "${jsonPath request.body '$.email'}"
+              },
+              {
+                "key": "firstName",
+                "value": "${jsonPath request.body '$.firstName'}"
+              },
+              {
+                "key": "lastName",
+                "value": "${jsonPath request.body '$.lastName'}"
+              },
+              {
+                "key": "phone",
+                "value": "${jsonPath request.body '$.phone'}"
+              },
+              {
+                "key": "tier",
+                "value": "${jsonPath request.body '$.tier'}"
+              },
+              {
+                "key": "marketingOptIn",
+                "value": "${#eq (jsonPath request.body '$.marketingOptIn') ''}false${else}${jsonPath request.body '$.marketingOptIn'}${/eq}"
+              },
+              {
+                "key": "lifetimeValueUsd",
+                "value": "0"
+              },
+              {
+                "key": "createdAt",
+                "value": "${now}"
+              }
+            ]
+          },
+          "id": 42396,
+          "name": "store contact",
+          "priority": null,
+          "transactionId": 7773185,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "POST",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/crm/v2/contacts",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJpZCI6IkMtJHtqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuZXh0ZXJuYWxJZCd9IiwiZXh0ZXJuYWxJZCI6IiR7anNvblBhdGggcmVxdWVzdC5ib2R5ICckLmV4dGVybmFsSWQnfSIsImVtYWlsIjoke3RvSnNvbiAoanNvblBhdGggcmVxdWVzdC5ib2R5ICckLmVtYWlsJyl9LCJmaXJzdE5hbWUiOiR7dG9Kc29uIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQuZmlyc3ROYW1lJyl9LCJsYXN0TmFtZSI6JHt0b0pzb24gKGpzb25QYXRoIHJlcXVlc3QuYm9keSAnJC5sYXN0TmFtZScpfSwicGhvbmUiOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQucGhvbmUnKX0ke3RvSnNvbiAoanNvblBhdGggcmVxdWVzdC5ib2R5ICckLnBob25lJyl9JHtlbHNlfW51bGwkey9pZn0sInRpZXIiOiR7I2lmIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudGllcicpfSR7dG9Kc29uIChqc29uUGF0aCByZXF1ZXN0LmJvZHkgJyQudGllcicpfSR7ZWxzZX1udWxsJHsvaWZ9LCJtYXJrZXRpbmdPcHRJbiI6JHsjZXEgKGpzb25QYXRoIHJlcXVlc3QuYm9keSAnJC5tYXJrZXRpbmdPcHRJbicpICcnfWZhbHNlJHtlbHNlfSR7anNvblBhdGggcmVxdWVzdC5ib2R5ICckLm1hcmtldGluZ09wdEluJ30key9lcX0sImxpZmV0aW1lVmFsdWVVc2QiOjAsImNyZWF0ZWRBdCI6IiR7bm93fSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 201,
+          "statusCodeConditions": null,
+          "statusMessage": "Created"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773185,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "crm createContact 201 new",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "id",
+                "operation": "EQUALS",
+                "values": [
+                  "${id}"
+                ]
+              }
+            ],
+            "model": "contacts",
+            "objectAction": "DELETE_OBJECT",
+            "parameters": []
+          },
+          "id": 42398,
+          "name": "delete contact",
+          "priority": null,
+          "transactionId": 7773188,
+          "workspaceId": 2194183
+        },
+        {
+          "actionType": "STATE_UPDATE",
+          "assets": [],
+          "conditions": null,
+          "configKeyAssets": [],
+          "definition": {
+            "filters": [
+              {
+                "key": "contactId",
+                "operation": "EQUALS",
+                "values": [
+                  "${id}"
+                ]
+              }
+            ],
+            "model": "cases",
+            "objectAction": "DELETE_OBJECT",
+            "parameters": []
+          },
+          "id": 42399,
+          "name": "delete cases of contact",
+          "priority": null,
+          "transactionId": 7773188,
+          "workspaceId": 2194183
+        }
+      ],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/crm/v2/contacts/${id}",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 204,
+          "statusCodeConditions": null,
+          "statusMessage": "No Content"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773188,
+      "metadata": {
+        "badges": {
+          "HTTP_CALL": false,
+          "STATE_UPDATE": true,
+          "WEBHOOK": false
+        },
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "crm deleteContact 204 default",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "DELETE",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/v2/contacts/[^/]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 204,
+          "statusCodeConditions": null,
+          "statusMessage": "No Content"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773194,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm deleteContact 204 unknown",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/crm/v2/contacts/${id}",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJpZCI6IiR7aWR9IiwiZXh0ZXJuYWxJZCI6IiR7ZXh0ZXJuYWxJZH0iLCJlbWFpbCI6JHt0b0pzb24gZW1haWx9LCJmaXJzdE5hbWUiOiR7dG9Kc29uIGZpcnN0TmFtZX0sImxhc3ROYW1lIjoke3RvSnNvbiBsYXN0TmFtZX0sInBob25lIjokeyNpZiBwaG9uZX0ke3RvSnNvbiBwaG9uZX0ke2Vsc2V9bnVsbCR7L2lmfSwidGllciI6JHsjaWYgdGllcn0ke3RvSnNvbiB0aWVyfSR7ZWxzZX1udWxsJHsvaWZ9LCJtYXJrZXRpbmdPcHRJbiI6JHttYXJrZXRpbmdPcHRJbn0sImxpZmV0aW1lVmFsdWVVc2QiOiR7bGlmZXRpbWVWYWx1ZVVzZH0sImNyZWF0ZWRBdCI6IiR7Y3JlYXRlZEF0fSIgfQ==",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773187,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "crm getContact 200 default",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/v2/contacts/[^/]+$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvbm90LWZvdW5kIiwgInRpdGxlIjogIlVua25vd24gY29udGFjdCIsICJzdGF0dXMiOiA0MDQsICJjb2RlIjogIk5PVF9GT1VORCIsICJkZXRhaWwiOiAiTm8gY29udGFjdCB3aXRoIHRoaXMgaWQiLCAiY29ycmVsYXRpb25JZCI6ICIkeyNpZiByZXF1ZXN0LmhlYWRlcnMuWC1Db3JyZWxhdGlvbi1JZH0ke3JlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7L2lmfSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 404,
+          "statusCodeConditions": null,
+          "statusMessage": "Not Found"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773191,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm getContact 404 unknown",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 5,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "equals_url",
+            "matchingValue": "/crm/v2/contacts/${id}/cases",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "JHsjYXNzaWduICdxJ313aGVyZSBjb250YWN0SWQgPSAiJHtpZH0iJHsvYXNzaWdufVskeyNlYWNoIChibGF6ZURhdGEgJ2Nhc2VzJyBxKX17ImNhc2VOdW1iZXIiOiIke3RoaXMuY2FzZU51bWJlcn0iLCJjb250YWN0SWQiOiIke3RoaXMuY29udGFjdElkfSIsInN1YmplY3QiOiR7dG9Kc29uIHRoaXMuc3ViamVjdH0sInN0YXR1cyI6IiR7dGhpcy5zdGF0dXN9IiwiY3JlYXRlZEF0IjoiJHt0aGlzLmNyZWF0ZWRBdH0iLCJkZXNjcmlwdGlvbiI6JHsjaWYgdGhpcy5kZXNjcmlwdGlvbn0ke3RvSnNvbiB0aGlzLmRlc2NyaXB0aW9ufSR7ZWxzZX1udWxsJHsvaWZ9LCJjaGFubmVsIjokeyNpZiB0aGlzLmNoYW5uZWx9JHt0b0pzb24gdGhpcy5jaGFubmVsfSR7ZWxzZX1udWxsJHsvaWZ9LCJ2aW4iOiR7I2lmIHRoaXMudmlufSR7dG9Kc29uIHRoaXMudmlufSR7ZWxzZX1udWxsJHsvaWZ9IH0keyN1bmxlc3MgQGxhc3R9LCR7L3VubGVzc30key9lYWNofV0=",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 200,
+          "statusCodeConditions": null,
+          "statusMessage": "OK"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773190,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": true,
+        "daysLeft": null
+      },
+      "name": "crm listCases 200 default",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    },
+    {
+      "actions": [],
+      "assets": [],
+      "configKeyAssets": [],
+      "dsl": {
+        "priority": 9,
+        "redirectUrl": null,
+        "requestDsl": {
+          "body": [],
+          "cookies": [],
+          "credentials": {
+            "password": null,
+            "username": null
+          },
+          "headers": [],
+          "host": null,
+          "method": "GET",
+          "path": null,
+          "queryParams": [],
+          "url": {
+            "key": "url",
+            "matcherName": "matches_url",
+            "matchingValue": "^/crm/v2/contacts/[^/]+/cases$",
+            "optional": false
+          }
+        },
+        "responseDsl": {
+          "binary": false,
+          "charset": "UTF-8",
+          "content": "eyJ0eXBlIjogImh0dHBzOi8vZHJpdmVsaW5rLnRlc3QvcHJvYmxlbXMvbm90LWZvdW5kIiwgInRpdGxlIjogIlVua25vd24gY29udGFjdCIsICJzdGF0dXMiOiA0MDQsICJjb2RlIjogIk5PVF9GT1VORCIsICJkZXRhaWwiOiAiTm8gY29udGFjdCB3aXRoIHRoaXMgaWQiLCAiY29ycmVsYXRpb25JZCI6ICIkeyNpZiByZXF1ZXN0LmhlYWRlcnMuWC1Db3JyZWxhdGlvbi1JZH0ke3JlcXVlc3QuaGVhZGVycy5YLUNvcnJlbGF0aW9uLUlkfSR7L2lmfSJ9",
+          "contentType": "json",
+          "failoverEnabled": false,
+          "headers": [
+            {
+              "id": null,
+              "name": "Content-Type",
+              "value": "application/problem+json"
+            },
+            {
+              "id": null,
+              "name": "X-Correlation-Id",
+              "value": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+            }
+          ],
+          "responseDelay": {
+            "chunks": 0,
+            "dribbled": false,
+            "duration": 0,
+            "lower": 0,
+            "median": 0.0,
+            "sigma": 0.0,
+            "type": "uniform",
+            "upper": 0
+          },
+          "status": 404,
+          "statusCodeConditions": null,
+          "statusMessage": "Not Found"
+        },
+        "type": "HTTP"
+      },
+      "id": 7773192,
+      "metadata": {
+        "badges": null,
+        "containsExpressions": false,
+        "daysLeft": null
+      },
+      "name": "crm listCases 404 unknown",
+      "serviceId": 448860,
+      "serviceName": "drivelink-crm",
+      "tags": [
+        "drivelink-upstream"
+      ],
+      "type": "HTTP"
+    }
+  ]
+}

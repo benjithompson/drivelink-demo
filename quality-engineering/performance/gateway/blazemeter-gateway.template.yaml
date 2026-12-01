@@ -1,0 +1,21 @@
+# Main script of the BlazeMeter test "drivelink-gateway-journey" (project "DriveLink" 2613758).
+# Copy this file to build/blazemeter-gateway.yaml and replace GATEWAY_HOST with the public host of the
+# environment (platform/bin/env expose). Upload it with customer-journey.jmx and build/pack.csv
+# (a fleet pack export, one row per thread). The pack and the host change for each run, so build/ is gitignored.
+execution:
+- executor: jmeter
+  concurrency: 10
+  ramp-up: 1m
+  hold-for: 2m
+  scenario: journey
+scenarios:
+  journey:
+    script: customer-journey.jmx
+    properties:
+      gateway_protocol: https
+      gateway_host: GATEWAY_HOST
+      gateway_port: 443
+      data_file: pack.csv
+      users: 10
+      rampup: 60
+      duration: 180

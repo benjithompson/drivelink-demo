@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "chargeSettings": {
+      "acTargetPct": 90,
+      "dcTargetPct": 80,
+      "offPeakMode": "OFF_PEAK_PRIORITY",
+      "schedules": [
+        {
+          "id": "sch-1",
+          "days": [
+            "MON",
+            "TUE",
+            "WED",
+            "THU",
+            "FRI"
+          ],
+          "startTime": "23:00",
+          "endTime": "06:00",
+          "enabled": true
+        }
+      ],
+      "departure": {
+        "enabled": true,
+        "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI"
+        ],
+        "time": "07:30",
+        "climate": {
+          "on": true,
+          "tempMode": "SET",
+          "setTempF": 70,
+          "frontDefrost": true,
+          "rearDefrost": false,
+          "heatedSteeringWheel": false,
+          "heatedSeats": 0
+        }
+      }
+    },
+    "caseNote": {
+      "caseNumber": "CS-100025",
+      "contactId": "C-usr-1001",
+      "subject": "Charge limits changed",
+      "status": "NEW",
+      "createdAt": "2026-11-21T14:15:17.586Z",
+      "description": "Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 90 % to 90 %, DC 90 % to 80 %.",
+      "channel": "CARE",
+      "vin": "DLEV26AURA0000101"
+    }
+  }
+}

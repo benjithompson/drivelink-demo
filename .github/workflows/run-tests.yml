@@ -48,7 +48,7 @@ jobs:
       - name: Run the suite
         run: |
           export PAT_SUITE_ID="${SUITE%% *}"
-          python3 scripts/ci/pat_suite.py
+          python3 mobile/tests/ci/pat_suite.py
         env:
           SUITE: ${{ inputs.suite }}
           PAT_AUTHORIZATION: ${{ secrets.PAT_AUTHORIZATION }}
@@ -67,7 +67,7 @@ jobs:
       - name: Run the test
         run: |
           export BLAZEMETER_TEST_ID="${TEST%% *}"
-          python3 scripts/ci/blazemeter_load.py
+          python3 quality-engineering/performance/ci/blazemeter_load.py
         env:
           TEST: ${{ inputs.blazemeter_test }}
           BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}

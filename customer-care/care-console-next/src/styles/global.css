@@ -1,0 +1,164 @@
+/* Care Console 2.0 (next): design tokens and base styles. Components use CSS modules. */
+:root {
+  --cn-ground: #f4f1ea;
+  --cn-paper: #ffffff;
+  --cn-paper-alt: #faf8f3;
+  --cn-ink: #1d2321;
+  --cn-ink-soft: #55605b;
+  --cn-ink-faint: #85908a;
+  --cn-line: #e4ded2;
+  --cn-line-strong: #cfc7b8;
+  --cn-brand: #0c4a46;
+  --cn-brand-deep: #08302d;
+  --cn-teal: #0f7f74;
+  --cn-teal-hover: #0b665d;
+  --cn-teal-soft: #dff2ee;
+  --cn-amber: #b45f06;
+  --cn-good: #1f7a3f;
+  --cn-good-soft: #e1f4e6;
+  --cn-caution: #8a5300;
+  --cn-caution-soft: #fdf0d5;
+  --cn-danger: #b42318;
+  --cn-danger-soft: #fde8e5;
+  --cn-info: #1e5aa8;
+  --cn-info-soft: #e3edfb;
+  --cn-plain: #4b5563;
+  --cn-plain-soft: #eceae4;
+  --cn-focus: #f59e0b;
+  --cn-radius: 14px;
+  --cn-radius-sm: 9px;
+  --cn-shadow: 0 1px 2px rgba(29, 35, 33, 0.06), 0 4px 14px rgba(29, 35, 33, 0.06);
+  --cn-shadow-lift: 0 8px 28px rgba(8, 48, 45, 0.18);
+  --cn-font: 'Avenir Next', Avenir, 'Segoe UI Variable Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --cn-font-display: 'Avenir Next Demi Bold', 'Avenir Next', 'Segoe UI Variable Display', 'Segoe UI Semibold', 'Helvetica Neue', Arial, sans-serif;
+  --cn-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  --cn-max: 1560px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 15px;
+}
+
+body {
+  margin: 0;
+  background: var(--cn-ground);
+  color: var(--cn-ink);
+  font-family: var(--cn-font);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--cn-font-display);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+a {
+  color: var(--cn-teal);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cn-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--cn-mono);
+  font-size: 0.86em;
+}
+
+/* Shared form controls. */
+.cn-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-sm);
+  background: var(--cn-paper);
+}
+
+.cn-input:focus {
+  border-color: var(--cn-teal);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--cn-teal-soft);
+}
+
+.cn-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cn-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--cn-line-strong);
+  border-radius: 999px;
+  background: var(--cn-paper);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cn-btn:hover:not(:disabled) {
+  border-color: var(--cn-teal);
+  color: var(--cn-teal);
+}
+
+.cn-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cn-btn--solid {
+  border-color: var(--cn-teal);
+  background: var(--cn-teal);
+  color: #fff;
+}
+
+.cn-btn--solid:hover:not(:disabled) {
+  background: var(--cn-teal-hover);
+  color: #fff;
+}
+
+.cn-btn--quiet {
+  border-color: transparent;
+  background: transparent;
+}

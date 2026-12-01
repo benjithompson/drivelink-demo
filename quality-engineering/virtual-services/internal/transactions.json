@@ -1,0 +1,4280 @@
+{
+ "identity": {
+  "service": "drivelink-identity",
+  "secret": "IDENTITY_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink healthz",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/healthz(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"status\":\"UP\",\"service\":\"identity-service\",\"version\":\"1.0.0\",\"dependencies\":{\"postgres\":\"UP\",\"redis\":\"UP\",\"kafka\":\"UP\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer usr-1001 with pin",
+    "priority": 4,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers/usr\\-1001(\\?.*)?$",
+     "headers": [
+      {
+       "key": "X-Caller",
+       "matcher": "equals",
+       "value": "vehicle-service"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\",\"pin\":\"1234\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer usr-1001",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers/usr\\-1001(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer usr-9001",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers/usr\\-9001(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"userId\":\"usr-9001\",\"email\":\"agent@drivelink.test\",\"name\":\"Casey Morgan\",\"role\":\"AGENT\",\"crmContactId\":\"C-usr-9001\",\"createdAt\":\"2026-11-21T00:28:36.653Z\",\"phone\":\"+1 555 0199\",\"tier\":\"STANDARD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer unknown",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers/[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No customer with userId ${request.path.[2]}.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search email alex",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers(\\?.*)?$",
+     "headers": [],
+     "query": [
+      {
+       "key": "email",
+       "matcher": "equals",
+       "value": "alex.rivera@drivelink.test"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search email agent",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers(\\?.*)?$",
+     "headers": [],
+     "query": [
+      {
+       "key": "email",
+       "matcher": "equals",
+       "value": "agent@drivelink.test"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"userId\":\"usr-9001\",\"email\":\"agent@drivelink.test\",\"name\":\"Casey Morgan\",\"role\":\"AGENT\",\"crmContactId\":\"C-usr-9001\",\"createdAt\":\"2026-11-21T00:28:36.653Z\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search text alex",
+    "priority": 6,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers(\\?.*)?$",
+     "headers": [],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i).*(alex|rivera).*"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search no match",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/customers(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink token agent",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/v1/auth/token(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.email, equalTo(agent@drivelink.test)]]",
+      "[[$.password, equalTo(care-demo)]]"
+     ]
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "<agent token, made by build.py at apply time>",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink token refused",
+    "priority": 9,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/v1/auth/token(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 401,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/invalid-credentials\",\"title\":\"Sign-in failed\",\"status\":401,\"code\":\"INVALID_CREDENTIALS\",\"detail\":\"The email or password is not correct.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink identity-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "identity-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario identity-unavailable: identity-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink identity-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "identity-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario identity-unavailable: identity-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink identity-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "identity-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario identity-unavailable: identity-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink identity-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "identity-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario identity-unavailable: identity-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "vehicle": {
+  "service": "drivelink-vehicle",
+  "secret": "VEHICLE_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink healthz",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/healthz(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"status\":\"UP\",\"service\":\"vehicle-service\",\"version\":\"1.0.0\",\"dependencies\":{\"postgres\":\"UP\",\"redis\":\"UP\",\"kafka\":\"UP\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink list usr-1001",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles(\\?.*)?$",
+     "headers": [],
+     "query": [
+      {
+       "key": "ownerUserId",
+       "matcher": "equals",
+       "value": "usr-1001"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"vin\":\"DLEV26AURA0000101\",\"nickname\":\"Aurora\",\"model\":\"Aurora EV\",\"trim\":\"Limited AWD · Long Range\",\"year\":2026,\"color\":\"Glacier Blue\",\"powertrain\":\"EV\",\"imageKey\":\"crossover-glacier-blue\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.725Z\",\"dataPackId\":\"baseline\"},{\"vin\":\"DLGS25SLACE000202\",\"nickname\":\"Solace\",\"model\":\"Solace\",\"trim\":\"SEL · 2.5L\",\"year\":2025,\"color\":\"Ember Red\",\"powertrain\":\"ICE\",\"imageKey\":\"sedan-ember-red\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.737Z\",\"dataPackId\":\"baseline\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink list other",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle EV",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV26AURA0000101(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"DLEV26AURA0000101\",\"nickname\":\"Aurora\",\"model\":\"Aurora EV\",\"trim\":\"Limited AWD · Long Range\",\"year\":2026,\"color\":\"Glacier Blue\",\"powertrain\":\"EV\",\"imageKey\":\"crossover-glacier-blue\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.725Z\",\"dataPackId\":\"baseline\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle ICE",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLGS25SLACE000202(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"DLGS25SLACE000202\",\"nickname\":\"Solace\",\"model\":\"Solace\",\"trim\":\"SEL · 2.5L\",\"year\":2025,\"color\":\"Ember Red\",\"powertrain\":\"ICE\",\"imageKey\":\"sedan-ember-red\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.737Z\",\"dataPackId\":\"baseline\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle unknown",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Vehicle not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No vehicle with this VIN on the account.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink status EV",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV26AURA0000101/status(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"DLEV26AURA0000101\",\"powertrain\":\"EV\",\"updatedAt\":\"2026-11-21T14:15:14.152Z\",\"locked\":true,\"engineOn\":false,\"connectivity\":\"ONLINE\",\"climate\":{\"on\":false,\"tempMode\":\"SET\",\"setTempF\":72,\"frontDefrost\":false,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0},\"doors\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\",\"trunk\":\"CLOSED\",\"hood\":\"CLOSED\"},\"windows\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\"},\"batteryPct\":72,\"rangeMi\":226,\"charging\":{\"pluggedIn\":true,\"active\":true,\"state\":\"CHARGING\",\"chargerType\":\"AC\",\"rateKw\":6.6,\"minutesToTarget\":42,\"targetPct\":80,\"energyAddedKwh\":12,\"costUsd\":4.8},\"tires\":{\"flPsi\":38,\"frPsi\":38,\"rlPsi\":37,\"rrPsi\":38,\"lowWarning\":false,\"lowWheels\":[]},\"odometerMi\":18452,\"aux12vOk\":true}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink status ICE",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLGS25SLACE000202/status(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"DLGS25SLACE000202\",\"powertrain\":\"ICE\",\"updatedAt\":\"2026-11-21T14:15:14.175Z\",\"locked\":true,\"engineOn\":false,\"connectivity\":\"ONLINE\",\"climate\":{\"on\":false,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":false,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0},\"doors\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\",\"trunk\":\"CLOSED\",\"hood\":\"CLOSED\"},\"windows\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\"},\"fuelPct\":62,\"rangeMi\":318,\"tires\":{\"flPsi\":35,\"frPsi\":35,\"rlPsi\":34,\"rrPsi\":35,\"lowWarning\":false,\"lowWheels\":[]},\"odometerMi\":27310,\"oilLifePct\":41,\"aux12vOk\":true}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink status unknown",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/[^/?]+/status(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Vehicle not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No vehicle with this VIN on the account.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command bad type",
+    "priority": 8,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 400,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/invalid-request\",\"title\":\"Invalid request\",\"status\":400,\"code\":\"INVALID_REQUEST\",\"detail\":\"body /type must be equal to one of the allowed values\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command unknown vehicle",
+    "priority": 9,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/[^/?]+/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Vehicle not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No vehicle with this VIN on the account.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll unknown",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No command with this id on the account.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command LOCK",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(LOCK)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-lock-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"LOCK\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll LOCK",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-lock\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"LOCK\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command UNLOCK",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(UNLOCK)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-unlock-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"UNLOCK\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll UNLOCK",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-unlock\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"UNLOCK\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command START",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(START)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-start-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"START\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll START",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-start\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"START\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command STOP",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(STOP)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-stop-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"STOP\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll STOP",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-stop\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"STOP\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command HORN_LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(HORN_LIGHTS)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-horn-lights-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"HORN_LIGHTS\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll HORN_LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-horn\\-lights\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"HORN_LIGHTS\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(LIGHTS)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-lights-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"LIGHTS\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-lights\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"LIGHTS\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command CHARGE_START",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(CHARGE_START)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-charge-start-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"CHARGE_START\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll CHARGE_START",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-charge\\-start\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"CHARGE_START\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command CHARGE_STOP",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/(DLEV26AURA0000101|DLGS25SLACE000202)/commands(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(CHARGE_STOP)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"cmd-charge-stop-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"CHARGE_STOP\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll CHARGE_STOP",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/commands/cmd\\-charge\\-stop\\-[^/?]+(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"commandId\":\"${request.path.[2]}\",\"type\":\"CHARGE_STOP\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "vehicle-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario vehicle-unavailable: vehicle-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "vehicle-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario vehicle-unavailable: vehicle-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "vehicle-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario vehicle-unavailable: vehicle-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink vehicle-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "vehicle-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario vehicle-unavailable: vehicle-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "charging": {
+  "service": "drivelink-charging",
+  "secret": "CHARGING_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink healthz",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/healthz(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"status\":\"UP\",\"service\":\"charging-service\",\"version\":\"1.0.0\",\"dependencies\":{\"mongo\":\"UP\",\"kafka\":\"UP\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink settings EV",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV26AURA0000101/charge\\-settings(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"acTargetPct\":80,\"dcTargetPct\":90,\"offPeakMode\":\"OFF_PEAK_PRIORITY\",\"schedules\":[{\"id\":\"sch-1\",\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"startTime\":\"23:00\",\"endTime\":\"06:00\",\"enabled\":true}],\"departure\":{\"enabled\":true,\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"time\":\"07:30\",\"climate\":{\"on\":true,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":true,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0}} }",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink settings ICE",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLGS25SLACE000202/charge\\-settings(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-supported\",\"title\":\"Not supported\",\"status\":404,\"detail\":\"This vehicle does not support charging.\",\"code\":\"NOT_FOUND\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink settings unknown",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/[^/?]+/charge-settings(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No vehicle with this VIN.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink update EV",
+    "priority": 5,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/internal/vehicles/DLEV26AURA0000101/charge\\-settings(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "${request.body}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink update ICE",
+    "priority": 5,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/internal/vehicles/DLGS25SLACE000202/charge\\-settings(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-supported\",\"title\":\"Not supported\",\"status\":404,\"detail\":\"This vehicle does not support charging.\",\"code\":\"NOT_FOUND\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink update unknown",
+    "priority": 9,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/internal/vehicles/[^/?]+/charge-settings(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No vehicle with this VIN.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink charging-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "charging-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario charging-unavailable: charging-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink charging-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "charging-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario charging-unavailable: charging-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink charging-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "charging-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario charging-unavailable: charging-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink charging-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "charging-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario charging-unavailable: charging-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "aftersales": {
+  "service": "drivelink-aftersales",
+  "secret": "AFTERSALES_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink healthz",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/healthz(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"status\":\"UP\",\"service\":\"aftersales-service\",\"version\":\"1.0.0\",\"dependencies\":{\"postgres\":\"UP\",\"kafka\":\"UP\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink service centers",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/service\\-centers(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"id\":\"sc-204\",\"name\":\"Harborview Auto Service\",\"address\":\"120 Marina Way, Harbor District\",\"phone\":\"+1 555 0142\",\"hours\":\"7am - 6pm\"},{\"id\":\"sc-311\",\"name\":\"Northgate Motors Service\",\"address\":\"88 Northgate Parkway, Northgate\",\"phone\":\"+1 555 0177\",\"hours\":\"8am - 7pm\"},{\"id\":\"sc-415\",\"name\":\"Lakeside EV Center\",\"address\":\"2210 Lakeshore Drive, Lakeside\",\"phone\":\"+1 555 0195\",\"hours\":\"7am - 5pm\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink requests EV",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV26AURA0000101/service\\-requests(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"requestId\":\"srq-1c0131dc68aa\",\"vin\":\"DLEV26AURA0000101\",\"status\":\"CONFIRMED\",\"serviceCenterId\":\"sc-415\",\"preferredDate\":\"2026-11-27\",\"dmsAppointmentId\":\"APT-50000010\",\"createdAt\":\"2026-11-21T01:04:04.380066Z\",\"channel\":\"CARE\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink requests ICE",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLGS25SLACE000202/service\\-requests(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink requests other",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/[^/?]+/service-requests(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink create",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/internal/vehicles/[^/?]+/service-requests(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 201,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"requestId\":\"srq-${randomValue length=12 type='ALPHANUMERIC' lowercase=true}\",\"status\":\"CONFIRMED\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink aftersales-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "aftersales-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario aftersales-unavailable: aftersales-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink aftersales-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "aftersales-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario aftersales-unavailable: aftersales-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink aftersales-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "aftersales-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario aftersales-unavailable: aftersales-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink aftersales-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "aftersales-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario aftersales-unavailable: aftersales-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "notification": {
+  "service": "drivelink-notification",
+  "secret": "NOTIFICATION_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink healthz",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/healthz(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"status\":\"UP\",\"service\":\"notification-service\",\"version\":\"1.0.0\",\"dependencies\":{\"mongo\":\"UP\",\"kafka\":\"UP\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink alerts usr-1001",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/alerts(\\?.*)?$",
+     "headers": [],
+     "query": [
+      {
+       "key": "userId",
+       "matcher": "equals",
+       "value": "usr-1001"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[{\"id\":\"alr-d1ba67cd27f5\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"SERVICE_DUE\",\"severity\":\"INFO\",\"title\":\"Service appointment confirmed\",\"body\":\"2026-11-27 at Lakeside EV Center.\",\"createdAt\":\"2026-11-21T01:04:04Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-3c3f919e6682\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"DOOR_UNLOCKED\",\"severity\":\"INFO\",\"title\":\"Vehicle unlocked\",\"body\":\"Aurora was unlocked.\",\"createdAt\":\"2026-11-21T01:03:29Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-901\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"CHARGE_COMPLETE\",\"severity\":\"INFO\",\"title\":\"Charge complete\",\"body\":\"Aurora reached its 80% charge limit.\",\"createdAt\":\"2026-10-02T06:12:00Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-900\",\"vin\":\"DLGS25SLACE000202\",\"type\":\"SERVICE_DUE\",\"severity\":\"INFO\",\"title\":\"Service due soon\",\"body\":\"Solace is due for an oil change in 500 miles.\",\"createdAt\":\"2026-09-30T09:00:00Z\",\"read\":true,\"userId\":\"usr-1001\"}]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink alerts other",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/alerts(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "[]",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink notification-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "notification-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario notification-unavailable: notification-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink notification-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "notification-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario notification-unavailable: notification-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink notification-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "notification-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario notification-unavailable: notification-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink notification-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "notification-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario notification-unavailable: notification-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "care-api": {
+  "service": "drivelink-care-api",
+  "secret": "CARE_API_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink info",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/info(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"service\":\"care-bff\",\"version\":\"1.0.0\",\"environment\":\"virtual (drivelink-care-api)\",\"uiVersions\":[{\"id\":\"classic\",\"label\":\"Care Console 1.x (classic)\",\"path\":\"/care/\",\"servedBy\":\"care-bff\",\"default\":true},{\"id\":\"next\",\"label\":\"Care Console 2.0 (next)\",\"path\":\"/care/next/\",\"servedBy\":\"care-console-next\",\"default\":false}],\"nextPercent\":0,\"assignedUi\":null}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink sign in",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/session(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": [
+      "[[$.email, equalTo(agent@drivelink.test)]]",
+      "[[$.password, equalTo(care-demo)]]"
+     ]
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Set-Cookie": "care_session=vs-agent-session; Path=/care; HttpOnly; SameSite=Lax",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"agent\":{\"userId\":\"usr-9001\",\"name\":\"Casey Morgan\",\"email\":\"agent@drivelink.test\",\"role\":\"AGENT\"},\"expiresAt\":\"2030-01-01T00:00:00.000Z\",\"environment\":\"virtual (drivelink-care-api)\",\"token\":\"vs-agent-session\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink sign in refused",
+    "priority": 8,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/session(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 401,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/invalid-credentials\",\"title\":\"Sign-in failed\",\"status\":401,\"code\":\"INVALID_CREDENTIALS\",\"detail\":\"The email or the password is not correct.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink session",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/session(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"agent\":{\"userId\":\"usr-9001\",\"name\":\"Casey Morgan\",\"email\":\"agent@drivelink.test\",\"role\":\"AGENT\"},\"expiresAt\":\"2030-01-01T00:00:00.000Z\",\"environment\":\"virtual (drivelink-care-api)\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink sign out",
+    "priority": 5,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/care/api/session(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 204,
+     "headers": {
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Set-Cookie": "care_session=; Path=/care; Max-Age=0; HttpOnly; SameSite=Lax",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search email",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i)alex\\.rivera@drivelink\\.test"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"alex.rivera@drivelink.test\",\"matchType\":\"EMAIL\",\"customers\":[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\"}]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search vin",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i)DLEV26AURA0000101"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"DLEV26AURA0000101\",\"matchType\":\"VIN\",\"customers\":[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\",\"matchedVin\":\"DLEV26AURA0000101\"}]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search text",
+    "priority": 6,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i).*(alex|rivera).*"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"alex\",\"matchType\":\"TEXT\",\"customers\":[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\"}]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search no match",
+    "priority": 8,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"${request.query.q}\",\"matchType\":\"TEXT\",\"customers\":[]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer 360",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers/usr\\-1001(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"userId\":\"usr-1001\",\"customer\":{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\"},\"crmContact\":{\"id\":\"C-usr-1001\",\"externalId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"firstName\":\"Alex\",\"lastName\":\"Rivera\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"marketingOptIn\":false,\"lifetimeValueUsd\":0,\"createdAt\":\"2026-11-21T00:28:36.598Z\"},\"crmCases\":[{\"caseNumber\":\"CS-100018\",\"contactId\":\"C-usr-1001\",\"subject\":\"Browser check next 20261121-0104\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:04:10.774Z\",\"description\":\"Logged by the browser check of Care Console 2.0.\",\"channel\":\"CARE\",\"vin\":null},{\"caseNumber\":\"CS-100017\",\"contactId\":\"C-usr-1001\",\"subject\":\"Charge limits changed\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:53.015Z\",\"description\":\"Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 70 % to 80 %, DC 90 % to 90 %.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"},{\"caseNumber\":\"CS-100016\",\"contactId\":\"C-usr-1001\",\"subject\":\"Charge limits changed\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:47.193Z\",\"description\":\"Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 80 % to 70 %, DC 90 % to 90 %.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"},{\"caseNumber\":\"CS-100015\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command LOCK\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:37.140Z\",\"description\":\"Agent Casey Morgan (usr-9001) sent the LOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-bf508a51, status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"},{\"caseNumber\":\"CS-100014\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command UNLOCK\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:26.279Z\",\"description\":\"Agent Casey Morgan (usr-9001) sent the UNLOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-0f83a146, status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"}],\"vehicles\":[{\"vin\":\"DLEV26AURA0000101\",\"nickname\":\"Aurora\",\"model\":\"Aurora EV\",\"trim\":\"Limited AWD · Long Range\",\"year\":2026,\"color\":\"Glacier Blue\",\"powertrain\":\"EV\",\"imageKey\":\"crossover-glacier-blue\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.725Z\",\"dataPackId\":\"baseline\",\"status\":{\"vin\":\"DLEV26AURA0000101\",\"powertrain\":\"EV\",\"updatedAt\":\"2026-11-21T14:15:14.152Z\",\"locked\":true,\"engineOn\":false,\"connectivity\":\"ONLINE\",\"climate\":{\"on\":false,\"tempMode\":\"SET\",\"setTempF\":72,\"frontDefrost\":false,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0},\"doors\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\",\"trunk\":\"CLOSED\",\"hood\":\"CLOSED\"},\"windows\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\"},\"batteryPct\":72,\"rangeMi\":226,\"charging\":{\"pluggedIn\":true,\"active\":true,\"state\":\"CHARGING\",\"chargerType\":\"AC\",\"rateKw\":6.6,\"minutesToTarget\":42,\"targetPct\":80,\"energyAddedKwh\":12,\"costUsd\":4.8},\"tires\":{\"flPsi\":38,\"frPsi\":38,\"rlPsi\":37,\"rrPsi\":38,\"lowWarning\":false,\"lowWheels\":[]},\"odometerMi\":18452,\"aux12vOk\":true},\"chargeSettings\":{\"acTargetPct\":80,\"dcTargetPct\":90,\"offPeakMode\":\"OFF_PEAK_PRIORITY\",\"schedules\":[{\"id\":\"sch-1\",\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"startTime\":\"23:00\",\"endTime\":\"06:00\",\"enabled\":true}],\"departure\":{\"enabled\":true,\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"time\":\"07:30\",\"climate\":{\"on\":true,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":true,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0}} },\"serviceRequests\":[{\"requestId\":\"srq-1c0131dc68aa\",\"vin\":\"DLEV26AURA0000101\",\"status\":\"CONFIRMED\",\"serviceCenterId\":\"sc-415\",\"preferredDate\":\"2026-11-27\",\"dmsAppointmentId\":\"APT-50000010\",\"createdAt\":\"2026-11-21T01:04:04.380066Z\",\"channel\":\"CARE\"}]},{\"vin\":\"DLGS25SLACE000202\",\"nickname\":\"Solace\",\"model\":\"Solace\",\"trim\":\"SEL · 2.5L\",\"year\":2025,\"color\":\"Ember Red\",\"powertrain\":\"ICE\",\"imageKey\":\"sedan-ember-red\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.737Z\",\"dataPackId\":\"baseline\",\"status\":{\"vin\":\"DLGS25SLACE000202\",\"powertrain\":\"ICE\",\"updatedAt\":\"2026-11-21T14:15:14.175Z\",\"locked\":true,\"engineOn\":false,\"connectivity\":\"ONLINE\",\"climate\":{\"on\":false,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":false,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0},\"doors\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\",\"trunk\":\"CLOSED\",\"hood\":\"CLOSED\"},\"windows\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\"},\"fuelPct\":62,\"rangeMi\":318,\"tires\":{\"flPsi\":35,\"frPsi\":35,\"rlPsi\":34,\"rrPsi\":35,\"lowWarning\":false,\"lowWheels\":[]},\"odometerMi\":27310,\"oilLifePct\":41,\"aux12vOk\":true},\"chargeSettings\":null,\"serviceRequests\":[]}],\"alerts\":[{\"id\":\"alr-d1ba67cd27f5\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"SERVICE_DUE\",\"severity\":\"INFO\",\"title\":\"Service appointment confirmed\",\"body\":\"2026-11-27 at Lakeside EV Center.\",\"createdAt\":\"2026-11-21T01:04:04Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-3c3f919e6682\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"DOOR_UNLOCKED\",\"severity\":\"INFO\",\"title\":\"Vehicle unlocked\",\"body\":\"Aurora was unlocked.\",\"createdAt\":\"2026-11-21T01:03:29Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-901\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"CHARGE_COMPLETE\",\"severity\":\"INFO\",\"title\":\"Charge complete\",\"body\":\"Aurora reached its 80% charge limit.\",\"createdAt\":\"2026-10-02T06:12:00Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-900\",\"vin\":\"DLGS25SLACE000202\",\"type\":\"SERVICE_DUE\",\"severity\":\"INFO\",\"title\":\"Service due soon\",\"body\":\"Solace is due for an oil change in 500 miles.\",\"createdAt\":\"2026-09-30T09:00:00Z\",\"read\":true,\"userId\":\"usr-1001\"}],\"serviceCenters\":[{\"id\":\"sc-204\",\"name\":\"Harborview Auto Service\",\"address\":\"120 Marina Way, Harbor District\",\"phone\":\"+1 555 0142\",\"hours\":\"7am - 6pm\"},{\"id\":\"sc-311\",\"name\":\"Northgate Motors Service\",\"address\":\"88 Northgate Parkway, Northgate\",\"phone\":\"+1 555 0177\",\"hours\":\"8am - 7pm\"},{\"id\":\"sc-415\",\"name\":\"Lakeside EV Center\",\"address\":\"2210 Lakeshore Drive, Lakeside\",\"phone\":\"+1 555 0195\",\"hours\":\"7am - 5pm\"}],\"partial\":false}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer unknown",
+    "priority": 8,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers/[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No customer with id ${request.path.[3]}.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink log case",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/customers/[^/?]+/cases(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 201,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":${toJson (jsonPath request.body '$.subject')},\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":${#if (jsonPath request.body '$.description')}${toJson (jsonPath request.body '$.description')}${else}\"\"${/if},\"channel\":\"CARE\",\"vin\":${#if (jsonPath request.body '$.vin')}${toJson (jsonPath request.body '$.vin')}${else}null${/if} }",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink charge settings",
+    "priority": 5,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/charge-settings(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"chargeSettings\":{\"acTargetPct\":${#if (jsonPath request.body '$.acTargetPct')}${jsonPath request.body '$.acTargetPct'}${else}80${/if},\"dcTargetPct\":${#if (jsonPath request.body '$.dcTargetPct')}${jsonPath request.body '$.dcTargetPct'}${else}90${/if},\"offPeakMode\":\"OFF_PEAK_PRIORITY\",\"schedules\":[{\"id\":\"sch-1\",\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"startTime\":\"23:00\",\"endTime\":\"06:00\",\"enabled\":true}],\"departure\":{\"enabled\":true,\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"time\":\"07:30\",\"climate\":{\"on\":true,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":true,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0}} },\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Charge limits changed\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 80 % to ${#if (jsonPath request.body '$.acTargetPct')}${jsonPath request.body '$.acTargetPct'}${else}80${/if} %, DC 90 % to ${#if (jsonPath request.body '$.dcTargetPct')}${jsonPath request.body '$.dcTargetPct'}${else}90${/if} %.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink book service",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/service-requests(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 201,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"requestId\":\"srq-${randomValue length=12 type='ALPHANUMERIC' lowercase=true}\",\"status\":\"CONFIRMED\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command LOCK",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(LOCK)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-lock-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"LOCK\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command LOCK\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the LOCK command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll LOCK",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-lock\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"LOCK\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command UNLOCK",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(UNLOCK)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-unlock-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"UNLOCK\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command UNLOCK\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the UNLOCK command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll UNLOCK",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-unlock\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"UNLOCK\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command START",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(START)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-start-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"START\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command START\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the START command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll START",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-start\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"START\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command STOP",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(STOP)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-stop-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"STOP\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command STOP\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the STOP command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll STOP",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-stop\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"STOP\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command HORN_LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(HORN_LIGHTS)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-horn-lights-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"HORN_LIGHTS\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command HORN_LIGHTS\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the HORN_LIGHTS command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll HORN_LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-horn\\-lights\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"HORN_LIGHTS\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(LIGHTS)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-lights-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"LIGHTS\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command LIGHTS\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the LIGHTS command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll LIGHTS",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-lights\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"LIGHTS\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command CHARGE_START",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(CHARGE_START)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-charge-start-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"CHARGE_START\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command CHARGE_START\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the CHARGE_START command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll CHARGE_START",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-charge\\-start\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"CHARGE_START\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command CHARGE_STOP",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(CHARGE_STOP)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-charge-stop-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"CHARGE_STOP\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command CHARGE_STOP\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the CHARGE_STOP command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll CHARGE_STOP",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-charge\\-stop\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Cookie",
+       "matcher": "matches",
+       "value": ".*care_session=vs-agent-session.*"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"CHARGE_STOP\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink session (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/session(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"agent\":{\"userId\":\"usr-9001\",\"name\":\"Casey Morgan\",\"email\":\"agent@drivelink.test\",\"role\":\"AGENT\"},\"expiresAt\":\"2030-01-01T00:00:00.000Z\",\"environment\":\"virtual (drivelink-care-api)\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search email (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i)alex\\.rivera@drivelink\\.test"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"alex.rivera@drivelink.test\",\"matchType\":\"EMAIL\",\"customers\":[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\"}]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search vin (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i)DLEV26AURA0000101"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"DLEV26AURA0000101\",\"matchType\":\"VIN\",\"customers\":[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\",\"matchedVin\":\"DLEV26AURA0000101\"}]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search text (token)",
+    "priority": 6,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [
+      {
+       "key": "q",
+       "matcher": "matches",
+       "value": "(?i).*(alex|rivera).*"
+      }
+     ],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"alex\",\"matchType\":\"TEXT\",\"customers\":[{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\"}]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink search no match (token)",
+    "priority": 8,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"query\":\"${request.query.q}\",\"matchType\":\"TEXT\",\"customers\":[]}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer 360 (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers/usr\\-1001(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"userId\":\"usr-1001\",\"customer\":{\"userId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"name\":\"Alex Rivera\",\"role\":\"CUSTOMER\",\"crmContactId\":\"C-usr-1001\",\"createdAt\":\"2026-11-21T00:28:36.562Z\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"units\":{\"distance\":\"MI\",\"temperature\":\"F\"},\"dataPackId\":\"baseline\"},\"crmContact\":{\"id\":\"C-usr-1001\",\"externalId\":\"usr-1001\",\"email\":\"alex.rivera@drivelink.test\",\"firstName\":\"Alex\",\"lastName\":\"Rivera\",\"phone\":\"+1 555 0100\",\"tier\":\"GOLD\",\"marketingOptIn\":false,\"lifetimeValueUsd\":0,\"createdAt\":\"2026-11-21T00:28:36.598Z\"},\"crmCases\":[{\"caseNumber\":\"CS-100018\",\"contactId\":\"C-usr-1001\",\"subject\":\"Browser check next 20261121-0104\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:04:10.774Z\",\"description\":\"Logged by the browser check of Care Console 2.0.\",\"channel\":\"CARE\",\"vin\":null},{\"caseNumber\":\"CS-100017\",\"contactId\":\"C-usr-1001\",\"subject\":\"Charge limits changed\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:53.015Z\",\"description\":\"Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 70 % to 80 %, DC 90 % to 90 %.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"},{\"caseNumber\":\"CS-100016\",\"contactId\":\"C-usr-1001\",\"subject\":\"Charge limits changed\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:47.193Z\",\"description\":\"Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 80 % to 70 %, DC 90 % to 90 %.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"},{\"caseNumber\":\"CS-100015\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command LOCK\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:37.140Z\",\"description\":\"Agent Casey Morgan (usr-9001) sent the LOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-bf508a51, status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"},{\"caseNumber\":\"CS-100014\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command UNLOCK\",\"status\":\"NEW\",\"createdAt\":\"2026-11-21T01:03:26.279Z\",\"description\":\"Agent Casey Morgan (usr-9001) sent the UNLOCK command to DLEV26AURA0000101 from the Care Console. Command cmd-0f83a146, status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"}],\"vehicles\":[{\"vin\":\"DLEV26AURA0000101\",\"nickname\":\"Aurora\",\"model\":\"Aurora EV\",\"trim\":\"Limited AWD · Long Range\",\"year\":2026,\"color\":\"Glacier Blue\",\"powertrain\":\"EV\",\"imageKey\":\"crossover-glacier-blue\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.725Z\",\"dataPackId\":\"baseline\",\"status\":{\"vin\":\"DLEV26AURA0000101\",\"powertrain\":\"EV\",\"updatedAt\":\"2026-11-21T14:15:14.152Z\",\"locked\":true,\"engineOn\":false,\"connectivity\":\"ONLINE\",\"climate\":{\"on\":false,\"tempMode\":\"SET\",\"setTempF\":72,\"frontDefrost\":false,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0},\"doors\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\",\"trunk\":\"CLOSED\",\"hood\":\"CLOSED\"},\"windows\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\"},\"batteryPct\":72,\"rangeMi\":226,\"charging\":{\"pluggedIn\":true,\"active\":true,\"state\":\"CHARGING\",\"chargerType\":\"AC\",\"rateKw\":6.6,\"minutesToTarget\":42,\"targetPct\":80,\"energyAddedKwh\":12,\"costUsd\":4.8},\"tires\":{\"flPsi\":38,\"frPsi\":38,\"rlPsi\":37,\"rrPsi\":38,\"lowWarning\":false,\"lowWheels\":[]},\"odometerMi\":18452,\"aux12vOk\":true},\"chargeSettings\":{\"acTargetPct\":80,\"dcTargetPct\":90,\"offPeakMode\":\"OFF_PEAK_PRIORITY\",\"schedules\":[{\"id\":\"sch-1\",\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"startTime\":\"23:00\",\"endTime\":\"06:00\",\"enabled\":true}],\"departure\":{\"enabled\":true,\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"time\":\"07:30\",\"climate\":{\"on\":true,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":true,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0}} },\"serviceRequests\":[{\"requestId\":\"srq-1c0131dc68aa\",\"vin\":\"DLEV26AURA0000101\",\"status\":\"CONFIRMED\",\"serviceCenterId\":\"sc-415\",\"preferredDate\":\"2026-11-27\",\"dmsAppointmentId\":\"APT-50000010\",\"createdAt\":\"2026-11-21T01:04:04.380066Z\",\"channel\":\"CARE\"}]},{\"vin\":\"DLGS25SLACE000202\",\"nickname\":\"Solace\",\"model\":\"Solace\",\"trim\":\"SEL · 2.5L\",\"year\":2025,\"color\":\"Ember Red\",\"powertrain\":\"ICE\",\"imageKey\":\"sedan-ember-red\",\"ownerUserId\":\"usr-1001\",\"enrolledAt\":\"2026-11-21T00:28:36.737Z\",\"dataPackId\":\"baseline\",\"status\":{\"vin\":\"DLGS25SLACE000202\",\"powertrain\":\"ICE\",\"updatedAt\":\"2026-11-21T14:15:14.175Z\",\"locked\":true,\"engineOn\":false,\"connectivity\":\"ONLINE\",\"climate\":{\"on\":false,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":false,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0},\"doors\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\",\"trunk\":\"CLOSED\",\"hood\":\"CLOSED\"},\"windows\":{\"fl\":\"CLOSED\",\"fr\":\"CLOSED\",\"rl\":\"CLOSED\",\"rr\":\"CLOSED\"},\"fuelPct\":62,\"rangeMi\":318,\"tires\":{\"flPsi\":35,\"frPsi\":35,\"rlPsi\":34,\"rrPsi\":35,\"lowWarning\":false,\"lowWheels\":[]},\"odometerMi\":27310,\"oilLifePct\":41,\"aux12vOk\":true},\"chargeSettings\":null,\"serviceRequests\":[]}],\"alerts\":[{\"id\":\"alr-d1ba67cd27f5\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"SERVICE_DUE\",\"severity\":\"INFO\",\"title\":\"Service appointment confirmed\",\"body\":\"2026-11-27 at Lakeside EV Center.\",\"createdAt\":\"2026-11-21T01:04:04Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-3c3f919e6682\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"DOOR_UNLOCKED\",\"severity\":\"INFO\",\"title\":\"Vehicle unlocked\",\"body\":\"Aurora was unlocked.\",\"createdAt\":\"2026-11-21T01:03:29Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-901\",\"vin\":\"DLEV26AURA0000101\",\"type\":\"CHARGE_COMPLETE\",\"severity\":\"INFO\",\"title\":\"Charge complete\",\"body\":\"Aurora reached its 80% charge limit.\",\"createdAt\":\"2026-10-02T06:12:00Z\",\"read\":false,\"userId\":\"usr-1001\"},{\"id\":\"alr-900\",\"vin\":\"DLGS25SLACE000202\",\"type\":\"SERVICE_DUE\",\"severity\":\"INFO\",\"title\":\"Service due soon\",\"body\":\"Solace is due for an oil change in 500 miles.\",\"createdAt\":\"2026-09-30T09:00:00Z\",\"read\":true,\"userId\":\"usr-1001\"}],\"serviceCenters\":[{\"id\":\"sc-204\",\"name\":\"Harborview Auto Service\",\"address\":\"120 Marina Way, Harbor District\",\"phone\":\"+1 555 0142\",\"hours\":\"7am - 6pm\"},{\"id\":\"sc-311\",\"name\":\"Northgate Motors Service\",\"address\":\"88 Northgate Parkway, Northgate\",\"phone\":\"+1 555 0177\",\"hours\":\"8am - 7pm\"},{\"id\":\"sc-415\",\"name\":\"Lakeside EV Center\",\"address\":\"2210 Lakeshore Drive, Lakeside\",\"phone\":\"+1 555 0195\",\"hours\":\"7am - 5pm\"}],\"partial\":false}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink customer unknown (token)",
+    "priority": 8,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/customers/[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No customer with id ${request.path.[3]}.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink log case (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/customers/[^/?]+/cases(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 201,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":${toJson (jsonPath request.body '$.subject')},\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":${#if (jsonPath request.body '$.description')}${toJson (jsonPath request.body '$.description')}${else}\"\"${/if},\"channel\":\"CARE\",\"vin\":${#if (jsonPath request.body '$.vin')}${toJson (jsonPath request.body '$.vin')}${else}null${/if} }",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink charge settings (token)",
+    "priority": 5,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/charge-settings(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"chargeSettings\":{\"acTargetPct\":${#if (jsonPath request.body '$.acTargetPct')}${jsonPath request.body '$.acTargetPct'}${else}80${/if},\"dcTargetPct\":${#if (jsonPath request.body '$.dcTargetPct')}${jsonPath request.body '$.dcTargetPct'}${else}90${/if},\"offPeakMode\":\"OFF_PEAK_PRIORITY\",\"schedules\":[{\"id\":\"sch-1\",\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"startTime\":\"23:00\",\"endTime\":\"06:00\",\"enabled\":true}],\"departure\":{\"enabled\":true,\"days\":[\"MON\",\"TUE\",\"WED\",\"THU\",\"FRI\"],\"time\":\"07:30\",\"climate\":{\"on\":true,\"tempMode\":\"SET\",\"setTempF\":70,\"frontDefrost\":true,\"rearDefrost\":false,\"heatedSteeringWheel\":false,\"heatedSeats\":0}} },\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Charge limits changed\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) changed the charge limits of DLEV26AURA0000101: AC 80 % to ${#if (jsonPath request.body '$.acTargetPct')}${jsonPath request.body '$.acTargetPct'}${else}80${/if} %, DC 90 % to ${#if (jsonPath request.body '$.dcTargetPct')}${jsonPath request.body '$.dcTargetPct'}${else}90${/if} %.\",\"channel\":\"CARE\",\"vin\":\"DLEV26AURA0000101\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink book service (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/service-requests(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 201,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"requestId\":\"srq-${randomValue length=12 type='ALPHANUMERIC' lowercase=true}\",\"status\":\"CONFIRMED\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command LOCK (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(LOCK)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-lock-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"LOCK\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command LOCK\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the LOCK command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll LOCK (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-lock\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"LOCK\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command UNLOCK (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(UNLOCK)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-unlock-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"UNLOCK\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command UNLOCK\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the UNLOCK command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll UNLOCK (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-unlock\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"UNLOCK\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command START (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(START)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-start-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"START\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command START\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the START command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll START (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-start\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"START\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command STOP (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(STOP)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-stop-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"STOP\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command STOP\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the STOP command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll STOP (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-stop\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"STOP\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command HORN_LIGHTS (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(HORN_LIGHTS)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-horn-lights-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"HORN_LIGHTS\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command HORN_LIGHTS\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the HORN_LIGHTS command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll HORN_LIGHTS (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-horn\\-lights\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"HORN_LIGHTS\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command LIGHTS (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(LIGHTS)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-lights-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"LIGHTS\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command LIGHTS\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the LIGHTS command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll LIGHTS (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-lights\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"LIGHTS\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command CHARGE_START (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(CHARGE_START)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-charge-start-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"CHARGE_START\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command CHARGE_START\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the CHARGE_START command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll CHARGE_START (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-charge\\-start\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"CHARGE_START\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink command CHARGE_STOP (token)",
+    "priority": 5,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": [
+      "[[$.type, equalTo(CHARGE_STOP)]]"
+     ]
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"command\":{\"commandId\":\"cmd-charge-stop-${randomValue length=8 type='ALPHANUMERIC' lowercase=true}\",\"type\":\"CHARGE_STOP\",\"status\":\"QUEUED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"},\"caseNote\":{\"caseNumber\":\"CS-${randomValue length=6 type='NUMERIC'}\",\"contactId\":\"C-usr-1001\",\"subject\":\"Agent command CHARGE_STOP\",\"status\":\"NEW\",\"createdAt\":\"${now}\",\"description\":\"Agent Casey Morgan (usr-9001) sent the CHARGE_STOP command to ${request.path.[3]} from the Care Console. Status QUEUED.\",\"channel\":\"CARE\",\"vin\":\"${request.path.[3]}\"}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink poll CHARGE_STOP (token)",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/vehicles/[A-HJ-NPR-Za-hj-npr-z0-9]{17}/commands/cmd\\-charge\\-stop\\-[^/?]+(\\?.*)?$",
+     "headers": [
+      {
+       "key": "Authorization",
+       "matcher": "equals",
+       "value": "Bearer vs-agent-session"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"commandId\":\"${request.path.[5]}\",\"type\":\"CHARGE_STOP\",\"status\":\"SUCCEEDED\",\"createdAt\":\"${now}\",\"updatedAt\":\"${now}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink no session GET",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/care/api/.*$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 401,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/token-expired\",\"title\":\"Session expired\",\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"detail\":\"No session. Sign in to the Care Console.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink no session POST",
+    "priority": 9,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/care/api/.*$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 401,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/token-expired\",\"title\":\"Session expired\",\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"detail\":\"No session. Sign in to the Care Console.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink no session PUT",
+    "priority": 9,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/care/api/.*$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 401,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/token-expired\",\"title\":\"Session expired\",\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"detail\":\"No session. Sign in to the Care Console.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink no session DELETE",
+    "priority": 9,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/care/api/.*$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 401,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/token-expired\",\"title\":\"Session expired\",\"status\":401,\"code\":\"TOKEN_EXPIRED\",\"detail\":\"No session. Sign in to the Care Console.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink care-api-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "care-api-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario care-api-unavailable: care-bff is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink care-api-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "care-api-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario care-api-unavailable: care-bff is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink care-api-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "care-api-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario care-api-unavailable: care-bff is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink care-api-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "care-api-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario care-api-unavailable: care-bff is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink preflight",
+    "priority": 1,
+    "request": {
+     "method": "OPTIONS",
+     "urlRegex": "^/care/api/.*$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 204,
+     "headers": {
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Expose-Headers": "X-Correlation-Id",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Accept, Authorization, Content-Type, X-Correlation-Id, X-Scenario",
+      "Access-Control-Max-Age": "600"
+     },
+     "body": "",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ },
+ "battery-insights": {
+  "service": "drivelink-battery-insights",
+  "secret": "BATTERY_INSIGHTS_VS_URL",
+  "transactions": [
+   {
+    "name": "drivelink healthz",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/healthz(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"status\":\"UP\",\"service\":\"battery-insights-service\",\"version\":\"stand-in\",\"dependencies\":{}}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights EV",
+    "priority": 5,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV[A-Z0-9]{13}/battery-insights(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"${request.path.[2]}\",\"status\":\"READY\",\"stateOfHealthPct\":94,\"fullChargeRangeMi\":296,\"rangeConfidence\":\"HIGH\",\"degradationPctPerYear\":1.8,\"computedAt\":\"${now}\",\"modelVersion\":\"bi-1.3.0\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights not an EV",
+    "priority": 9,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/[^/?]+/battery-insights(\\?.*)?$",
+     "headers": [],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 404,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/not-found\",\"title\":\"Not found\",\"status\":404,\"code\":\"NOT_FOUND\",\"detail\":\"No battery insights for this VIN. Only EVs have battery insights.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-slow EV",
+    "priority": 2,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV[A-Z0-9]{13}/battery-insights(\\?.*)?$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-slow"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"${request.path.[2]}\",\"status\":\"READY\",\"stateOfHealthPct\":94,\"fullChargeRangeMi\":296,\"rangeConfidence\":\"HIGH\",\"degradationPctPerYear\":1.8,\"computedAt\":\"${now}\",\"modelVersion\":\"bi-1.3.0\"}",
+     "delayMs": [
+      4000,
+      8000
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-not-ready EV",
+    "priority": 2,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV[A-Z0-9]{13}/battery-insights(\\?.*)?$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-not-ready"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 202,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"${request.path.[2]}\",\"status\":\"COMPUTING\",\"retryAfterS\":300}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-bad-data EV",
+    "priority": 2,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV[A-Z0-9]{13}/battery-insights(\\?.*)?$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-bad-data"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"${request.path.[2]}\",\"status\":\"READY\",\"stateOfHealthPct\":112,\"fullChargeRangeMi\":-12,\"rangeConfidence\":null,\"degradationPctPerYear\":-3.5,\"computedAt\":\"2019-03-01T00:00:00Z\",\"modelVersion\":\"bi-1.3.0\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-v2-preview EV",
+    "priority": 2,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/internal/vehicles/DLEV[A-Z0-9]{13}/battery-insights(\\?.*)?$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-v2-preview"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 200,
+     "headers": {
+      "Content-Type": "application/json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"vin\":\"${request.path.[2]}\",\"status\":\"READY\",\"sohPct\":94,\"fullChargeRangeKm\":476,\"rangeConfidence\":\"HIGH\",\"degradationPctPerYear\":1.8,\"computedAt\":\"${now}\",\"modelVersion\":\"bi-2.0.0-preview\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-unavailable GET",
+    "priority": 1,
+    "request": {
+     "method": "GET",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario insights-unavailable: battery-insights-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-unavailable POST",
+    "priority": 1,
+    "request": {
+     "method": "POST",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario insights-unavailable: battery-insights-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-unavailable PUT",
+    "priority": 1,
+    "request": {
+     "method": "PUT",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario insights-unavailable: battery-insights-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "name": "drivelink insights-unavailable DELETE",
+    "priority": 1,
+    "request": {
+     "method": "DELETE",
+     "urlRegex": "^/(?!healthz).*$",
+     "headers": [
+      {
+       "key": "X-Scenario",
+       "matcher": "equals",
+       "value": "insights-unavailable"
+      }
+     ],
+     "query": [],
+     "bodyJson": []
+    },
+    "response": {
+     "status": 503,
+     "headers": {
+      "Content-Type": "application/problem+json",
+      "X-Correlation-Id": "${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}"
+     },
+     "body": "{\"type\":\"https://drivelink.test/problems/unavailable\",\"title\":\"Service unavailable\",\"status\":503,\"code\":\"UNAVAILABLE\",\"detail\":\"Scenario insights-unavailable: battery-insights-service is not available.\",\"correlationId\":\"${#if request.headers.X-Correlation-Id}${request.headers.X-Correlation-Id}${/if}\"}",
+     "delayMs": [
+      0,
+      0
+     ]
+    }
+   }
+  ]
+ }
+}

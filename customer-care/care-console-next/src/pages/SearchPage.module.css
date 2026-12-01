@@ -1,0 +1,105 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.hero {
+  padding: 34px 36px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #e3f3ef 0%, #f7efe0 100%);
+}
+.hero h1 {
+  font-size: 2rem;
+  color: var(--cn-brand);
+}
+.hero p {
+  margin: 6px 0 18px;
+  color: var(--cn-ink-soft);
+}
+.hero h1:focus { outline: none; }
+.form {
+  display: flex;
+  gap: 10px;
+  max-width: 760px;
+}
+.input {
+  flex: 1;
+  min-height: 50px;
+  padding: 10px 20px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--cn-paper);
+  box-shadow: var(--cn-shadow);
+  font-size: 1.05rem;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--cn-teal);
+}
+.go {
+  min-height: 50px;
+  padding: 0 28px;
+}
+.hint {
+  margin: 0;
+  color: var(--cn-ink-faint);
+}
+.error {
+  padding: 12px 14px;
+  border-radius: var(--cn-radius-sm);
+  background: var(--cn-danger-soft);
+  color: var(--cn-danger);
+}
+.count {
+  margin: 0 0 12px;
+  color: var(--cn-ink-soft);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--cn-radius);
+  background: var(--cn-paper);
+  box-shadow: var(--cn-shadow);
+  border: 1.5px solid transparent;
+}
+.card:hover {
+  border-color: var(--cn-teal-soft);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--cn-teal-soft);
+  color: var(--cn-brand);
+  font-weight: 800;
+}
+.body { min-width: 0; }
+.name {
+  font-family: var(--cn-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cn-brand);
+  text-decoration: none;
+}
+.name:hover { text-decoration: underline; }
+.email { color: var(--cn-ink-soft); }
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--cn-ink-faint);
+}

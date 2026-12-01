@@ -1,0 +1,12 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://drivelink.test/problems/invalid-request",
+    "title": "Invalid request",
+    "status": 400,
+    "detail": "acTargetPct must be a multiple of 10 between 50 and 100.",
+    "code": "INVALID_REQUEST",
+    "correlationId": "rec-1"
+  }
+}

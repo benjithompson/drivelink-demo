@@ -1,0 +1,3 @@
+vin,powertrain,locked,engineOn,batteryPct,rangeMi,fuelPct,odometerMi,acTargetPct,dcTargetPct,lat,lon
+DLEV26AURA0000101,EV,true,false,72,226,null,18452,80,90,33.6189,-117.9298
+DLGS25SLACE000202,ICE,true,false,null,318,62,27310,null,null,33.6189,-117.9298

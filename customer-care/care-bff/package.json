@@ -1,0 +1,21 @@
+{
+  "name": "care-bff",
+  "version": "1.0.0",
+  "description": "Backend for frontend of the DriveLink Care Console. Owner: Customer Care team.",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "dev": "node scripts/dev-fakes.mjs"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/static": "^10.1.12",
+    "fastify": "^5.12.8"
+  }
+}

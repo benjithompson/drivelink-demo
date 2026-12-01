@@ -1,0 +1,36 @@
+# Owner: Platform Engineering.
+# Debug overlay: publishes the service ports and the data store ports on 127.0.0.1.
+#   platform/bin/env up --debug        (or: docker compose -f compose.yml -f compose.debug.yml ...)
+# The ports are fixed by default, so use the overlay for one environment at a time,
+# or set the *_DEBUG_PORT variables per environment.
+services:
+  identity-service:
+    ports: ["127.0.0.1:${IDENTITY_DEBUG_PORT:-7101}:8080"]
+  vehicle-service:
+    ports: ["127.0.0.1:${VEHICLE_DEBUG_PORT:-7102}:8080"]
+  charging-service:
+    ports: ["127.0.0.1:${CHARGING_DEBUG_PORT:-7103}:8080"]
+  aftersales-service:
+    ports: ["127.0.0.1:${AFTERSALES_DEBUG_PORT:-7104}:8080"]
+  notification-service:
+    ports: ["127.0.0.1:${NOTIFICATION_DEBUG_PORT:-7105}:8080"]
+  care-bff:
+    ports: ["127.0.0.1:${CARE_BFF_DEBUG_PORT:-7106}:8080"]
+  test-data-service:
+    ports: ["127.0.0.1:${TEST_DATA_DEBUG_PORT:-7107}:8080"]
+  care-console-next:
+    ports: ["127.0.0.1:${CARE_NEXT_DEBUG_PORT:-7108}:8080"]
+  upstream-sim:
+    ports: ["127.0.0.1:${UPSTREAM_SIM_DEBUG_PORT:-7199}:8080"]
+  postgres:
+    ports: ["127.0.0.1:${PG_DEBUG_PORT:-7132}:5432"]
+  mongo:
+    ports: ["127.0.0.1:${MONGO_DEBUG_PORT:-7117}:27017"]
+  redis:
+    ports: ["127.0.0.1:${REDIS_DEBUG_PORT:-7179}:6379"]
+  kafka:
+    # The external listener of compose.infra.yml advertises localhost:${KAFKA_HOST_PORT:-19092}.
+    ports: ["127.0.0.1:${KAFKA_HOST_PORT:-19092}:19092"]
+  gateway:
+    # Kong status listener: /status and /metrics (Prometheus).
+    ports: ["127.0.0.1:${GATEWAY_STATUS_DEBUG_PORT:-7198}:8100"]

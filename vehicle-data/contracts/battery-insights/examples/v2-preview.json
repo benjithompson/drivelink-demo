@@ -1,0 +1,10 @@
+{
+  "vin": "DLEV26AURA0000101",
+  "status": "READY",
+  "sohPct": 94,
+  "fullChargeRangeKm": 476,
+  "rangeConfidence": "HIGH",
+  "degradationPctPerYear": 1.8,
+  "computedAt": "2026-11-20T06:00:00Z",
+  "modelVersion": "bi-2.0.0-preview"
+}

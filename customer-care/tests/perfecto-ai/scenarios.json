@@ -1,0 +1,390 @@
+{
+  "$comment": "Owner: Customer Care team. Perfecto AI (Perforce Autonomous Testing) scenarios of the Care Console. Framework-neutral: the same steps run on Care Console 1.x (classic) and Care Console 2.0 (next). This file is the source; the .md files show the same steps for review.",
+  "version": 1,
+  "application": "DriveLink Care Console (web)",
+  "placeholders": {
+    "CARE_URL": "The start URL of the version under test. classic: <gateway>/care/?ui=classic  next: <gateway>/care/next/",
+    "RUN_ID": "A value that is unique per run, for example the UTC time 20261121T0130Z."
+  },
+  "targets": [
+    {
+      "name": "classic",
+      "label": "Care Console 1.x (classic)",
+      "CARE_URL": "https://<tunnel-host>/care/?ui=classic"
+    },
+    {
+      "name": "next",
+      "label": "Care Console 2.0 (next)",
+      "CARE_URL": "https://<tunnel-host>/care/next/"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "care-01-sign-in-and-find-customer",
+      "name": "Care Console - Agent signs in and finds the customer",
+      "startUrl": "{{CARE_URL}}",
+      "steps": [
+        {
+          "type": "action",
+          "text": "Open the web page \"{{CARE_URL}}\""
+        },
+        {
+          "type": "action",
+          "text": "If a \"Sign out\" button shows at the top of the page, sign out with the \"Sign out\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Email\" field, the \"Password\" field and the \"Sign in\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"agent@drivelink.test\" into the \"Email\" field"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"care-demo\" into the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Sign in with the \"Sign in\" button below the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the customer search page shows a search field and the \"Search\" button"
+        },
+        {
+          "type": "validation",
+          "text": "Verify the top of the page shows the agent name \"Casey Morgan\""
+        },
+        {
+          "type": "action",
+          "text": "On the customer search page, type \"alex.rivera@drivelink.test\" into the search field to the left of the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Start the search with the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the search results show the customer \"Alex Rivera\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the search results show the email \"alex.rivera@drivelink.test\" for \"Alex Rivera\""
+        },
+        {
+          "type": "action",
+          "text": "Open the Customer 360 of the customer with the \"Alex Rivera\" link in the search results"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 30 seconds until the page heading shows \"Alex Rivera\" and the \"Vehicles\" section shows \"Aurora\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the page shows the VIN \"DLEV26AURA0000101\""
+        },
+        {
+          "type": "action",
+          "text": "Sign out with the \"Sign out\" button at the top of the page"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Sign in\" button"
+        }
+      ],
+      "patName": "DriveLink Care Console - Agent signs in and finds the customer"
+    },
+    {
+      "id": "care-02-unlock-then-lock",
+      "name": "Care Console - Agent unlocks the Aurora, then locks it",
+      "startUrl": "{{CARE_URL}}",
+      "steps": [
+        {
+          "type": "action",
+          "text": "Open the web page \"{{CARE_URL}}\""
+        },
+        {
+          "type": "action",
+          "text": "If a \"Sign out\" button shows at the top of the page, sign out with the \"Sign out\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Email\" field, the \"Password\" field and the \"Sign in\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"agent@drivelink.test\" into the \"Email\" field"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"care-demo\" into the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Sign in with the \"Sign in\" button below the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the customer search page shows a search field and the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the customer search page, type \"DLEV26AURA0000101\" into the search field to the left of the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Start the search with the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the search results show the customer \"Alex Rivera\""
+        },
+        {
+          "type": "action",
+          "text": "Open the Customer 360 of the customer with the \"Alex Rivera\" link in the search results"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 30 seconds until the page heading shows \"Alex Rivera\" and the \"Vehicles\" section shows \"Aurora\""
+        },
+        {
+          "type": "action",
+          "text": "In the \"Vehicles\" section, select the vehicle \"Aurora\""
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Live status\" section and the \"Remote commands\" section show for \"Aurora\""
+        },
+        {
+          "type": "action",
+          "text": "In the \"Remote commands\" section, send the unlock command with the \"Unlock\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 60 seconds until the \"Remote commands\" section shows the command status \"Succeeded\""
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 30 seconds until the lock state in the \"Live status\" section is \"Unlocked\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the lock state in the \"Live status\" section is \"Unlocked\""
+        },
+        {
+          "type": "action",
+          "text": "In the \"Remote commands\" section, send the lock command with the \"Lock\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 60 seconds until the lock state in the \"Live status\" section is \"Locked\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the lock state in the \"Live status\" section is \"Locked\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the \"Remote commands\" section shows the command status \"Succeeded\""
+        },
+        {
+          "type": "action",
+          "text": "Sign out with the \"Sign out\" button at the top of the page"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Sign in\" button"
+        }
+      ],
+      "patName": "DriveLink Care Console - Agent unlocks the Aurora, then locks it"
+    },
+    {
+      "id": "care-03-customer-360-overview",
+      "name": "Care Console - Customer 360 shows the CRM tier, the vehicles and an alert",
+      "startUrl": "{{CARE_URL}}",
+      "steps": [
+        {
+          "type": "action",
+          "text": "Open the web page \"{{CARE_URL}}\""
+        },
+        {
+          "type": "action",
+          "text": "If a \"Sign out\" button shows at the top of the page, sign out with the \"Sign out\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Email\" field, the \"Password\" field and the \"Sign in\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"agent@drivelink.test\" into the \"Email\" field"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"care-demo\" into the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Sign in with the \"Sign in\" button below the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the customer search page shows a search field and the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the customer search page, type \"Alex Rivera\" into the search field to the left of the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Start the search with the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the search results show the customer \"Alex Rivera\""
+        },
+        {
+          "type": "action",
+          "text": "Open the Customer 360 of the customer with the \"Alex Rivera\" link in the search results"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 30 seconds until the page heading shows \"Alex Rivera\" and the \"Vehicles\" section shows \"Aurora\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the page shows the CRM tier \"GOLD\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the \"Vehicles\" section shows the vehicle \"Aurora\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the \"Vehicles\" section shows the vehicle \"Solace\""
+        },
+        {
+          "type": "action",
+          "text": "Scroll down until the \"Alerts\" section shows the alert \"Charge complete\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the \"Alerts\" section shows the alert \"Charge complete\""
+        },
+        {
+          "type": "action",
+          "text": "Sign out with the \"Sign out\" button at the top of the page"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Sign in\" button"
+        }
+      ],
+      "patName": "DriveLink Care Console - Customer 360 overview"
+    },
+    {
+      "id": "care-04-log-crm-case",
+      "name": "Care Console - Agent logs a CRM case and sees it in the list",
+      "startUrl": "{{CARE_URL}}",
+      "steps": [
+        {
+          "type": "action",
+          "text": "Open the web page \"{{CARE_URL}}\""
+        },
+        {
+          "type": "action",
+          "text": "If a \"Sign out\" button shows at the top of the page, sign out with the \"Sign out\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Email\" field, the \"Password\" field and the \"Sign in\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"agent@drivelink.test\" into the \"Email\" field"
+        },
+        {
+          "type": "action",
+          "text": "On the \"Agent sign-in\" page, type \"care-demo\" into the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Sign in with the \"Sign in\" button below the \"Password\" field"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the customer search page shows a search field and the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "On the customer search page, type \"alex.rivera@drivelink.test\" into the search field to the left of the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Start the search with the \"Search\" button"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the search results show the customer \"Alex Rivera\""
+        },
+        {
+          "type": "action",
+          "text": "Open the Customer 360 of the customer with the \"Alex Rivera\" link in the search results"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 30 seconds until the page heading shows \"Alex Rivera\" and the \"Vehicles\" section shows \"Aurora\""
+        },
+        {
+          "type": "action",
+          "text": "Scroll down until the \"Log a case\" form shows the \"Subject\" field"
+        },
+        {
+          "type": "action",
+          "text": "In the \"Log a case\" form, type \"Perfecto AI case {{RUN_ID}}\" into the \"Subject\" field"
+        },
+        {
+          "type": "action",
+          "text": "In the \"Log a case\" form, type \"Logged by the Perfecto AI scenario.\" into the \"Description\" field"
+        },
+        {
+          "type": "action",
+          "text": "Log the case with the \"Log case\" button below the \"Description\" field"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 30 seconds until the \"CRM cases\" section lists the case \"Perfecto AI case {{RUN_ID}}\""
+        },
+        {
+          "type": "validation",
+          "text": "Verify the \"CRM cases\" section lists the case \"Perfecto AI case {{RUN_ID}}\""
+        },
+        {
+          "type": "action",
+          "text": "Sign out with the \"Sign out\" button at the top of the page"
+        },
+        {
+          "type": "action",
+          "text": "Wait up to 20 seconds until the \"Agent sign-in\" page shows the \"Sign in\" button"
+        }
+      ],
+      "patName": "DriveLink Care Console - Agent logs a CRM case and sees it in the list"
+    }
+  ],
+  "autonomousTesting": {
+    "$comment": "Items in Perforce Autonomous Testing (workspace 1021830). The environments have no URL field: before each run, write the target URL into step 1 of each scenario and a new RUN_ID into scenario 4. See README.md.",
+    "applicationId": 461,
+    "environments": {
+      "classic": 634,
+      "next": 635
+    },
+    "suiteId": 777,
+    "scenarioIds": {
+      "care-01-sign-in-and-find-customer": 2362,
+      "care-02-unlock-then-lock": 2363,
+      "care-03-customer-360-overview": 2375,
+      "care-04-log-crm-case": 2371
+    }
+  }
+}

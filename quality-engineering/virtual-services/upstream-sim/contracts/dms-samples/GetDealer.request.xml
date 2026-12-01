@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- POST /dms/ServiceScheduling.svc
+     Content-Type: text/xml; charset=utf-8
+     SOAPAction: "urn:dms:GetDealer" -->
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+  <soap:Body>
+    <GetDealerRequest xmlns="urn:dms:scheduling:v1">
+      <DealerCode>sc-204</DealerCode>
+    </GetDealerRequest>
+  </soap:Body>
+</soap:Envelope>

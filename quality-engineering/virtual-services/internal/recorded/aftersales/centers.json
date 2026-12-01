@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "id": "sc-204",
+      "name": "Harborview Auto Service",
+      "address": "120 Marina Way, Harbor District",
+      "phone": "+1 555 0142",
+      "hours": "7am - 6pm"
+    },
+    {
+      "id": "sc-311",
+      "name": "Northgate Motors Service",
+      "address": "88 Northgate Parkway, Northgate",
+      "phone": "+1 555 0177",
+      "hours": "8am - 7pm"
+    },
+    {
+      "id": "sc-415",
+      "name": "Lakeside EV Center",
+      "address": "2210 Lakeshore Drive, Lakeside",
+      "phone": "+1 555 0195",
+      "hours": "7am - 5pm"
+    }
+  ]
+}

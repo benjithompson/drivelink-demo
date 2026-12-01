@@ -1,0 +1,18 @@
+{
+  "name": "care-console-web-tests",
+  "version": "1.0.0",
+  "description": "Selenium tests of the Care Console, on Perfecto desktop browsers or local Chrome. Owner: Customer Care team.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "mocha",
+    "test:local": "PERFECTO=off mocha"
+  },
+  "devDependencies": {
+    "mocha": "^11.7.4",
+    "selenium-webdriver": "^4.38.0"
+  }
+}

@@ -1,0 +1,13 @@
+# Owner: Platform Engineering.
+# Used by compose.yml only: a full environment publishes no data store port on the host, so several
+# environments can run side by side. compose.debug.yml publishes them again.
+# compose.infra.yml alone (data stores only, for service development) keeps its ports.
+services:
+  postgres:
+    ports: !reset []
+  mongo:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  kafka:
+    ports: !reset []

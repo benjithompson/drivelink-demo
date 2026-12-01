@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DMS ServiceScheduling, SOAP 1.1 document/literal. Contract: ARCHITECTURE.md section 7.3.
+     Owner: Quality Engineering (stand-in contract for the dealer network upstream). -->
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema"
+                  xmlns:tns="urn:dms:scheduling:v1"
+                  targetNamespace="urn:dms:scheduling:v1"
+                  name="ServiceScheduling">
+  <wsdl:types>
+    <xs:schema targetNamespace="urn:dms:scheduling:v1" elementFormDefault="qualified">
+      <xs:element name="BookAppointmentRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Vin" type="xs:string"/>
+            <xs:element name="DealerCode" type="xs:string"/>
+            <xs:element name="RequestedDate" type="xs:string"/>
+            <xs:element name="Concern" type="xs:string" minOccurs="0"/>
+            <xs:element name="CustomerRef" type="xs:string" minOccurs="0"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="BookAppointmentResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="AppointmentId" type="xs:string"/>
+            <xs:element name="Status" type="xs:string"/>
+            <xs:element name="ScheduledDate" type="xs:string"/>
+            <xs:element name="DealerName" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetDealerRequest">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="DealerCode" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="GetDealerResponse">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="DealerCode" type="xs:string"/>
+            <xs:element name="Name" type="xs:string"/>
+            <xs:element name="Address" type="xs:string"/>
+            <xs:element name="Phone" type="xs:string"/>
+            <xs:element name="Hours" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="DmsFault">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Code" type="xs:string"/>
+            <xs:element name="Message" type="xs:string"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:schema>
+  </wsdl:types>
+
+  <wsdl:message name="BookAppointmentIn"><wsdl:part name="parameters" element="tns:BookAppointmentRequest"/></wsdl:message>
+  <wsdl:message name="BookAppointmentOut"><wsdl:part name="parameters" element="tns:BookAppointmentResponse"/></wsdl:message>
+  <wsdl:message name="GetDealerIn"><wsdl:part name="parameters" element="tns:GetDealerRequest"/></wsdl:message>
+  <wsdl:message name="GetDealerOut"><wsdl:part name="parameters" element="tns:GetDealerResponse"/></wsdl:message>
+  <wsdl:message name="DmsFault"><wsdl:part name="detail" element="tns:DmsFault"/></wsdl:message>
+
+  <wsdl:portType name="ServiceSchedulingPort">
+    <wsdl:operation name="BookAppointment">
+      <wsdl:input message="tns:BookAppointmentIn"/>
+      <wsdl:output message="tns:BookAppointmentOut"/>
+      <wsdl:fault name="DmsFault" message="tns:DmsFault"/>
+    </wsdl:operation>
+    <wsdl:operation name="GetDealer">
+      <wsdl:input message="tns:GetDealerIn"/>
+      <wsdl:output message="tns:GetDealerOut"/>
+      <wsdl:fault name="DmsFault" message="tns:DmsFault"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="ServiceSchedulingSoap" type="tns:ServiceSchedulingPort">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="BookAppointment">
+      <soap:operation soapAction="urn:dms:BookAppointment"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="DmsFault"><soap:fault name="DmsFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+    <wsdl:operation name="GetDealer">
+      <soap:operation soapAction="urn:dms:GetDealer"/>
+      <wsdl:input><soap:body use="literal"/></wsdl:input>
+      <wsdl:output><soap:body use="literal"/></wsdl:output>
+      <wsdl:fault name="DmsFault"><soap:fault name="DmsFault" use="literal"/></wsdl:fault>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="ServiceScheduling">
+    <wsdl:port name="ServiceSchedulingSoap" binding="tns:ServiceSchedulingSoap">
+      <soap:address location="http://upstream-sim:8080/dms/ServiceScheduling.svc"/>
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

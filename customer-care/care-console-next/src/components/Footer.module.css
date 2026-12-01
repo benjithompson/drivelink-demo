@@ -1,0 +1,23 @@
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--cn-max);
+  margin: 0 auto;
+  padding: 18px 28px 28px;
+  color: var(--cn-ink-faint);
+  font-size: 0.82rem;
+}
+.label {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--cn-teal-soft);
+  color: var(--cn-brand);
+  font-weight: 700;
+}
+.sep { opacity: 0.6; }
+.switch {
+  margin-left: auto;
+  font-weight: 600;
+}

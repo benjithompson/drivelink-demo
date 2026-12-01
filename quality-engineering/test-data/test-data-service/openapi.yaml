@@ -1,0 +1,312 @@
+openapi: 3.0.3
+info:
+  title: test-data-service
+  version: 1.0.0
+  description: |
+    Owner: Quality Engineering. Data packs for tests. Contract: ARCHITECTURE.md section 6.
+
+    The gateway serves this API under `/qe/test-data` and forwards the full path.
+    The service also accepts the paths without the `/qe/test-data` prefix (`/v1/...`).
+    Every call needs the header `X-Test-Data-Key`.
+servers:
+  - url: http://localhost:8000/qe/test-data/v1
+    description: Gateway of a local environment
+  - url: http://test-data-service:8080/qe/test-data/v1
+    description: Environment network
+security:
+  - testDataKey: []
+paths:
+  /templates:
+    get:
+      operationId: listTemplates
+      responses:
+        '200':
+          description: The templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Template' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /packs:
+    post:
+      operationId: createPack
+      summary: Ask for a new data pack.
+      parameters:
+        - name: wait
+          in: query
+          description: When true, answer 201 with the manifest when the pack is READY (timeout 60 s → 504).
+          schema: { type: boolean, default: false }
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PackRequest' }
+            example: { template: ev-owner, customers: 1, vehiclesPerCustomer: 1, tripsPerVehicle: 5, ttlMinutes: 120, label: 'api-tests run 42' }
+      responses:
+        '202':
+          description: Accepted. Poll the Location.
+          headers:
+            Location: { schema: { type: string }, example: /qe/test-data/v1/packs/pk-7f3k2m }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [packId, status]
+                properties:
+                  packId: { $ref: '#/components/schemas/PackId' }
+                  status: { type: string, enum: [PROVISIONING] }
+        '201':
+          description: READY (only with wait=true)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pack' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '504': { $ref: '#/components/responses/Problem' }
+    get:
+      operationId: listPacks
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/PackStatus' }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 100 }
+      responses:
+        '200':
+          description: Packs, newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PackSummary' }
+  /packs/{packId}:
+    parameters: [{ $ref: '#/components/parameters/PackIdPath' }]
+    get:
+      operationId: getPack
+      responses:
+        '200':
+          description: Status and manifest
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pack' }
+        '404': { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deletePack
+      summary: Teardown in all services and upstreams (reverse order). The baseline pack needs ?force=true.
+      parameters:
+        - name: force
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  packId: { type: string }
+                  status: { $ref: '#/components/schemas/PackStatus' }
+                  teardown: { $ref: '#/components/schemas/Teardown' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '502': { description: One or more services did not delete. Status stays DELETING; the background job retries. }
+  /packs/{packId}/consistency:
+    parameters: [{ $ref: '#/components/parameters/PackIdPath' }]
+    get:
+      operationId: getPackConsistency
+      summary: Live check. Per service, the expected and the actual counts.
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Consistency' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /packs/{packId}/export.csv:
+    parameters: [{ $ref: '#/components/parameters/PackIdPath' }]
+    get:
+      operationId: exportPackCsv
+      summary: One row per vehicle (a customer without vehicles gets one row with empty vehicle columns). For JMeter.
+      responses:
+        '200':
+          description: CSV
+          content:
+            text/csv:
+              schema: { type: string }
+              example: |
+                email,password,pin,userId,vin,powertrain,nickname,crmContactId,packId
+                pk-7f3k2m.u01@drivelink.test,Tb3dfXutySZ5,1794,usr-9f57...,DLEV267F3K2M00001,EV,Atlas,C-usr-9f57...,pk-7f3k2m
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /baseline:
+    post:
+      operationId: recreateBaseline
+      summary: Tear down the baseline pack and make it again (fixed ids of the contract examples).
+      responses:
+        '201':
+          description: READY
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pack' }
+        '502': { $ref: '#/components/responses/Problem' }
+        '504': { $ref: '#/components/responses/Problem' }
+  /healthz:
+    servers: [{ url: http://test-data-service:8080 }]
+    get:
+      operationId: getHealth
+      security: []
+      responses:
+        '200': { description: UP }
+        '503': { description: DOWN (Postgres) }
+components:
+  securitySchemes:
+    testDataKey: { type: apiKey, in: header, name: X-Test-Data-Key }
+  parameters:
+    PackIdPath:
+      name: packId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/PackId' }
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      schema: { type: string }
+  responses:
+    Problem:
+      description: RFC 9457 problem
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    PackId:
+      type: string
+      pattern: '^(pk-[23456789abcdefghjkmnpqrstuvwxyz]{6}|baseline)$'
+    PackStatus:
+      type: string
+      enum: [PROVISIONING, READY, FAILED, DELETING, DELETED, EXPIRED]
+    TemplateName:
+      type: string
+      enum: [ev-owner, ice-owner, two-car-household, fleet, agent]
+    PackRequest:
+      type: object
+      required: [template]
+      properties:
+        template: { $ref: '#/components/schemas/TemplateName' }
+        customers: { type: integer, minimum: 1, maximum: 500, description: 'Default 1 (fleet: 10). Max 50 (fleet: 500, agent: 10).' }
+        vehiclesPerCustomer: { type: integer, minimum: 0, maximum: 5, description: 'Default 1. Fixed for two-car-household (2) and agent (0).' }
+        tripsPerVehicle: { type: integer, minimum: 0, maximum: 50, default: 5 }
+        ttlMinutes: { type: integer, minimum: 5, maximum: 10080, default: 120 }
+        label: { type: string, maxLength: 200, description: Who or what asked for the pack. }
+    Template:
+      type: object
+      properties:
+        name: { $ref: '#/components/schemas/TemplateName' }
+        description: { type: string }
+        role: { type: string, enum: [CUSTOMER, AGENT] }
+        vehiclesPerCustomer: { type: array, items: { type: string, enum: [EV, ICE] } }
+        defaults: { type: object, additionalProperties: { type: integer } }
+        limits: { type: object, additionalProperties: { type: array, items: { type: integer } } }
+    Vehicle:
+      type: object
+      required: [vin, powertrain, model, nickname]
+      properties:
+        vin: { type: string, pattern: '^[A-HJ-NPR-Z0-9]{17}$', example: DLEV267F3K2M00001 }
+        powertrain: { type: string, enum: [EV, ICE] }
+        model: { type: string, example: Aurora EV }
+        nickname: { type: string }
+        trim: { type: string }
+        year: { type: integer }
+        color: { type: string }
+        imageKey: { type: string, example: crossover-glacier-blue }
+        odometerMi: { type: integer }
+    Customer:
+      type: object
+      required: [userId, email, password, pin, name, crmContactId, vehicles]
+      properties:
+        userId: { type: string, example: usr-9f5776ea-71f4-4b60-be4b-325081dfce02 }
+        email: { type: string, example: pk-7f3k2m.u01@drivelink.test }
+        password: { type: string, description: One value per pack, 12 characters. }
+        pin: { type: string, nullable: true, pattern: '^[0-9]{4}$' }
+        name: { type: string }
+        role: { type: string, enum: [CUSTOMER, AGENT] }
+        crmContactId: { type: string, nullable: true, example: C-usr-9f5776ea-71f4-4b60-be4b-325081dfce02 }
+        vehicles: { type: array, items: { $ref: '#/components/schemas/Vehicle' } }
+    Pack:
+      type: object
+      description: The manifest.
+      required: [packId, template, status, gatewayUrl, createdAt, customers]
+      properties:
+        packId: { $ref: '#/components/schemas/PackId' }
+        template: { type: string }
+        label: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/PackStatus' }
+        error: { type: string, nullable: true }
+        gatewayUrl: { type: string, example: 'http://localhost:8000' }
+        createdAt: { type: string, format: date-time }
+        readyAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true, description: null for the baseline pack }
+        request: { $ref: '#/components/schemas/PackRequest' }
+        counts:
+          type: object
+          properties:
+            customers: { type: integer }
+            vehicles: { type: integer }
+        customers: { type: array, items: { $ref: '#/components/schemas/Customer' } }
+        consistency: { allOf: [{ $ref: '#/components/schemas/Consistency' }], nullable: true }
+        teardown: { allOf: [{ $ref: '#/components/schemas/Teardown' }], nullable: true }
+    PackSummary:
+      type: object
+      properties:
+        packId: { type: string }
+        template: { type: string }
+        label: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/PackStatus' }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        customers: { type: integer }
+        vehicles: { type: integer }
+        error: { type: string, nullable: true }
+    Consistency:
+      type: object
+      properties:
+        packId: { type: string }
+        checkedAt: { type: string, format: date-time }
+        consistent: { type: boolean, description: True when every required service has its expected count. }
+        services:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              required: { type: boolean, description: 'charging, aftersales and notification gate READY' }
+              expected: { type: object, additionalProperties: { type: integer } }
+              actual: { type: object, nullable: true, additionalProperties: { type: integer }, description: The counts that the service hook returned. }
+              ok: { type: boolean }
+              error: { type: string, nullable: true }
+    Teardown:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        ok: { type: boolean }
+        services:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              deleted: { type: object, additionalProperties: { type: integer } }
+              error: { type: string }
+    Problem:
+      type: object
+      required: [type, title, status, code]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        correlationId: { type: string }
+        packId: { type: string }

@@ -1,0 +1,6 @@
+# Python 3.12. Used by quality-engineering/api-tests/ and quality-engineering/e2e/.
+requests>=2.32,<3
+jsonschema[format-nongpl]>=4.18,<5
+PyYAML>=6.0,<7
+pytest>=8.2,<10
+pytest-xdist>=3.6,<4

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Owner: Platform Engineering.
+# control: start Demo Control. It lives in its own repository (demo-control): $DEMO_CONTROL_DIR, else
+# ../demo-control next to this repository. See its README.md.
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DC="${DEMO_CONTROL_DIR:-$HERE/../../../demo-control}"
+[ -x "$DC/bin/control" ] || { echo "error: Demo Control is not at $DC. Clone it there, or set DEMO_CONTROL_DIR." >&2; exit 1; }
+exec "$DC/bin/control" "$@"
