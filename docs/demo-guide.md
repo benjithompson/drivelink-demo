@@ -109,7 +109,7 @@ The point of Act 2: teams stop waiting for systems they do not own, and they can
 | Care Console 2.0 alone | 2 | Browser sign-in, Customer 360, unlock; 9 API checks passed |
 | No gateway (Care Console 2.0 and the app) | 1 | Browser sign-in, search, Customer 360, unlock, sign-out, all against the virtual service (measured 2026-11-23) |
 
-**No gateway at all.** `platform/bin/env isolate no-gateway` goes one step further: the gateway does not run either. The DriveLink app points at `drivelink-proto` (Menu → Demo console → "BlazeMeter cloud"), and Care Console 2.0 points at `drivelink-care-api`. The browser calls the virtual service directly. In Demo Control, select the row **no-gateway** on **Test environments**: the gateway and the back end fade out, and the counter goes from 14 containers to 1. Talk track: "The front-end teams need nothing of the back end to build and test. Not the services, not the data, not even the gateway."
+**No gateway at all.** `platform/bin/env isolate no-gateway` goes one step further: the gateway does not run either. The DriveLink app points at `drivelink-proto` (Menu → Demo console → "BlazeMeter cloud"), and Care Console 2.0 points at `drivelink-care-api`. The browser calls the virtual service directly. In Demo Control, select **Select** on the row **no-gateway** on **DriveLink** → **Isolated services**: the gateway and the back end fade out, and the counter goes from 14 containers to 1. Talk track: "The front-end teams need nothing of the back end to build and test. Not the services, not the data, not even the gateway."
 
 **Internal dependencies are the harder case.** Partner systems are easy to explain. The more common blocker inside a customer is another team in the same company: its service is late, down, slow, or sends data nobody expected. DriveLink models this with `battery-insights-service`, owned by a Vehicle Data team. The service is still in development. Only its contract exists, so the virtual service `drivelink-battery-insights` is its only working version. The Customer Care team builds a "Battery health" card in Customer 360 against it today.
 
@@ -219,9 +219,9 @@ Do the prep the day before and again 30 minutes before the call. Keys and endpoi
 
 **Day before**
 
-- [ ] Start the environment `drivelink-vs` (port 18081) with virtual upstreams: Demo Control → **Test environments** → Start, then **Virtual services** → Upstream dependencies → Virtual (CLI: `platform/bin/env up --name drivelink-vs --port 18081 --upstreams virtual`)
-- [ ] Check that the TSP, CRM, DMS and battery-insights virtual services are running: Demo Control → **Virtual services** (CLI: `platform/bin/env vs status`). Run the conformance suite once on **Run tests**
-- [ ] Expose the environment for cloud engines and devices: Demo Control → **Test environments** → **Access for Perfecto and BlazeMeter cloud** (CLI: `platform/bin/env expose --name drivelink-vs --apply`)
+- [ ] Start the environment `staging` (port 18081) with virtual upstreams: Demo Control → **Environments** → Start, then **DriveLink** → **Stack** → Upstream dependencies → Virtual (CLI: `platform/bin/env up --name staging --port 18081 --upstreams virtual`)
+- [ ] Check that the TSP, CRM, DMS and battery-insights virtual services are running: Demo Control → **DriveLink** → **Stack** (CLI: `platform/bin/env vs status`). Run the conformance suite once on **Tests**
+- [ ] Expose the environment for cloud engines and devices: Demo Control → **Environments** → **Access for Perfecto and BlazeMeter cloud** (CLI: `platform/bin/env expose --name staging --apply`)
 - [ ] Upload a fresh DriveLink APK built for the gateway to the Perfecto repository, then run the Autonomous Testing suite "DriveLink – Smoke" once
 - [ ] Check that the Care Console classic and 2.0 both load and that the agent can sign in
 - [ ] Open the measured A/B Smart Reporting runs and the BlazeMeter comparison runs in browser tabs, as a fallback for live runs
@@ -237,5 +237,5 @@ Do the prep the day before and again 30 minutes before the call. Keys and endpoi
 
 - [ ] Set the app demo console scenario back to `default` if a failure scenario did not reset
 - [ ] Delete any data packs you kept (`DELETE /qe/test-data/v1/packs/{packId}`); the TTL (120 min for the packs of Demo Control) removes forgotten ones
-- [ ] Reset the stateful virtual services if you enrolled demo cars: Demo Control → **Virtual services** → Reset on `drivelink-tsp` and `drivelink-crm` (CLI: `platform/bin/env vs reset tsp`, then `crm`; it keeps the baseline rows)
-- [ ] Stop the virtual services that nobody uses (Demo Control → **Virtual services** → Stop; CLI: `platform/bin/env vs stop <key>`) and stop the environment (**Test environments** → Stop; CLI: `platform/bin/env down --name drivelink-vs --volumes`)
+- [ ] Reset the stateful virtual services if you enrolled demo cars: Demo Control → **DriveLink** → **Stack** → Reset on `drivelink-tsp` and `drivelink-crm` (CLI: `platform/bin/env vs reset tsp`, then `crm`; it keeps the baseline rows)
+- [ ] Stop the virtual services that nobody uses (Demo Control → **DriveLink** → **Stack** → Stop; CLI: `platform/bin/env vs stop <key>`) and stop the environment (**Environments** → Stop; CLI: `platform/bin/env down --name staging --volumes`)

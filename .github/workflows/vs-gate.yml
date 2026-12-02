@@ -6,7 +6,7 @@ name: Virtual service gate
 #   - "Virtual service health": GET /v1/health is 200 and "UP".
 #   - "API smoke: sign in, vehicles, status".
 # When the virtual service is stopped or does not answer, the gate fails and the tests after it do not start.
-# Start it with: platform/bin/env vs start proto (or Demo Control → Virtual services).
+# Start it with: platform/bin/env vs start proto (or Demo Control → DriveLink → Services).
 #
 # Use it as the first job, then "needs" it:
 #   gate:

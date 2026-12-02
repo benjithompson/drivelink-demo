@@ -104,7 +104,7 @@ The same JMX runs in BlazeMeter with no change.
 
 The BlazeMeter test `drivelink-gateway-journey-opl` (id 16078760) runs the same plan on the private location "bzm-usage-audit-kind" (harbor `6ad4fcc1edae7c60ff0dc3f4`, workspace "Ben T"). Its agent (`crane`) runs in the kind cluster `kind-bzm-opl-test`, namespace `bzm-usage-audit`, and starts one engine pod for each engine. This is the pattern for commercial customers: the engines run inside the network of the system under test, and nothing is public.
 
-- An engine pod reaches the gateway on the gateway IP of the kind Docker network (measured: `172.26.0.1`) and the host port of the environment (`18081` for `drivelink-vs`). Check it with `kubectl --context kind-bzm-opl-test -n bzm-usage-audit run nettest --rm -i --restart=Never --image=curlimages/curl:8.10.1 --command -- curl -s http://172.26.0.1:18081/v1/health`.
+- An engine pod reaches the gateway on the gateway IP of the kind Docker network (measured: `172.26.0.1`) and the host port of the environment (`18081` for `staging`). Check it with `kubectl --context kind-bzm-opl-test -n bzm-usage-audit run nettest --rm -i --restart=Never --image=curlimages/curl:8.10.1 --command -- curl -s http://172.26.0.1:18081/v1/health`.
 - The main script is [blazemeter-gateway.template.yaml](blazemeter-gateway.template.yaml) with `gateway_protocol: http`, `gateway_host: 172.26.0.1` and `gateway_port: 18081`.
 - In the test locations, a private location id needs the prefix `harbor-` (`harbor-6ad4fcc1edae7c60ff0dc3f4=100`). Without the prefix, the start call answers 500 "Fatal Error" (measured).
 

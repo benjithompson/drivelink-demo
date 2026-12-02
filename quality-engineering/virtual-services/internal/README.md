@@ -49,7 +49,7 @@ test-data-service does not use these virtual services. Its job is to write the r
 The key file is `api-key.json` in the repository root, or the path in `BLAZEMETER_API_KEY`. The scripts never print the key or the endpoints. Add `--only <target>` to work on one virtual service (targets: `identity`, `vehicle`, `charging`, `aftersales`, `notification`, `care-api`, `battery-insights`).
 
 ```sh
-./record.py --name drivelink                      # record again from the environment "drivelink"
+./record.py --name dev                      # record again from the environment "dev"
 ./build.py plan                                   # write transactions.json; no BlazeMeter call
 ./build.py apply                                  # make or update the seven virtual services, deploy, write the URLs
 ./build.py status

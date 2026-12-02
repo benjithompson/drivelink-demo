@@ -592,7 +592,7 @@
     ],
     "stateDir": "../../platform/environments/.state",
     "secretsFile": "../../secrets.properties",
-    "defaultName": "drivelink",
+    "defaultName": "dev",
     "defaultPort": 8000,
     "secrets": [
       {

@@ -12,7 +12,7 @@
     ],
     "health": "/perfectum/api/v1/health",
     "apiBase": "/perfectum/api/v1",
-    "about": "The Patient API of the third demo. Turn it on so that a Demo App can use this environment as its local service. It shares the gateway and Postgres with DriveLink.",
+    "about": "The Patient API of the third demo. Turn it on so that a Demo App can use this environment as its local service. It runs on the shared platform of the environment: the gateway and Postgres.",
     "onConfirm": "This builds one image and starts the Patient API in this environment. The gateway restarts for a few seconds. It takes one to two minutes.",
     "offConfirm": "perfectum-api stops and the gateway drops the /perfectum/api route. The database stays in Postgres. A Demo App that uses this environment as its local service gets errors.",
     "seams": [
@@ -293,6 +293,30 @@
       "timeout": 600
     },
     {
+      "key": "web-login-design",
+      "title": "Web Demo App login design (A/B test)",
+      "type": "web",
+      "lock": "pf:web",
+      "cwd": "{local:PERFECTUM_WEBAPP_DIR}",
+      "run": [
+        "node",
+        "scripts/demo.mjs",
+        "login-design",
+        "{param:design}"
+      ],
+      "params": [
+        {
+          "key": "design",
+          "label": "Login design",
+          "options": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "timeout": 120
+    },
+    {
       "key": "mobile-install",
       "title": "Install the Android Demo App on the emulator",
       "type": "mobile",
@@ -418,10 +442,15 @@
     "desc": "Three plain-language scenarios in Perforce Autonomous Testing: sign in with two-step verification, request a refill, schedule an appointment. The browser opens the tunnel address in step 1. Reset the Demo Patients before a run: the scenarios do not reset.",
     "suites": [
       {
-        "name": "Perfectum MaiChart – Core Flows"
+        "id": 792,
+        "name": "Perfectum MaiChart – Core Flows v2"
+      },
+      {
+        "id": 796,
+        "name": "Perfectum MaiChart- Login Flow"
       }
     ],
-    "autonomous": "https://demo.autonomous-testing.perforce.com"
+    "autonomous": "https://demo.autonomous-testing.perforce.com/application/468"
   },
   "control": {
     "server": "control/server.py",

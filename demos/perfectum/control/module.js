@@ -49,7 +49,7 @@
       map.setNode("perfecto", "idle", `Suite “${ctx.manifest.perfecto?.suites?.[0]?.name || ""}” · web, Chrome`);
       map.setNode("perf", "idle", "AI scenarios of the Web Demo App");
       // which lines the Demo Apps use now
-      const why = { gw: "This Demo App does not use an environment now. Change its data source on the Test environments page.",
+      const why = { gw: "This Demo App does not use an environment now. Change its data source on the Apps page of Perfectum.",
         cloud: "No Demo App uses the cloud service now." };
       map.setUse("web-gw", webTo === "gw", why.gw);
       map.setUse("and-gw", andTo === "gw", why.gw);
@@ -192,7 +192,7 @@
       }
     }
 
-    /** The Perfectum panels of the shared Environments page: the generic panel, then the Demo Apps (only when Perfectum is shown). */
+    /** The Perfectum panels of its Overview page: the generic panel, then the Demo Apps (Demo Control shows them on the Apps page). */
     function buildEnvPanel(slot) {
       const n = ctx.envName();
       if (!slot) return;
@@ -201,9 +201,11 @@
       slot.insertAdjacentHTML("afterend", `<section class="panel flush tgroup" id="pf-apps">
         <div class="tgroup-head" style="--c:var(--perf)"><i></i><h2>Demo Apps on this Mac</h2></div>
         <div class="trow"><div><b>Web Demo App</b> <span class="state" id="pf-web-state"></span>
-          <span class="desc">Next.js on port 3100. The data source is read at start-up, so a change restarts the server; the tunnel stays open.</span>
+          <span class="desc">Next.js on port 3100. The data source and the login design are read at start-up, so a change restarts the server; the tunnel stays open. Login design A or B: the same labels with different markup, so the same Perfecto scenarios pass on both.</span>
           <div class="opts"><div class="seg seg-sm" role="group" aria-label="Data source of the Web Demo App" id="pf-web-src">
-            ${Object.entries(SRC).filter(([k]) => k !== "other").map(([k, v]) => `<button type="button" data-src="${k}">${esc(v)}</button>`).join("")}</div></div>
+            ${Object.entries(SRC).filter(([k]) => k !== "other").map(([k, v]) => `<button type="button" data-src="${k}">${esc(v)}</button>`).join("")}</div>
+            <div class="seg seg-sm" role="group" aria-label="Login design of the Web Demo App" id="pf-web-design" title="Login page A/B test: the same labels with different markup, so the same Perfecto scenarios pass on both">
+            <button type="button" data-design="a">Login design A</button><button type="button" data-design="b">Login design B</button></div></div>
           <div class="tlinks" id="pf-web-links"></div><span class="why" id="pf-web-why" hidden></span></div>
           <div class="t-side"><button class="btn sm" type="button" data-pf="web-start">Start</button><button class="btn sm" type="button" data-pf="web-stop">Stop</button>
             <button class="btn sm" type="button" data-pf="web-tunnel">Open tunnel</button><button class="btn sm" type="button" data-pf="web-tunnel-stop">Close tunnel</button></div></div>
@@ -214,13 +216,18 @@
           <div class="t-side"><button class="btn sm" type="button" data-pf="and-install">Install on emulator</button><button class="btn sm" type="button" data-pf="and-build">Build APK for Perfecto</button><button class="btn sm" type="button" data-pf="and-upload">Upload to Perfecto</button></div></div>
         ${resetRow("env")}
         ${kit.resetRows()}
-        ${kit.vsRows()}
       </section>`);
       $$("#pf-web-src [data-src]").forEach((b) => b.addEventListener("click", () => {
         const src = b.dataset.src, w = P().web || {};
         if (src === w.source && (src !== "local" || w.env === n)) return;
         const name = src === "local" ? `Local service (${n})` : SRC[src];
         run("web-source", { source: src, restart: w.server ? "yes" : "no" }, { confirm: [`Use ${name} for the Web Demo App?`, w.server ? "The demo server builds and restarts (about a minute). The tunnel and its address stay." : "The next start uses this data source.", "Change"] });
+      }));
+      $$("#pf-web-design [data-design]").forEach((b) => b.addEventListener("click", () => {
+        const d = b.dataset.design, w = P().web || {};
+        if (d === (w.loginDesign || "a")) return;
+        const D = d.toUpperCase();
+        run("web-login-design", { design: d }, { confirm: [`Use login design ${D} for the Web Demo App?`, w.server ? `The demo server restarts without a build (a few seconds). The tunnel and its address stay. The Perfecto scenarios do not change: the next run sees design ${D}.` : "The next start uses this login design.", "Change"] });
       }));
       wireReset($("#pf-apps")); kit.wire($("#pf-apps"));
       $$("#pf-apps [data-pf]").forEach((b) => b.addEventListener("click", () => {
@@ -251,6 +258,10 @@
         b.setAttribute("aria-pressed", String(k === w.source && (k !== "local" || w.env === n)));
         b.disabled = !w.configured || !!wb || (k === "local" && !(on && up)) || (k === "cloud" && !P().cloud);
         b.title = k === "local" ? (on && up ? `The Patient API in ${n}` : `Perfectum is not running in ${n}`) : k === "cloud" ? "The virtual service perfectum-patient-api" : "Data in the browser, no API";
+      });
+      $$("#pf-web-design [data-design]").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.design === (w.loginDesign || "a")));
+        b.disabled = !w.configured || !!wb;
       });
       const t = w.tunnel || {};
       const html = !w.configured ? "" : `<div class="tl-line">${w.server ? ctx.extLink("Open on this Mac", `http://localhost:${PC().webPort}/login`) : ""}${w.source === "local" && w.env && w.env !== n ? `<span class="tl-item">Uses <span class="mono">${esc(w.env)}</span></span>` : ""}${t.open ? `<span class="tl-item">${ctx.extLink("Tunnel", t.url + "/login")}<button class="btn sm" type="button" id="pf-tun-copy">Copy address</button>${t.restarts ? `<small class="muted">restarted ${t.restarts}×</small>` : ""}</span>` : t.starting ? `<span class="tl-item">Tunnel starting…</span>` : `<span class="tl-item muted">No tunnel: Perfecto cannot reach it</span>`}</div>`;
@@ -283,7 +294,7 @@
     }
 
     function buildAdmin() {
-      kit.buildPages({ data: resetRow("tests"), vsLead: "The Demo Apps can also call the cloud service directly, without an environment: choose their data source on the Test environments page." });
+      kit.buildPages({ data: resetRow("tests"), vsLead: "The Demo Apps can also call the cloud service directly, without an environment: choose their data source on the Apps page of Perfectum." });
       wireReset($("#b-tests"));
     }
     function updateAdmin() { kit.update(); updateReset(); }

@@ -23,14 +23,14 @@ conformance suites, the reseed, the Demo Patients, and the commands of the Demo 
 that reads the state of the Demo Apps).
 
 Each thing that Demo Control does is also a CLI command, run the same way: `platform/bin/env run perfectum` lists
-them (`reset-patients`, `web-start`, `web-source`, `mobile-build`, `mobile-upload`, the conformance suites, `reseed`), and `platform/bin/env vs start|stop patient-api` starts or stops the cloud service.
+them (`reset-patients`, `web-start`, `web-source`, `web-login-design`, `mobile-build`, `mobile-upload`, the conformance suites, `reseed`), and `platform/bin/env vs start|stop patient-api` starts or stops the cloud service.
 
 ## Run it
 
 ```sh
-platform/bin/env up --name drivelink --perfectum on                          # perfectum-api behind the gateway
-platform/bin/env up --name drivelink --perfectum on --perfectum-api virtual  # /perfectum/api goes to the virtual service
-platform/bin/env up --name drivelink --perfectum off                         # removes the container; the database stays
+platform/bin/env up --name dev --perfectum on                          # perfectum-api behind the gateway
+platform/bin/env up --name dev --perfectum on --perfectum-api virtual  # /perfectum/api goes to the virtual service
+platform/bin/env up --name dev --perfectum off                         # removes the container; the database stays
 ```
 
 The API is at `http://localhost:<gateway port>/perfectum/api/v1`. The Android emulator reaches it at `http://10.0.2.2:<gateway port>/perfectum/api/v1`. Perfecto devices use the virtual service URL (`PERFECTUM_API_VS_URL` in `secrets.properties`) or a public gateway URL (`platform/bin/env expose`).
@@ -86,3 +86,8 @@ To run the suite against the virtual service, set `PERFECTUM_API_URL` to the val
 | --- | --- | --- |
 | Android Demo App | This phone (offline), Local service, Cloud service | Its own project, ADR 0004 |
 | Web Demo App | This browser (offline), Local service, Cloud service (through a Next.js proxy) | Its own project, ADR 0003 |
+
+The Web Demo App has two login designs, A and B, for an A/B test demo: the same labels with different markup, so
+the same Perfecto AI scenarios pass on both, where a locator-based test of design A fails on design B. **Login design
+A / B** in Demo Control (or `platform/bin/env run perfectum web-login-design --design a|b`) selects one and restarts
+the server without a build; the tunnel and its address stay.

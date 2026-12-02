@@ -34,7 +34,7 @@ Commands (run from any folder):
 Settings (flags or environment variables):
   --workspace / BZM_WORKSPACE   default 2194183 ("Ben T", account "BlazeMeter SE Demo" 291446)
   --project   / BZM_PROJECT     default 2613758 ("DriveLink")
-  --env       / DRIVELINK_ENV   default drivelink-vs (the environment name for platform/bin/env)
+  --env       / DRIVELINK_ENV   default staging (the environment name for platform/bin/env)
   BZM_API_KEY_FILE              default <repo>/api-key.json ({"id": ..., "secret": ...})
   GATEWAY_URL                   default: platform/environments/.state/<env>.public-url
   TEST_DATA_KEY                 default: the output of `platform/bin/env key --name <env>`
@@ -605,7 +605,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--workspace", type=int, default=int(os.environ.get("BZM_WORKSPACE", 2194183)))
     p.add_argument("--project", type=int, default=int(os.environ.get("BZM_PROJECT", 2613758)))
-    p.add_argument("--env", default=os.environ.get("DRIVELINK_ENV", "drivelink-vs"))
+    p.add_argument("--env", default=os.environ.get("DRIVELINK_ENV", "staging"))
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("create-test")
     s.add_argument("--name", required=True)

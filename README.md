@@ -78,12 +78,12 @@ You need Docker with Compose 2.24 or later, Python 3.9 or later, and the `demo-c
 (or `DEMO_CONTROL_DIR`).
 
 ```sh
-platform/bin/env up --name drivelink --port 18080                          # local upstreams; prints the URLs and the baseline users
-platform/bin/env up --name drivelink-vs --port 18081 --upstreams virtual   # BlazeMeter virtual services at the upstream seams
-platform/bin/env pack ev-owner --name drivelink                            # a new data pack (manifest as JSON)
-platform/bin/env key --name drivelink                                      # the test data key of that environment
-platform/bin/env expose --name drivelink-vs --apply                        # a public HTTPS URL for Perfecto and BlazeMeter
-platform/bin/env down --name drivelink --volumes
+platform/bin/env up --name dev --port 18080                          # local upstreams; prints the URLs and the baseline users
+platform/bin/env up --name staging --port 18081 --upstreams virtual   # BlazeMeter virtual services at the upstream seams
+platform/bin/env pack ev-owner --name dev                            # a new data pack (manifest as JSON)
+platform/bin/env key --name dev                                      # the test data key of that environment
+platform/bin/env expose --name staging --apply                        # a public HTTPS URL for Perfecto and BlazeMeter
+platform/bin/env down --name dev --volumes
 ```
 
 Each environment gets its own random secrets. The baseline pack has fixed users: customer `alex.rivera@drivelink.test` / `demo-password` (PIN 1234) with the cars `DLEV26AURA0000101` and `DLGS25SLACE000202`, and agent `agent@drivelink.test` / `care-demo`. See [platform/README.md](platform/README.md) and [quality-engineering/test-data/README.md](quality-engineering/test-data/README.md).
