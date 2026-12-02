@@ -147,6 +147,8 @@ def state(envs: list[dict]) -> dict:
         w.update({
             "server": S.pid_alive(sd / "server.pid") or code == 200, "code": code,
             **_web_source(S.read_props(web / ".env.local").get("PERFECTUM_API_URL", ""), envs, cloud),
+            # Login design of the A/B test: PERFECTUM_LOGIN_DESIGN in .env.local, a (default) or b.
+            "loginDesign": "b" if S.read_props(web / ".env.local").get("PERFECTUM_LOGIN_DESIGN", "").strip().lower() == "b" else "a",
             "tunnel": {"open": open_, "url": tun.get("url", "") if open_ else "", "restarts": tun.get("restarts", 0),
                        "since": tun.get("since", ""), "starting": sup and not tun.get("url")},
         })

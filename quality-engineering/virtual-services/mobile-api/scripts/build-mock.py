@@ -37,8 +37,9 @@ whose name starts with "drivelink ", and the priority and delay of the stateful 
   virtual service; assign every transaction with its priority; deploy (or configure when the
   virtual service runs); wait for RUNNING; write the endpoint to secrets.properties.
 
-Credentials: env BLAZEMETER_API_KEY = path to a JSON file with "id" and "secret" (Basic auth).
-Key values are never printed.
+Credentials: api-key.json ("id" and "secret", Basic auth) in SECRETS_DIR (default: the repository root), or the
+file that BLAZEMETER_API_KEY names. Key values are never printed.
+The REST client is bzm_sv of Demo Control ($DEMO_CONTROL_DIR/bin, default ../demo-control).
 
 Usage:
   scripts/build-mock.py --plan                    compute, check and write transactions.json
@@ -57,8 +58,6 @@ import os
 import re
 import sys
 import time
-import urllib.error
-import urllib.request
 import zipfile
 from http import HTTPStatus
 from pathlib import Path
@@ -81,7 +80,14 @@ EXAMPLES = CONTRACT / "examples"
 PLAN_FILE = VS_DIR / "transactions.json"
 SECRETS = ROOT / "secrets.properties"
 
-API = "https://mock.blazemeter.com/api/v1"
+# The BlazeMeter SV client is in Demo Control (bin/bzm_sv.py). "platform/bin/env run" sets DEMO_CONTROL_DIR.
+DEMO_CONTROL = Path(os.environ.get("DEMO_CONTROL_DIR") or ROOT.parent / "demo-control")
+sys.path.insert(0, str(DEMO_CONTROL / "bin"))
+try:
+    import bzm_sv  # noqa: E402
+except ImportError:
+    sys.exit(f"Demo Control is not at {DEMO_CONTROL}. Clone github.com/benjithompson/demo-control there, or set DEMO_CONTROL_DIR.")
+
 WORKSPACE = 2194183
 TARGETS = {
     "proto": {"service": "drivelink-proto", "vs": "drivelink-proto", "secret": "MOCK_BASE_URL",
@@ -250,60 +256,23 @@ def build_plan():
 
 # ---------------------------------------------------------------- BlazeMeter REST
 
-class ApiError(Exception):
-    pass
+ApiError = bzm_sv.SVError
+_SV = None
 
 
-def auth_header():
-    path = os.environ.get("BLAZEMETER_API_KEY")
-    if not path or not Path(path).is_file():
-        sys.exit("BLAZEMETER_API_KEY must be the path to a JSON file with 'id' and 'secret'.")
-    key = json.loads(Path(path).read_text())
-    return "Basic " + base64.b64encode(f"{key['id']}:{key['secret']}".encode()).decode()
-
-
-AUTH = None
-
-
-def call(method, path, body=None, raw=False, retries=5):
-    """One REST call. Retries on 429 and 5xx. Raises ApiError with status and body (no auth)."""
-    global AUTH
-    AUTH = AUTH or auth_header()
-    url = path if path.startswith("http") else f"{API}/workspaces/{WORKSPACE}{path}"
-    data = json.dumps(body).encode() if body is not None else None
-    for attempt in range(retries):
-        req = urllib.request.Request(url, data=data, method=method, headers={
-            "Authorization": AUTH, "Content-Type": "application/json", "Accept": "application/json"})
+def sv():
+    """The SV client of WORKSPACE, made at the first BlazeMeter call (plan needs no key)."""
+    global _SV
+    if _SV is None:
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                payload = resp.read()
-            time.sleep(0.1)
-            return payload if raw else (json.loads(payload) if payload else None)
-        except urllib.error.HTTPError as e:
-            text = e.read().decode(errors="replace")
-            if e.code == 429 or e.code >= 500:
-                if attempt < retries - 1:
-                    time.sleep(2 ** attempt)
-                    continue
-            raise ApiError(f"{method} {url} -> {e.code}: {text[:2000]}") from None
-        except urllib.error.URLError as e:
-            if attempt < retries - 1:
-                time.sleep(2 ** attempt)
-                continue
-            raise ApiError(f"{method} {url} -> {e.reason}") from None
+            _SV = bzm_sv.SV(bzm_sv.load_key(Path(os.environ.get("SECRETS_DIR") or ROOT)), WORKSPACE)
+        except bzm_sv.SVError as e:
+            sys.exit(str(e))
+    return _SV
 
 
-def paged(path, limit=100):
-    """All results of a list call with skip/limit."""
-    out, skip = [], 0
-    sep = "&" if "?" in path else "?"
-    while True:
-        page = call("GET", f"{path}{sep}skip={skip}&limit={limit}")
-        result = page.get("result") or []
-        out += result
-        skip += len(result)
-        if not result or skip >= (page.get("total") or 0):
-            return out
+def call(*args, **kwargs):
+    return sv().call(*args, **kwargs)
 
 
 def use_target(name):
@@ -313,12 +282,8 @@ def use_target(name):
     EXPORT_FILE, STATEFUL_PREFIX = t["export"], t["stateful_prefix"]
 
 
-def find_service():
-    return next((s for s in paged(f"/services?name={SERVICE_NAME}") if s["name"] == SERVICE_NAME), None)
-
-
 def find_or_create_service():
-    service = find_service()
+    service = sv().find_service(SERVICE_NAME)
     if service:
         print(f"Service '{SERVICE_NAME}': {service['id']} (exists).")
         return service["id"]
@@ -384,7 +349,7 @@ def dsl_fingerprint(d):
 
 def sync_transactions(service_id, txns):
     """Create, update and delete transactions by name. Returns ({name: id}, stale ids, changed)."""
-    existing = {t["name"]: t for t in paged(f"/transactions?serviceId={service_id}")
+    existing = {t["name"]: t for t in sv().paged(f"/transactions?serviceId={service_id}")
                 if t["name"].startswith(PREFIX)}
     ids, changed = {}, False
     create = []
@@ -419,7 +384,7 @@ def sync_stateful(service_id):
     """Priority and delay of the stateful transactions (made outside this script). Returns ({id: priority}, changed)."""
     if not STATEFUL_PREFIX:
         return {}, False
-    found = [t for t in paged(f"/transactions?serviceId={service_id}") if t["name"].startswith(STATEFUL_PREFIX)]
+    found = [t for t in sv().paged(f"/transactions?serviceId={service_id}") if t["name"].startswith(STATEFUL_PREFIX)]
     if not found:
         raise ApiError(f"no stateful transactions ('{STATEFUL_PREFIX}*') in service {service_id}")
     updated = 0
@@ -456,15 +421,10 @@ def command_content(content_b64, example):
     return base64.b64encode((json.dumps(aligned, indent=2) + "\n").encode()).decode()
 
 
-def find_vs():
-    found = paged(f"/service-mocks?name={VS_NAME}")
-    return next((v for v in found if v["name"] == VS_NAME), None)
-
-
 def sync_virtual_service(service_id, assignments):
     """Find or create the VS and set its transaction list with priorities. Returns (vs, changed)."""
     wanted = sorted(({"txnId": i, "priority": p} for i, p in assignments.items()), key=lambda a: a["txnId"])
-    vs = find_vs()
+    vs = sv().find_vs(VS_NAME)
     if vs is None:
         body = dict(VS_SETTINGS, name=VS_NAME, serviceId=service_id, type="TRANSACTIONAL",
                     description="DriveLink demo virtual service (scripts/build-mock.py)",
@@ -474,13 +434,13 @@ def sync_virtual_service(service_id, assignments):
         changed = True
     else:
         print(f"Virtual service '{VS_NAME}': {vs['id']} (exists, {vs['status']}).")
-        vs = call("GET", f"/service-mocks/{vs['id']}")["result"]
+        vs = sv().read(vs["id"])
         current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
         settings = {k: v for k, v in VS_SETTINGS.items() if vs.get(k) != v}
         changed = current != assignments or bool(settings)
         if changed:
             vs = call("PATCH", f"/service-mocks/{vs['id']}", dict(settings, mockServiceTransactions=wanted))["result"]
-    vs = call("GET", f"/service-mocks/{vs['id']}")["result"]
+    vs = sv().read(vs["id"])
     current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
     wrong = {i: p for i, p in assignments.items() if current.get(i) != p}
     for txn_id, priority in wrong.items():
@@ -489,7 +449,7 @@ def sync_virtual_service(service_id, assignments):
         call("PATCH", f"/service-mocks/{vs['id']}/transactions/{txn_id}", {"priority": priority})
     extra = set(current) - set(assignments)
     if wrong or extra:
-        vs = call("GET", f"/service-mocks/{vs['id']}")["result"]
+        vs = sv().read(vs["id"])
         current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
         if current != assignments:
             raise ApiError(f"assignments differ after update: {len(set(current) ^ set(assignments))} ids, "
@@ -497,29 +457,6 @@ def sync_virtual_service(service_id, assignments):
         changed = True
     print(f"Assignments: {len(current)} transactions, priorities set ({len(wrong)} fixed per transaction).")
     return vs, changed
-
-
-def wait_tracking(tracking):
-    uuid = tracking["trackingId"]
-    for _ in range(120):
-        t = call("GET", f"{API}/trackings/{uuid}")["result"]
-        if t["status"] == "FINISHED":
-            if t.get("errors"):
-                raise ApiError(f"tracking {uuid} errors: {t['errors']}")
-            return t
-        time.sleep(5)
-    raise ApiError(f"tracking {uuid} did not finish")
-
-
-def wait_running(vs_id):
-    for _ in range(120):
-        vs = call("GET", f"/service-mocks/{vs_id}")["result"]
-        if vs["status"] == "RUNNING":
-            return vs
-        if vs["status"] == "FAILED":
-            raise ApiError(f"virtual service {vs_id} FAILED")
-        time.sleep(5)
-    raise ApiError(f"virtual service {vs_id} is not RUNNING")
 
 
 def write_secret(key, value):
@@ -539,11 +476,10 @@ def apply(txns):
         call("DELETE", f"/transactions/{txn_id}")
     if vs["status"] == "RUNNING" and (txn_changed or vs_changed):
         print("Configuring the running virtual service ...")
-        wait_tracking(call("GET", f"/service-mocks/{vs['id']}/configure")["result"])
+        vs = sv().configure(vs["id"])
     elif vs["status"] != "RUNNING":
         print(f"Deploying the virtual service (status {vs['status']}) ...")
-        wait_tracking(call("GET", f"/service-mocks/{vs['id']}/deploy")["result"])
-    vs = wait_running(vs["id"])
+        vs = sv().deploy(vs["id"])
     endpoint = next(e["endpoint"] for e in vs["endpoints"] if e.get("runnerSubType") == "HTTPS")
     write_secret(SECRET_KEY, endpoint)
     print(f"Running: service {service_id}, virtual service {vs['id']}.")
@@ -554,12 +490,11 @@ def reset():
     """Regenerates the data of the running virtual service from its seed (configure, keepBlazeData=false)."""
     if not STATEFUL_PREFIX:
         sys.exit(f"Target has no state: '{VS_NAME}'.")
-    vs = find_vs()
+    vs = sv().find_vs(VS_NAME)
     if vs is None or vs["status"] != "RUNNING":
         sys.exit(f"Virtual service '{VS_NAME}' is not RUNNING. Run --apply first.")
     start = time.monotonic()
-    wait_tracking(call("GET", f"/service-mocks/{vs['id']}/configure?keepBlazeData=false")["result"])
-    wait_running(vs["id"])
+    sv().configure(vs["id"], keep_data=False)
     print(f"Reset: virtual service {vs['id']} has the seed data again ({time.monotonic() - start:.0f} s).")
 
 
@@ -574,7 +509,7 @@ def strip_volatile(node):
 
 
 def export():
-    service = find_service()
+    service = sv().find_service(SERVICE_NAME)
     if not service:
         sys.exit(f"Service '{SERVICE_NAME}' not found. Run --apply first.")
     archive = zipfile.ZipFile(io.BytesIO(call("GET", f"/services/{service['id']}/export", raw=True)))

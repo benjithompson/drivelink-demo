@@ -14,7 +14,7 @@
 #   that internal service is in development (vehicle-data/), so no environment runs it.
 #   GATEWAY_MODE   services | virtual, GATEWAY_VIRTUAL_GROUPS, VIRTUAL_MOBILE_API_URL (see api-platform/gateway)
 #   CARE_API_MODE  services | virtual, CARE_API_VIRTUAL_URL: /care/api to care-bff or to drivelink-care-api
-name: ${ENV_NAME:-drivelink}
+name: ${ENV_NAME:-dev}
 
 include:
   # The data stores and the event bus. The second file removes their host ports.
@@ -169,7 +169,7 @@ services:
       BATTERY_INSIGHTS_URL: ${BATTERY_INSIGHTS_URL:-http://upstream-sim:8080}
       GATEWAY_PUBLIC_URL: ${GATEWAY_PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8000}}
       COOKIE_SECRET: ${COOKIE_SECRET:-dev-cookie-secret-change-me}
-      ENV_NAME: ${ENV_NAME:-drivelink}
+      ENV_NAME: ${ENV_NAME:-dev}
       # A/B test of the framework migration: the share (0-100) of new agents that care-bff sends to Care Console 2.0.
       CARE_NEXT_PERCENT: ${CARE_NEXT_PERCENT:-0}
     healthcheck: *healthcheck-node

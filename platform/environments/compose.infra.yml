@@ -1,6 +1,6 @@
 # Shared data stores and the event bus of one DriveLink environment.
 # Owner: Platform Engineering. Each service owns its own database, Mongo database or Redis index.
-name: ${ENV_NAME:-drivelink}
+name: ${ENV_NAME:-dev}
 
 services:
   postgres:

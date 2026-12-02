@@ -112,7 +112,7 @@ The state file wins over shell variables. Thus `TEST_DATA_KEY=... platform/bin/e
 Give the key to a test suite with `env key`:
 
 ```sh
-export TEST_DATA_KEY="$(platform/bin/env key --name drivelink)"
+export TEST_DATA_KEY="$(platform/bin/env key --name dev)"
 pytest quality-engineering/api-tests
 ```
 
@@ -120,7 +120,7 @@ pytest quality-engineering/api-tests
 
 ## Modes and seams
 
-A seam is a network connection where a stand-in can replace the real part. Five options select the stand-ins of DriveLink (ARCHITECTURE.md section 7.4). Demo Control (its own repository, `demo-control`) sets them on its **Virtual services** page (one card for each part).
+A seam is a network connection where a stand-in can replace the real part. Five options select the stand-ins of DriveLink (ARCHITECTURE.md section 7.4). Demo Control (its own repository, `demo-control`) sets them on the **Stack** page of DriveLink (one card for each part).
 
 | Seam | Variable | Value `local` / `services` | Value `virtual` |
 | --- | --- | --- | --- |

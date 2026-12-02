@@ -21,14 +21,14 @@ Keys, tokens and virtual service endpoints are not in this repository. They are 
 
 ### Running web apps
 
-Two environments run on the demo machine. Each one has one host port: the gateway. `platform/bin/env list` shows the environments that exist.
+Two environments run on the demo machine, like dev and staging. Each one runs the stack of every demo that is on in it, and each stack has its own choice of local services and virtual services. Each environment has one host port: the gateway. `platform/bin/env list` shows the environments that exist.
 
-| Environment | Gateway | Upstreams | Secrets |
-| --- | --- | --- | --- |
-| `drivelink` | <http://localhost:18080> | `upstream-sim` (local) | dev |
-| `drivelink-vs` | <http://localhost:18081> | BlazeMeter virtual services | random |
+| Environment | Gateway | Purpose | Secrets | Public URL |
+| --- | --- | --- | --- | --- |
+| `dev` | <http://localhost:18080> | Development and tests on this machine | dev | Not possible |
+| `staging` | <http://localhost:18081> | Customer demos with Perfecto devices and BlazeMeter cloud engines | random | Yes (`env expose`) |
 
-| App | `drivelink` | `drivelink-vs` |
+| App | `dev` | `staging` |
 | --- | --- | --- |
 | Care Console 1.x (classic) | <http://localhost:18080/care/> | <http://localhost:18081/care/> |
 | Care Console 2.0 (next) | <http://localhost:18080/care/next/> | <http://localhost:18081/care/next/> |
@@ -38,12 +38,12 @@ Two environments run on the demo machine. Each one has one host port: the gatewa
 
 The baseline users: agent `agent@drivelink.test` / `care-demo`; customer `alex.rivera@drivelink.test` / `demo-password`, PIN `1234`, cars `DLEV26AURA0000101` (Aurora EV) and `DLGS25SLACE000202` (Solace).
 
-**Public URL.** Perfecto devices, Autonomous Testing and BlazeMeter cloud engines reach `drivelink-vs` through a Cloudflare quick tunnel. The host name changes each time the tunnel starts, so it is not in this file:
+**Public URL.** Perfecto devices, Autonomous Testing and BlazeMeter cloud engines reach `staging` through a Cloudflare quick tunnel. The host name changes each time the tunnel starts, so it is not in this file:
 
 ```sh
-cat platform/environments/.state/drivelink-vs.public-url   # the current tunnel URL
-platform/bin/env expose --name drivelink-vs --apply         # start a new tunnel
-platform/bin/env key --name drivelink-vs                    # the test data key
+cat platform/environments/.state/staging.public-url   # the current tunnel URL
+platform/bin/env expose --name staging --apply         # start a new tunnel
+platform/bin/env key --name staging                    # the test data key
 ```
 
 The baseline passwords are public. Close the tunnel after the demo.

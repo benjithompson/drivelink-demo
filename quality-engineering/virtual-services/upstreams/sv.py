@@ -13,12 +13,11 @@ Commands (all three virtual services, or one with --only tsp|crm|dms):
   test      run the conformance suite against the URLs in secrets.properties, with EXPECT_BASELINE=1
             (extra arguments go to pytest; pytest must be installed)
 
-Credentials: env BLAZEMETER_API_KEY = path to a JSON file with "id" and "secret" (Basic auth).
-The default is api-key.json in the repository root. The script never prints the key or the endpoints.
-Standard library only.
+Credentials: api-key.json ("id" and "secret", Basic auth) in SECRETS_DIR (default: the repository root), or the
+file that BLAZEMETER_API_KEY names. The script never prints the key or the endpoints.
+The REST client is bzm_sv of Demo Control ($DEMO_CONTROL_DIR/bin, default ../demo-control). Standard library only.
 """
 import argparse
-import base64
 import io
 import json
 import os
@@ -42,7 +41,6 @@ def _repo_root(start: Path) -> Path:
 
 ROOT = _repo_root(HERE)
 SECRETS = ROOT / "secrets.properties"
-API = "https://mock.blazemeter.com/api/v1"
 WORKSPACE = 2194183
 UPSTREAMS = {
     "tsp": {"name": "drivelink-tsp", "service_id": 448859, "vs_id": 373329, "secret": "TSP_VS_URL"},
@@ -53,76 +51,31 @@ VOLATILE = {"created", "updated", "createdBy", "updatedBy", "createdDate", "upda
             "createdAt", "updatedAt"}
 
 
-class ApiError(Exception):
-    pass
+# The BlazeMeter SV client is in Demo Control (bin/bzm_sv.py). "platform/bin/env run" sets DEMO_CONTROL_DIR.
+DEMO_CONTROL = Path(os.environ.get("DEMO_CONTROL_DIR") or ROOT.parent / "demo-control")
+sys.path.insert(0, str(DEMO_CONTROL / "bin"))
+try:
+    import bzm_sv  # noqa: E402
+except ImportError:
+    sys.exit(f"Demo Control is not at {DEMO_CONTROL}. Clone github.com/benjithompson/demo-control there, or set DEMO_CONTROL_DIR.")
+
+ApiError = bzm_sv.SVError
+_SV = None
 
 
-_AUTH = None
-
-
-def auth_header():
-    global _AUTH
-    if _AUTH is None:
-        path = Path(os.environ.get("BLAZEMETER_API_KEY") or ROOT / "api-key.json")
-        if not path.is_file():
-            sys.exit("Set BLAZEMETER_API_KEY to the path of a JSON file with 'id' and 'secret'.")
-        key = json.loads(path.read_text())
-        _AUTH = "Basic " + base64.b64encode(f"{key['id']}:{key['secret']}".encode()).decode()
-    return _AUTH
-
-
-def call(method, path, body=None, raw=False, retries=5):
-    """One REST call. Retries on 429, 5xx and network errors. The error text has no credentials."""
-    url = path if path.startswith("http") else f"{API}/workspaces/{WORKSPACE}{path}"
-    shown = path if not path.startswith("http") else path.replace(API, "")
-    data = json.dumps(body).encode() if body is not None else None
-    for attempt in range(retries):
-        req = urllib.request.Request(url, data=data, method=method, headers={
-            "Authorization": auth_header(), "Content-Type": "application/json", "Accept": "application/json"})
+def sv():
+    """The SV client of WORKSPACE, made at the first BlazeMeter call (the test command needs no key)."""
+    global _SV
+    if _SV is None:
         try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                payload = resp.read()
-            return payload if raw else (json.loads(payload) if payload else None)
-        except urllib.error.HTTPError as e:
-            text = e.read().decode(errors="replace")
-            if (e.code == 429 or e.code >= 500) and attempt < retries - 1:
-                time.sleep(2 ** attempt)
-                continue
-            raise ApiError(f"{method} {shown} -> {e.code}: {text[:500]}") from None
-        except urllib.error.URLError as e:
-            if attempt < retries - 1:
-                time.sleep(2 ** attempt)
-                continue
-            raise ApiError(f"{method} {shown} -> {e.reason}") from None
+            _SV = bzm_sv.SV(bzm_sv.load_key(Path(os.environ.get("SECRETS_DIR") or ROOT)), WORKSPACE)
+        except bzm_sv.SVError as e:
+            sys.exit(str(e))
+    return _SV
 
 
 def read_vs(u):
-    return call("GET", f"/service-mocks/{u['vs_id']}")["result"]
-
-
-def wait_tracking(tracking, timeout_s=600):
-    uuid = tracking["trackingId"]
-    end = time.monotonic() + timeout_s
-    while time.monotonic() < end:
-        t = call("GET", f"{API}/trackings/{uuid}")["result"]
-        if t["status"] in ("FINISHED", "FAILED"):
-            if t["status"] == "FAILED" or t.get("errors"):
-                raise ApiError(f"tracking {uuid}: {t['status']} {t.get('errors')}")
-            return t
-        time.sleep(5)
-    raise ApiError(f"tracking {uuid} did not finish in {timeout_s} s")
-
-
-def wait_status(u, wanted, timeout_s=600):
-    end = time.monotonic() + timeout_s
-    while time.monotonic() < end:
-        vs = read_vs(u)
-        if vs["status"] == wanted:
-            return vs
-        if vs["status"] == "FAILED":
-            raise ApiError(f"virtual service {u['vs_id']} FAILED")
-        time.sleep(5)
-    raise ApiError(f"virtual service {u['vs_id']} is not {wanted} after {timeout_s} s")
+    return sv().read(u["vs_id"])
 
 
 def endpoint(vs):
@@ -160,8 +113,7 @@ def cmd_deploy(key, u):
     vs = read_vs(u)
     if vs["status"] != "RUNNING":
         start = time.monotonic()
-        wait_tracking(call("GET", f"/service-mocks/{u['vs_id']}/deploy")["result"])
-        ready = wait_ready(wait_status(u, "RUNNING"))
+        ready = wait_ready(sv().deploy(u["vs_id"]))
         print(f"{key}: deployed, RUNNING and answering ({time.monotonic() - start:.0f} s, "
               f"of which {ready:.0f} s waiting for the endpoint).")
     else:
@@ -174,7 +126,7 @@ def cmd_stop(key, u):
     if vs["status"] in ("STOPPED", "NOT_DEPLOYED"):
         print(f"{key}: already {vs['status']}.")
         return
-    wait_tracking(call("GET", f"/service-mocks/{u['vs_id']}/stop")["result"])
+    sv().stop(u["vs_id"])
     print(f"{key}: stopped. The state stays until the next reset.")
 
 
@@ -183,8 +135,7 @@ def cmd_reset(key, u):
     if vs["status"] != "RUNNING":
         sys.exit(f"{key}: the virtual service is {vs['status']}. Run 'deploy' first.")
     start = time.monotonic()
-    wait_tracking(call("GET", f"/service-mocks/{u['vs_id']}/configure?keepBlazeData=false")["result"])
-    ready = wait_ready(wait_status(u, "RUNNING"))
+    ready = wait_ready(sv().configure(u["vs_id"], keep_data=False))
     print(f"{key}: reset to the baseline records, RUNNING and answering ({time.monotonic() - start:.0f} s, "
           f"of which {ready:.0f} s waiting for the endpoint).")
 
@@ -214,7 +165,7 @@ def service_data(archive):
 
 
 def cmd_export(key, u):
-    archive = zipfile.ZipFile(io.BytesIO(call("GET", f"/services/{u['service_id']}/export", raw=True)))
+    archive = zipfile.ZipFile(io.BytesIO(sv().call("GET", f"/services/{u['service_id']}/export", raw=True)))
     txn_file = next(n for n in archive.namelist() if n.startswith("txns_"))
     data = strip_volatile(json.loads(archive.read(txn_file)))
     data["transactions"].sort(key=lambda t: t["name"])

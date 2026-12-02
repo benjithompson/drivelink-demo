@@ -36,7 +36,14 @@
         "values": [
           "local",
           "virtual"
-        ]
+        ],
+        "vs": {
+          "virtual": [
+            "tsp",
+            "crm",
+            "dms"
+          ]
+        }
       },
       {
         "key": "gateway",
@@ -46,7 +53,12 @@
         "values": [
           "services",
           "virtual"
-        ]
+        ],
+        "vs": {
+          "virtual": [
+            "proto"
+          ]
+        }
       },
       {
         "key": "groups",
@@ -75,7 +87,12 @@
         "values": [
           "services",
           "virtual"
-        ]
+        ],
+        "vs": {
+          "virtual": [
+            "care-api"
+          ]
+        }
       },
       {
         "key": "batteryInsights",
@@ -86,7 +103,12 @@
         "values": [
           "local",
           "virtual"
-        ]
+        ],
+        "vs": {
+          "virtual": [
+            "battery-insights"
+          ]
+        }
       }
     ],
     "vars": [
@@ -145,6 +167,7 @@
       "key": "tsp",
       "name": "drivelink-tsp",
       "id": 373329,
+      "urlSecret": "TSP_VS_URL",
       "node": "tsp",
       "group": "Partners",
       "for": "Telematics vendor (TSP)"
@@ -153,6 +176,7 @@
       "key": "crm",
       "name": "drivelink-crm",
       "id": 373332,
+      "urlSecret": "CRM_VS_URL",
       "node": "crm",
       "group": "Partners",
       "for": "CRM"
@@ -161,6 +185,7 @@
       "key": "dms",
       "name": "drivelink-dms",
       "id": 373333,
+      "urlSecret": "DMS_VS_URL",
       "node": "dms",
       "group": "Partners",
       "for": "Dealer system (DMS, SOAP)"
@@ -169,6 +194,7 @@
       "key": "proto",
       "name": "drivelink-proto",
       "id": 361664,
+      "urlSecret": "MOCK_BASE_URL",
       "node": "proto",
       "group": "Mobile API",
       "for": "The whole public mobile API /v1"
@@ -177,6 +203,7 @@
       "key": "identity",
       "name": "drivelink-identity",
       "id": 373430,
+      "urlSecret": "IDENTITY_VS_URL",
       "node": "idn",
       "group": "Internal APIs",
       "for": "identity-service"
@@ -185,6 +212,7 @@
       "key": "vehicle",
       "name": "drivelink-vehicle",
       "id": 373431,
+      "urlSecret": "VEHICLE_VS_URL",
       "node": "veh",
       "group": "Internal APIs",
       "for": "vehicle-service"
@@ -193,6 +221,7 @@
       "key": "charging",
       "name": "drivelink-charging",
       "id": 373432,
+      "urlSecret": "CHARGING_VS_URL",
       "node": "chg",
       "group": "Internal APIs",
       "for": "charging-service"
@@ -201,6 +230,7 @@
       "key": "aftersales",
       "name": "drivelink-aftersales",
       "id": 373433,
+      "urlSecret": "AFTERSALES_VS_URL",
       "node": "aft",
       "group": "Internal APIs",
       "for": "aftersales-service"
@@ -209,6 +239,7 @@
       "key": "notification",
       "name": "drivelink-notification",
       "id": 373429,
+      "urlSecret": "NOTIFICATION_VS_URL",
       "node": "ntf",
       "group": "Internal APIs",
       "for": "notification-service"
@@ -217,6 +248,7 @@
       "key": "care-api",
       "name": "drivelink-care-api",
       "id": 373434,
+      "urlSecret": "CARE_API_VS_URL",
       "node": "cvs",
       "group": "Care API",
       "for": "The Care API /care/api, for the Care Console"
@@ -225,6 +257,7 @@
       "key": "battery-insights",
       "name": "drivelink-battery-insights",
       "id": 374757,
+      "urlSecret": "BATTERY_INSIGHTS_VS_URL",
       "node": "bis",
       "group": "Internal APIs",
       "for": "battery-insights-service (in development)"
@@ -320,7 +353,12 @@
         "-p",
         "no:cacheprovider"
       ],
-      "timeout": 900
+      "timeout": 900,
+      "vs": [
+        "tsp",
+        "crm",
+        "dms"
+      ]
     },
     {
       "key": "conformance-internal",
@@ -340,7 +378,16 @@
         "-p",
         "no:cacheprovider"
       ],
-      "timeout": 900
+      "timeout": 900,
+      "vs": [
+        "identity",
+        "vehicle",
+        "charging",
+        "aftersales",
+        "notification",
+        "care-api",
+        "battery-insights"
+      ]
     },
     {
       "key": "bzm",
@@ -363,11 +410,42 @@
           "key": "test",
           "label": "BlazeMeter test",
           "options": [
-            "16078709",
-            "16078760",
-            "16078836",
-            "15970009",
-            "15966561"
+            {
+              "value": "16078709",
+              "label": "drivelink-gateway-journey",
+              "desc": "Customer journey · cloud engines through the tunnel",
+              "entry": "tun"
+            },
+            {
+              "value": "16078760",
+              "label": "drivelink-gateway-journey-opl",
+              "desc": "Customer journey · private location, no tunnel",
+              "entry": "pl"
+            },
+            {
+              "value": "16078836",
+              "label": "drivelink-gateway-journey-tdo",
+              "desc": "Customer journey · one data pack per user (Test Data)",
+              "entry": "tun"
+            },
+            {
+              "value": "15970009",
+              "label": "drivelink-api-ci",
+              "desc": "App traffic to drivelink-proto · CI size",
+              "entry": "proto",
+              "vs": [
+                "proto"
+              ]
+            },
+            {
+              "value": "15966561",
+              "label": "drivelink-api-load",
+              "desc": "App traffic to drivelink-proto · demo size",
+              "entry": "proto",
+              "vs": [
+                "proto"
+              ]
+            }
           ]
         }
       ],
@@ -395,25 +473,91 @@
       "cwd": "../..",
       "run": [
         "{python}",
-        "mobile/tests/ci/pat_suite.py"
+        "demos/drivelink/tools/ci.py",
+        "pat",
+        "--suite",
+        "{param:suite}"
       ],
       "envVars": {
         "PAT_AUTHORIZATION": "{file?:pat-authorization.txt}",
-        "PAT_API_TOKEN": "{file?:pat-api-token.txt}",
-        "PAT_SUITE_ID": "{param:suite}"
+        "PAT_API_TOKEN": "{file?:pat-api-token.txt}"
       },
       "params": [
         {
           "key": "suite",
           "label": "Suite",
           "options": [
-            "587",
-            "584",
-            "583"
+            {
+              "value": "587",
+              "label": "DriveLink – CI"
+            },
+            {
+              "value": "584",
+              "label": "DriveLink – Smoke"
+            },
+            {
+              "value": "583",
+              "label": "DriveLink – Core"
+            }
           ]
         }
       ],
-      "timeout": 1800
+      "timeout": 3700,
+      "desc": "With a PAT token in SECRETS_DIR, it runs here. Without one, GitHub Actions runs it (workflow Run tests).",
+      "vs": [
+        "proto"
+      ]
+    },
+    {
+      "key": "care-web",
+      "title": "Care Console web flow (Playwright)",
+      "type": "web",
+      "needs": "env",
+      "cwd": "../../customer-care/tests/perfecto-playwright",
+      "run": [
+        "npm",
+        "run",
+        "control"
+      ],
+      "params": [
+        {
+          "key": "target",
+          "label": "Browser",
+          "options": [
+            {
+              "value": "local",
+              "label": "Local Chromium",
+              "desc": "Headless Chromium on this machine, through the gateway."
+            },
+            {
+              "value": "perfecto",
+              "label": "Perfecto · Chrome on Windows 11",
+              "desc": "A Perfecto desktop browser, through the public URL. Uses Perfecto browser time."
+            }
+          ]
+        }
+      ],
+      "envVars": {
+        "PERFECTO": "{param:target}",
+        "GATEWAY_URL": "{gateway}",
+        "PUBLIC_URL": "{publicUrl?}",
+        "PERFECTO_SECURITY_TOKEN": "{json?:perfecto-api-key.json#key}",
+        "PERFECTO_JOB_NAME": "care-console-playwright"
+      },
+      "timeout": 900,
+      "desc": "An agent signs in, finds the customer Alex Rivera by email, opens the Customer 360 and signs out. The same test runs on Care Console 1.x (classic) and 2.0 (next). Nothing changes on the server."
+    },
+    {
+      "key": "pipeline",
+      "title": "Continuous testing pipeline (GitHub Actions)",
+      "type": "pipeline",
+      "cwd": "../..",
+      "run": [
+        "{python}",
+        "demos/drivelink/tools/ci.py",
+        "pipeline"
+      ],
+      "timeout": 5400
     }
   ],
   "control": {
@@ -448,7 +592,7 @@
     ],
     "stateDir": "../../platform/environments/.state",
     "secretsFile": "../../secrets.properties",
-    "defaultName": "drivelink",
+    "defaultName": "dev",
     "defaultPort": 8000,
     "secrets": [
       {

@@ -5,7 +5,7 @@ Owner: the Perfectum demo. Standard library only. Demo Control runs them through
 so does the CLI, the same way:
 
     platform/bin/env run perfectum                       # list the commands
-    platform/bin/env run perfectum reset-patients --target env --patient all --name drivelink
+    platform/bin/env run perfectum reset-patients --target env --patient all --name dev
     platform/bin/env run perfectum web-source --source cloud --restart yes
     platform/bin/env run perfectum mobile-build --source Cloud
 

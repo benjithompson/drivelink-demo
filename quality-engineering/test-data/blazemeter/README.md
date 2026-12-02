@@ -77,7 +77,7 @@ The create request has no response action. When the pack call fails, the extract
 
 ### Where the test data key is stored
 
-The test data key of `drivelink-vs` is in the test, at `dependencies.data.entities.packCustomers.targets.drivelinkDataPacks.requestConfig.privateVariables.testDataKey`. The publish logs show `##PRIVATE_VARIABLE:testDataKey##` [M]. But `GET /api/v4/tests/16078836` returns the value in clear text [M]. Thus every member of the workspace "Ben T" who can read the test can read the key. The key gives full access to the data packs of this environment. Run `apply` again after the key changes.
+The test data key of `staging` is in the test, at `dependencies.data.entities.packCustomers.targets.drivelinkDataPacks.requestConfig.privateVariables.testDataKey`. The publish logs show `##PRIVATE_VARIABLE:testDataKey##` [M]. But `GET /api/v4/tests/16078836` returns the value in clear text [M]. Thus every member of the workspace "Ben T" who can read the test can read the key. The key gives full access to the data packs of this environment. Run `apply` again after the key changes.
 
 ## Agentic setup through the API, step by step
 
@@ -119,7 +119,7 @@ The tool never prints the BlazeMeter key, the test data key or a pack password. 
 
 Before a run:
 
-1. Make sure that the environment `drivelink-vs` runs and that the tunnel is up: `platform/bin/env expose --name drivelink-vs`. A new tunnel has a new host. Then run `upload` and `apply` again (the host is in the Taurus file and in the target `baseUrl`).
+1. Make sure that the environment `staging` runs and that the tunnel is up: `platform/bin/env expose --name staging`. A new tunnel has a new host. Then run `upload` and `apply` again (the host is in the Taurus file and in the target `baseUrl`).
 2. Run `preview` and `dry-run --rows 2`. The dry run must show `HTTP [201]` for each row and `pack status DELETED` for each teardown.
 3. Run `run --test 16078836`.
 

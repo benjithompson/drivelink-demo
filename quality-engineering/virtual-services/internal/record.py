@@ -14,7 +14,7 @@ ids into the recorded bodies (VIN, user, contact, e-mail, name), and the fixed a
 so that every file describes the baseline pack. It never records a token: build.py makes the
 token of the identity virtual service.
 
-Usage: ./record.py [--name drivelink]
+Usage: ./record.py [--name dev]
 Standard library only.
 """
 import argparse
@@ -123,7 +123,7 @@ def save(target, name, answer, subst):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--name", default="drivelink", help="environment name (default drivelink)")
+    ap.add_argument("--name", default="dev", help="environment name (default dev)")
     env = Env(ap.parse_args().name)
 
     # agent id of this environment -> usr-9001

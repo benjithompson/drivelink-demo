@@ -1,0 +1,14 @@
+{
+  "name": "care-console-perfecto-playwright",
+  "private": true,
+  "description": "Care Console web flow with Playwright, on a Perfecto desktop browser or on local Chromium",
+  "scripts": {
+    "test": "playwright test",
+    "list": "playwright test --list",
+    "control": "npm ci --no-audit --no-fund --silent && playwright install chromium && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "@types/node": "^24.0.0"
+  }
+}

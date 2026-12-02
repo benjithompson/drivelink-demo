@@ -1,7 +1,8 @@
 name: Continuous testing
 
 # One commit goes through the Perforce continuous testing platform:
-#   1. API tests (BlazeMeter API Monitoring) check that the virtual service is up and answers.
+#   1. API tests (BlazeMeter API Monitoring) check that the virtual service is up and answers. This is the gate
+#      (vs-gate.yml): when it fails, the tests after it do not start.
 #   2. Then, in parallel:
 #      - Mobile AI tests: a Perforce Autonomous Testing suite runs on a real Perfecto device.
 #      - Load test: a short BlazeMeter test sends app traffic to the same virtual service.
@@ -31,15 +32,9 @@ permissions:
 
 jobs:
   api:
-    name: API tests · virtual service
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 quality-engineering/api-tests/ci/api_monitoring.py
-        env:
-          BZM_APITEST_TRIGGER_URL: ${{ secrets.BZM_APITEST_TRIGGER_URL }}
-          BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
+    name: API tests · virtual service gate
+    uses: ./.github/workflows/vs-gate.yml
+    secrets: inherit
 
   mobile:
     name: Mobile AI tests · Autonomous Testing on Perfecto
@@ -48,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 mobile/tests/ci/pat_suite.py
         env:
           PAT_AUTHORIZATION: ${{ secrets.PAT_AUTHORIZATION }}
@@ -64,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 quality-engineering/performance/ci/blazemeter_load.py
         env:
           BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
