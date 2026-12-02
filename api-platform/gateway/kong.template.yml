@@ -9,8 +9,8 @@
 # CARE_API_MODE (services | virtual): with "virtual", /care/api goes to the BlazeMeter virtual service
 # drivelink-care-api (CARE_API_VIRTUAL_URL). The Care Console files stay on care-bff and care-console-next.
 #
-# Add-on demos (Arcwell Health, Perfectum): their services and routes are not in this file. Each add-on that is on
-# mounts its demos/<id>/gateway.yml into routes.d; the two #@include lines below insert them (see README.md).
+# Extra route fragments: a compose overlay can mount files into routes.d; the two #@include lines below insert
+# them (see README.md). None by default.
 # A route whose name ends in "test-data" gets the test data key errors of qe-test-data.
 _format_version: "3.0"
 _transform: true
@@ -78,7 +78,7 @@ services:
     write_timeout: 30000
     retries: 1
 #@endif
-  # The services of the add-on demos: the services section of each file in routes.d (demos/<id>/gateway.yml).
+  # The services section of each fragment file in routes.d.
 #@include services
 
 routes:
@@ -220,7 +220,7 @@ routes:
           key_in_body: false
           hide_credentials: false
 
-  # --- The routes of the add-on demos: the routes section of each file in routes.d (demos/<id>/gateway.yml).
+  # --- The routes section of each fragment file in routes.d.
 #@include routes
 
 plugins:

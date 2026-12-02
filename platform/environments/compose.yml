@@ -87,8 +87,7 @@ services:
       TEST_DATA_KEY: ${TEST_DATA_KEY:-dev-test-data-key}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-1200}
       CARE_CORS_ORIGINS: ${CARE_CORS_ORIGINS:-*}
-      # An add-on demo adds its routes in its own compose file: it mounts demos/<id>/gateway.yml into
-      # /opt/drivelink-gateway/routes.d/ and sets the variables of its seams here.
+      # Extra route fragments can be mounted into /opt/drivelink-gateway/routes.d/ (see api-platform/gateway).
     healthcheck:
       test: ["CMD", "kong", "health"]
       interval: 5s

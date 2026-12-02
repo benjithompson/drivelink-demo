@@ -29,7 +29,6 @@ The gateway is the only entry point. Only the gateway publishes a port on the ho
 | [environments/compose.yml](environments/compose.yml) | The full environment. It includes `compose.infra.yml`. |
 | [environments/compose.infra.yml](environments/compose.infra.yml) | The data stores and the event bus only. Use it alone for service development (it publishes the data store ports). |
 | [environments/compose.infra.no-ports.yml](environments/compose.infra.no-ports.yml) | Removes the data store ports in a full environment. |
-| [environments/compose.arcwell.yml](environments/compose.arcwell.yml), [environments/compose.perfectum.yml](environments/compose.perfectum.yml) | The overlays of the add-on demos Arcwell Health and Perfectum (`--arcwell on`, `--perfectum on`). Each mounts the `gateway.yml` of its demo into the gateway. |
 | [environments/compose.isolate.yml](environments/compose.isolate.yml), [environments/compose.nogateway.yml](environments/compose.nogateway.yml) | The overlays of `env isolate` (one part alone). |
 | [environments/compose.debug.yml](environments/compose.debug.yml) | The debug overlay. It publishes the service ports and the data store ports on `127.0.0.1`. |
 | [environments/infra/postgres-init.sql](environments/infra/postgres-init.sql) | One database and one owner role per service. |
@@ -72,7 +71,7 @@ The environment runs two versions of the Care Console side by side: Care Console
 
 | Command | Result |
 | --- | --- |
-| `env up [--name N] [--port P] [--upstreams local\|virtual] [--gateway services\|virtual] [--virtual-groups a,b] [--care-api services\|virtual] [--battery-insights local\|virtual] [--debug\|--no-debug] [--dev-secrets\|--random-secrets] [--force]` | Builds and starts the environment, waits, prints the summary. See [Secrets](#secrets). Each add-on demo adds its options from its demo.json (`--arcwell …`, `--perfectum …`): run `platform/bin/env help` for all options. |
+| `env up [--name N] [--port P] [--upstreams local\|virtual] [--gateway services\|virtual] [--virtual-groups a,b] [--care-api services\|virtual] [--battery-insights local\|virtual] [--debug\|--no-debug] [--dev-secrets\|--random-secrets] [--force]` | Builds and starts the environment, waits, prints the summary. See [Secrets](#secrets). Run `platform/bin/env help` for all options. |
 | `env down [--name N] [--volumes]` | Stops the environment. `--volumes` also deletes its data. It also closes the tunnel. |
 | `env reset [--name N] [up options]` | `down --volumes`, then `up`. Use it to start with clean data. |
 | `env status [--name N]` | The containers and their health, `/v1/health`, the status of the baseline pack, the modes, `secrets: random` or `secrets: dev`. |
@@ -160,14 +159,6 @@ docker compose --project-name drivelink --project-directory platform/environment
   --env-file platform/environments/.env.example --env-file platform/environments/.state/drivelink.env \
   -f platform/environments/compose.yml up -d --build --wait
 ```
-
-## The second demo: Arcwell Health
-
-`platform/bin/env up --name <env> --arcwell on` adds [Arcwell Health](../demos/arcwell/README.md) to a DriveLink environment: 6 containers (`compose.arcwell.yml`) on the same gateway, Postgres and Kafka. The gateway then routes `/arcwell`. `--arcwell off` removes the containers; the Arcwell databases stay. Its seams: `--arcwell-partners local|virtual`, `--arcwell-portal-api services|virtual` and `--arcwell-clinical-review local|virtual` (the virtual service URLs come from `secrets.properties`).
-
-## The third demo: Perfectum
-
-`platform/bin/env up --name <env> --perfectum on` adds perfectum-api, the Patient API of [Perfectum](../demos/perfectum/README.md), to a DriveLink environment (`compose.perfectum.yml`), on the same gateway and Postgres. The gateway then routes `/perfectum/api`. Its seam: `--perfectum-api services|virtual`.
 
 ## Isolate one part
 

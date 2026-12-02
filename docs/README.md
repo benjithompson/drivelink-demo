@@ -13,7 +13,7 @@ The originals are Claude artifacts. They are private to their owner: [Continuous
 
 ## Demo Control
 
-Demo Control (its own repository, `demo-control`) is the local web page that runs the demo: start the environment, open the public URL, start and reset the virtual services, and run every test, on the live system map. Start it with `platform/bin/control`. Its home page shows customers the system diagram: who owns each part, and where Perfecto and BlazeMeter remove each blocker. The controls are in its admin console (**Menu → Admin console**). Its app switch (**Menu → App to demo**) selects DriveLink, [Arcwell Health](../demos/arcwell/README.md) (specialty health benefits with EDI claims) or [Perfectum](../demos/perfectum/README.md) (a patient portal with two Demo Apps). The two add-on demos run on the platform of a DriveLink environment.
+Demo Control (its own repository, `demo-control`) is the local web page that runs the demo: start the environment, open the public URL, start and reset the virtual services, and run every test, on the live system map. Start it with `platform/bin/control`. Its home page shows customers the system diagram: who owns each part, and where Perfecto and BlazeMeter remove each blocker. The controls are in its admin console (**Menu → Admin console**). Demo Control also runs other demos; each one is in its own repository and has its own environments.
 
 ## Resources
 
@@ -101,8 +101,6 @@ All virtual services are in account 291446, workspace 2194183, BlazeMeter cloud,
 | `drivelink-care-api` | 448869 | 373434 | care-bff Care API `/care/api` | `CARE_API_VS_URL` |
 | `drivelink-battery-insights` | 449116 | 374757 | battery-insights-service, still in development | `BATTERY_INSIGHTS_VS_URL` |
 
-The 6 Arcwell virtual services and the Perfectum virtual service are in [demos/arcwell/virtual-services/](../demos/arcwell/virtual-services/README.md) and [demos/perfectum/virtual-services/](../demos/perfectum/virtual-services/README.md).
-
 Details and commands (status, deploy, stop, reset):
 
 - Upstreams: [virtual-services/upstreams](../quality-engineering/virtual-services/upstreams/README.md) (`sv.py`)
@@ -152,8 +150,8 @@ Repository: <https://github.com/benjithompson/drivelink-demo>.
 | Workflow | What it runs |
 | --- | --- |
 | [Continuous testing](https://github.com/benjithompson/drivelink-demo/actions/workflows/continuous-testing.yml) | On each push to `main`: API Monitoring first, then the Autonomous Testing suite 587 and the BlazeMeter test 15970009 in parallel |
-| [BlazeMeter tests](https://github.com/benjithompson/drivelink-demo/actions/workflows/blazemeter-tests.yml) | On demand: API Monitoring, then the tests 15970009 and 15966561 in parallel |
-| [Run tests](https://github.com/benjithompson/drivelink-demo/actions/workflows/run-tests.yml) | On demand: one Autonomous Testing suite or one BlazeMeter test |
+| [DriveLink · BlazeMeter tests](https://github.com/benjithompson/demo-control/actions/workflows/drivelink-blazemeter-tests.yml) (in Demo Control) | On demand: API Monitoring, then the tests 15970009 and 15966561 in parallel |
+| [DriveLink · Run tests](https://github.com/benjithompson/demo-control/actions/workflows/drivelink-run-tests.yml) (in Demo Control) | On demand: one Autonomous Testing suite or one BlazeMeter test |
 
 ## About the links
 

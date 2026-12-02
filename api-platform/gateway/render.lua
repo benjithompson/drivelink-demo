@@ -12,7 +12,7 @@
 --   #@if <cond> / #@else / #@endif   keep or drop the lines in between. Blocks can nest.
 --   #@include <section>  insert that section of each fragment file in GATEWAY_ROUTES_DIR (default: routes.d next
 --                       to the template), in file-name order. A fragment file has sections that start with
---                       "#@section <name>" and uses the same syntax. An add-on demo mounts its fragment there
+--                       "#@section <name>" and uses the same syntax. A compose overlay mounts a fragment there
 --                       (demos/<id>/gateway.yml), so its services and routes exist only when the demo is on.
 -- Conditions (prefix "!" negates):
 --   services:<group>    the API group goes to the services of this environment

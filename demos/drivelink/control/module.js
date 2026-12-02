@@ -764,8 +764,8 @@
       const vs = e ? virtualInUse(e) || [] : [];
       return e ? `${e.name} is ${!e.running ? "stopped" : e.running === e.total && e.health === 200 ? "running" : "starting"} · ${vs.length ? `virtual services: ${vs.join(", ")}` : "no virtual services"}. Select a part to learn what it is.` : "No environment yet.";
     }
-    const hint = () => { const e = env(); const a = e ? appsIn(e) : []; return !e ? "" : `DriveLink is always part of ${envName()}.${a.length > 1 ? ` ${a.slice(1).join(" and ")} also run${a.length > 2 ? "" : "s"} in it.` : ""}`; };
-    /** The DriveLink panel of its Overview page. Demo Control draws the header of the base demo, and the parts and their
+    const hint = () => { const e = env(); return !e ? "" : `The DriveLink stack runs in ${envName()}.`; };
+    /** The DriveLink panel of its Overview page. Demo Control draws the environment header, and the parts and their
      *  switches follow on the same page, so DriveLink adds nothing here. */
     function buildEnvPanel(slot) { if (slot) slot.hidden = true; }
     function updateEnvPanel() {}

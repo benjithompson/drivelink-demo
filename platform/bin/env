@@ -6,4 +6,5 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DC="${DEMO_CONTROL_DIR:-$HERE/../../../demo-control}"
 [ -f "$DC/bin/env.py" ] || { echo "error: Demo Control is not at $DC. Clone github.com/benjithompson/demo-control there, or set DEMO_CONTROL_DIR." >&2; exit 1; }
+export DEMO="${DEMO:-drivelink}"  # a new environment from this command belongs to DriveLink
 exec python3 "$DC/bin/env.py" "$@"
