@@ -11,12 +11,16 @@ Environment:
   BZM_APITEST_BUCKET       optional, default 1wvb0vzyyuid (used when the trigger answer has no bucket key)
   TIMEOUT_S                optional, default 300
 
+A result that is not there yet (HTTP 404 or a 5xx answer right after the trigger) counts as "still running": the
+script asks again until TIMEOUT_S.
+
 Exit 0 = every test passed, 1 = a test failed or timed out, 2 = settings missing.
 """
 import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.request
 
 API = "https://api.runscope.com"
@@ -54,7 +58,12 @@ def main() -> int:
                 continue
             bucket = run.get("bucket_key") or os.environ.get("BZM_APITEST_BUCKET") or "1wvb0vzyyuid"
             url = f"{API}/buckets/{bucket}/tests/{run['test_id']}/results/{run['test_run_id']}"
-            data = request("GET", url, token)["data"]
+            try:
+                data = request("GET", url, token)["data"]
+            except urllib.error.HTTPError as e:
+                if e.code == 404 or e.code >= 500:  # the run is not readable yet: ask again
+                    continue
+                raise
             if data.get("result") in ("pass", "fail"):
                 results[run["test_run_id"]] = data
                 print(f"  {data['result'].upper():4}  {run['test_name']}  "
