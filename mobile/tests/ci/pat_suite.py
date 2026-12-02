@@ -11,6 +11,7 @@ Environment:
   PAT_SUITE_ID        default 587 ("DriveLink – CI")
   PAT_ENVIRONMENT_ID  default 493 ("DriveLink Android")
   TIMEOUT_S           optional, default 1500
+  SUMMARY_TITLE       optional, the title of the job summary
   POLL_S              optional, default 60
 
 Exit 0 = every test run passed, 1 = a run failed or timed out, 2 = settings missing.
@@ -129,7 +130,7 @@ def main() -> int:
 
     done = runs and all(str(r.get("status", "")).lower() not in PENDING for r in runs)
     ok = bool(done) and all(str(r.get("status", "")).lower() in ("pass", "passed") for r in runs)
-    rows = ["### Mobile AI tests (Perforce Autonomous Testing on Perfecto)", "",
+    rows = [f"### {os.environ.get('SUMMARY_TITLE') or 'Mobile AI tests (Perforce Autonomous Testing on Perfecto)'}", "",
             f"Suite {suite}, suite run {run_id} · [Open in PAT]({link})", "",
             "| Scenario | Result |", "| --- | --- |"]
     for r in runs:
