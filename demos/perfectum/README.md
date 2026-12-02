@@ -35,6 +35,28 @@ platform/bin/env up --name dev --perfectum off                         # removes
 
 The API is at `http://localhost:<gateway port>/perfectum/api/v1`. The Android emulator reaches it at `http://10.0.2.2:<gateway port>/perfectum/api/v1`. Perfecto devices use the virtual service URL (`PERFECTUM_API_VS_URL` in `secrets.properties`) or a public gateway URL (`platform/bin/env expose`).
 
+## Run the tests in GitHub Actions
+
+The workflow **Perfectum tests** ([perfectum-tests.yml](../../.github/workflows/perfectum-tests.yml)) runs the Autonomous Testing suite **Perfectum MaiChart – Core Flows v2** (792, application 468) in Chrome. Start it from **Actions → Perfectum tests → Run workflow**. The jobs run in this order; when one fails, the jobs after it do not start.
+
+| Job | What it does |
+| --- | --- |
+| Virtual service gate | Makes sure that `perfectum-patient-api` runs in BlazeMeter and that `GET /perfectum/api/v1/health` answers 200. When the virtual service is stopped, the gate starts it (input **start_vs**, on by default). |
+| API tests | The conformance suite (23 checks) against the virtual service. |
+| Reset Demo Patients | All 10 Demo Patients go back to the seed data in the virtual service. The scenarios do not reset, and two of them change the data of a patient. |
+| Perfecto AI tests | Checks that the Web Demo App answers at `PERFECTUM_WEB_URL`, then runs the suite and waits for its test runs. |
+
+Each job that calls the virtual service checks it again first ([ci/vs_ready.py](ci/vs_ready.py)). The endpoint of the virtual service is masked in the log.
+
+Before a run, on the Mac (Demo Control → Perfectum → Apps): start the Web Demo App with the data source **Cloud service**, and open its tunnel. Step 1 of each scenario opens the tunnel address, and the repository variable `PERFECTUM_WEB_URL` holds the same address. A new tunnel gets a new address: update step 1 of the scenarios and the variable.
+
+| Setting | Kind | Value |
+| --- | --- | --- |
+| `BLAZEMETER_API_KEY_ID`, `BLAZEMETER_API_KEY_SECRET` | Secret | The BlazeMeter API key |
+| `PAT_AUTHORIZATION` | Secret | The Authorization header of the Autonomous Testing MCP server |
+| `PAT_CLOUD` | Variable | `demo` |
+| `PERFECTUM_WEB_URL` | Variable | The tunnel address of the Web Demo App, without `/login` |
+
 ## The Demo Patients
 
 10 Demo Patients, password `Demo2026!`, code `123456`. They have the same clinical data; only the name and the masked phone differ.
