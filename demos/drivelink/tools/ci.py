@@ -8,8 +8,9 @@ through the "tests" of ../demo.json, and so does the CLI, the same way:
     platform/bin/env run drivelink pipeline            # the "Continuous testing" workflow on main
 
 pat: with PAT_AUTHORIZATION or PAT_API_TOKEN (the manifest reads them from the key files), it runs
-mobile/tests/ci/pat_suite.py on this machine. Without them, it starts the workflow "Run tests" (target perfecto),
-which uses the PAT_AUTHORIZATION secret of the repository. A GitHub run is followed to its end.
+mobile/tests/ci/pat_suite.py on this machine. Without them, it starts the workflow "DriveLink · Run tests" (target
+perfecto) in the demo-control repository, which holds the workflows of the demos that you start by hand and the
+PAT_AUTHORIZATION secret. pipeline starts "Continuous testing" in this repository. A GitHub run is followed to its end.
 """
 from __future__ import annotations
 
@@ -50,23 +51,27 @@ def gh(*args: str, capture: bool = False) -> subprocess.CompletedProcess:
         fail("The GitHub CLI (gh) is not installed.")
 
 
-def workflow(name: str, fields: dict[str, str]) -> None:
-    """Start a workflow on main, then follow its run to the end. Exit code: that of the run."""
+CONTROL_REPO = "benjithompson/demo-control"
+
+
+def workflow(name: str, fields: dict[str, str], repo: str = "") -> None:
+    """Start a workflow on main (of this repository, or of repo), then follow its run to the end. Exit code: that of the run."""
     if gh("auth", "status", capture=True).returncode:
         fail("gh is not signed in: run gh auth login.")
-    argv = ["workflow", "run", name, "--ref", "main"] + [a for k, v in fields.items() for a in ("-f", f"{k}={v}")]
+    where = ["-R", repo] if repo else []
+    argv = ["workflow", "run", name, "--ref", "main", *where] + [a for k, v in fields.items() for a in ("-f", f"{k}={v}")]
     say("$ gh " + " ".join(argv))
     if gh(*argv).returncode:
         sys.exit(1)
     say("Waiting for GitHub to start the run …")
     for _ in range(12):
         time.sleep(5)
-        out = gh("run", "list", "--workflow", name, "--limit", "1", "--json", "databaseId,url,createdAt,event", capture=True).stdout
+        out = gh("run", "list", "--workflow", name, *where, "--limit", "1", "--json", "databaseId,url,createdAt,event", capture=True).stdout
         runs = json.loads(out or "[]")
         if runs and runs[0].get("event") == "workflow_dispatch" and \
                 time.time() - calendar.timegm(time.strptime(runs[0]["createdAt"].replace("Z", ""), "%Y-%m-%dT%H:%M:%S")) < 120:
             say(f"Run: {runs[0]['url']}")
-            sys.exit(gh("run", "watch", str(runs[0]["databaseId"]), "--exit-status", "--interval", "20").returncode)
+            sys.exit(gh("run", "watch", str(runs[0]["databaseId"]), *where, "--exit-status", "--interval", "20").returncode)
     fail("GitHub did not show the run. Open the Actions page of the repository.")
 
 
@@ -80,7 +85,7 @@ def cmd_pat(a) -> None:
                                 env={**os.environ, "PAT_SUITE_ID": a.suite}).returncode)
     say(f"Suite {a.suite} · {names[a.suite]}: no PAT token here (pat-api-token.txt or pat-authorization.txt), "
         "so GitHub Actions runs it.")
-    workflow("run-tests.yml", {"target": "perfecto", "suite": f"{a.suite} · {names[a.suite]}"})
+    workflow("drivelink-run-tests.yml", {"target": "perfecto", "suite": f"{a.suite} · {names[a.suite]}"}, CONTROL_REPO)
 
 
 def cmd_pipeline(_a) -> None:

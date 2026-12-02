@@ -12,7 +12,7 @@ The gateway is the only entry point of a DriveLink environment. It is Kong Gatew
 | [docker-entrypoint.sh](docker-entrypoint.sh) | Renders the config, then starts Kong. The argument `check` renders and checks the config only. |
 | [render.lua](render.lua) | The template renderer (LuaJIT of the Kong image). The syntax is at the top of the file. |
 | [kong.template.yml](kong.template.yml) | The services, routes, consumers and plugins. |
-| `routes.d/` (in the image) | The services and routes of the add-on demos. Each add-on demo keeps them in `demos/<id>/gateway.yml`, and its compose file mounts that file here. `#@include services` and `#@include routes` in the template insert them. |
+| `routes.d/` (in the image) | Extra route fragments (none by default). A compose overlay mounts a fragment file here. `#@include services` and `#@include routes` in the template insert them. |
 | [test/test-routing.py](test/test-routing.py) | The routing test. It uses the dummy backend [test/echo-server.py](test/echo-server.py). |
 
 ## Routes
@@ -142,13 +142,13 @@ docker run --rm -e JWT_SECRET=x -e TEST_DATA_KEY=y drivelink-gateway check
 2. Add the route to the route table in this file and to `ROUTES` in [test/test-routing.py](test/test-routing.py).
 3. Run the routing test.
 
-A route of an add-on demo (Arcwell Health, Perfectum, or a new demo) goes in `demos/<id>/gateway.yml`, not in the template. That file has a `#@section services` and a `#@section routes` part, with the same syntax as the template. The compose file of the demo mounts it:
+A route that only some environments need can go in a fragment file instead of the template. The file has a `#@section services` and a `#@section routes` part, with the same syntax as the template. A compose overlay mounts it:
 
 ```yaml
 services:
   gateway:
     volumes:
-      - ../../demos/<id>/gateway.yml:/opt/drivelink-gateway/routes.d/<id>.yml:ro
+      - ./<name>.gateway.yml:/opt/drivelink-gateway/routes.d/<name>.yml:ro
     environment:
-      <ID>_API_MODE: ${<ID>_API_MODE:-services}   # the variables that its #@if lines read
+      <NAME>_API_MODE: ${<NAME>_API_MODE:-services}   # the variables that its #@if lines read
 ```

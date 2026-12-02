@@ -15,6 +15,7 @@ S = None      # the server module
 M: dict = {}  # the manifest
 
 REPO_URL = "https://github.com/benjithompson/drivelink-demo"
+CONTROL_URL = "https://github.com/benjithompson/demo-control"  # Demo Control holds the workflows that you start by hand
 PROJECT = 2613758  # BlazeMeter project "DriveLink"
 # The BlazeMeter tests and the Perfecto AI suites are the options of the tests "bzm" and "pat" of the manifest
 # (set by bind()). BZM_TESTS: id, name, description, entry node on the map.
@@ -35,7 +36,9 @@ APIMON_BUCKETS = [
 APIMON_UI = "https://www.runscope.com/radar"
 PERFECTO_REPORTING = "https://demo.app.perfectomobile.com/reporting/library"
 AUTONOMOUS_APP = "https://demo.autonomous-testing.perforce.com/application/227"
-WORKFLOWS = {"perfecto": "run-tests.yml", "pipeline": "continuous-testing.yml", "blazemeter": "blazemeter-tests.yml"}  # links
+WORKFLOWS = {"perfecto": f"{CONTROL_URL}/actions/workflows/drivelink-run-tests.yml",          # links
+             "pipeline": f"{REPO_URL}/actions/workflows/continuous-testing.yml",
+             "blazemeter": f"{CONTROL_URL}/actions/workflows/drivelink-blazemeter-tests.yml"}
 PACK_TEMPLATES = ["ev-owner", "ice-owner", "two-car-household", "fleet", "agent"]
 PARTS: dict = {}  # part -> port, from environment.parts of the manifest (set by bind())
 
@@ -93,7 +96,7 @@ def catalog_top() -> dict:
                    for b in APIMON_BUCKETS],
         "reportLinks": {
             "perfectoReporting": PERFECTO_REPORTING, "autonomous": AUTONOMOUS_APP,
-            "workflows": {k: f"{REPO_URL}/actions/workflows/{v}" for k, v in WORKFLOWS.items()},
+            "workflows": WORKFLOWS,
             "tdoTest": f"{ui}/tests/16078836",
         },
         "links": {

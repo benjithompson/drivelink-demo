@@ -4,7 +4,7 @@ DriveLink is a connected-car company: an Android app, an internal web app for cu
 
 **Demo kit:** the overview, the demo guide, the interactive stack map, and links to the running apps, BlazeMeter tests, Perfecto tests and virtual services are in [docs/](docs/README.md).
 
-**Demo Control:** `platform/bin/control` opens one local page that runs every demo on its live system map: environments, public URL, virtual services, test data and tests. It lives in its own repository, `demo-control`, next to this one; the demos here describe themselves to it in `demos/*/demo.json`. `platform/bin/env` uses its environment engine. CI checks out `demo-control` too.
+**Demo Control:** `platform/bin/control` opens one local page that runs every demo on its live system map: environments, public URL, virtual services, test data and tests. It lives in its own repository, `demo-control`, next to this one; DriveLink describes itself to it in `demos/drivelink/demo.json`. `platform/bin/env` uses its environment engine. CI checks out `demo-control` too.
 
 The stack has the problems of a real enterprise:
 
@@ -122,7 +122,7 @@ Every suite makes its own data packs and deletes them. The baseline pack is only
 
 Each job writes its result and a link to its report to the run summary. A manual run can skip the mobile or the load stage.
 
-**The virtual service gate.** Every workflow whose tests call the `drivelink-proto` virtual service starts with the same job, [vs-gate.yml](.github/workflows/vs-gate.yml): it runs the API Monitoring bucket "DriveLink". When the virtual service is stopped or does not answer, the gate fails and no Perfecto or BlazeMeter test starts. Start it with `platform/bin/env vs start proto`, or in Demo Control on **Virtual services**. The pipeline, "Run tests" and "BlazeMeter tests" use it. On this machine, `platform/bin/env run` has the same gate for every virtual service (see Demo Control).
+**The virtual service gate.** Every workflow whose tests call the `drivelink-proto` virtual service starts with the same job, [vs-gate.yml](.github/workflows/vs-gate.yml): it runs the API Monitoring bucket "DriveLink". When the virtual service is stopped or does not answer, the gate fails and no Perfecto or BlazeMeter test starts. Start it with `platform/bin/env vs start proto`, or in Demo Control on **Virtual services**. The pipeline uses it; the workflows that you start by hand ("DriveLink · Run tests" and "DriveLink · BlazeMeter tests", in Demo Control) run the same API Monitoring check first. On this machine, `platform/bin/env run` has the same gate for every virtual service (see Demo Control).
 
 #### Setup
 
@@ -139,7 +139,9 @@ Optional repository variables: `PAT_CLOUD` (default `demo`), `PAT_APPLICATION_ID
 
 #### Run tests on demand
 
-[.github/workflows/run-tests.yml](.github/workflows/run-tests.yml) starts one test stage after the virtual service gate (**Actions → Run tests → Run workflow**). It uses the same secrets as the pipeline.
+The workflows that you start by hand are in Demo Control, which holds the pipelines of every demo. They check out this repository.
+
+[DriveLink · Run tests](https://github.com/benjithompson/demo-control/actions/workflows/drivelink-run-tests.yml) starts one test stage after the virtual service gate (**Actions → DriveLink · Run tests → Run workflow** in the demo-control repository). It needs the same secrets as the pipeline, in the demo-control repository.
 
 | Input | Values | Runs |
 | --- | --- | --- |
@@ -147,18 +149,18 @@ Optional repository variables: `PAT_CLOUD` (default `demo`), `PAT_APPLICATION_ID
 | `suite` | "DriveLink – CI" 587, "DriveLink – Smoke" 584, "DriveLink – Core" 583 | The Autonomous Testing suite. It runs on a real Perfecto device in environment 493. |
 | `blazemeter_test` | `drivelink-api-ci` 15970009, `drivelink-api-load` 15966561 | The BlazeMeter test in project "DriveLink" (account "BlazeMeter SE Demo", workspace "Ben T") |
 
-The workflow and the pipeline share one queue, so they never use the demo car at the same time.
+The two workflows in Demo Control share one queue. The pipeline here has its own queue: do not start a workflow in Demo Control while the pipeline runs, because they use the same demo car.
 
 #### BlazeMeter tests
 
-[.github/workflows/blazemeter-tests.yml](.github/workflows/blazemeter-tests.yml) runs only the BlazeMeter tests, without Perfecto or Autonomous Testing (**Actions → BlazeMeter tests → Run workflow**).
+[DriveLink · BlazeMeter tests](https://github.com/benjithompson/demo-control/actions/workflows/drivelink-blazemeter-tests.yml) in Demo Control runs only the BlazeMeter tests, without Perfecto or Autonomous Testing.
 
 | Stage | Runs | Checks |
 | --- | --- | --- |
 | 1. API tests | First | The API Monitoring bucket "DriveLink": health check, then sign-in → vehicle list → vehicle status |
 | 2. Load tests | After stage 1. `drivelink-api-ci` and `drivelink-api-load` run in parallel with the [BlazeMeter GitHub Action](https://github.com/Blazemeter/github-action). Clear the input `load` to skip them. | 2 users each: 1 min ramp-up, then 2 min hold. A job fails when its test fails the failure criteria. |
 
-The action writes the load into the test configuration in BlazeMeter. The workflow needs the secrets `BZM_APITEST_TRIGGER_URL`, `BZM_APITEST_TOKEN`, `BLAZEMETER_API_KEY_ID` and `BLAZEMETER_API_KEY_SECRET`.
+The action writes the load into the test configuration in BlazeMeter. The workflow needs the secrets `BZM_APITEST_TRIGGER_URL`, `BZM_APITEST_TOKEN`, `BLAZEMETER_API_KEY_ID` and `BLAZEMETER_API_KEY_SECRET` in the demo-control repository.
 
 ## Keys and local files
 

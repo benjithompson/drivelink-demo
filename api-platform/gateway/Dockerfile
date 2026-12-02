@@ -24,7 +24,7 @@ ENV KONG_DATABASE=off \
     GATEWAY_MODE=services
 
 USER root
-# routes.d: the gateway fragments of the add-on demos (demos/<id>/gateway.yml), mounted by their compose files.
+# routes.d: extra route fragments, mounted by a compose overlay (none by default).
 RUN chmod 0755 /opt/drivelink-gateway/docker-entrypoint.sh && mkdir -p /opt/drivelink-gateway/routes.d
 USER kong
 
