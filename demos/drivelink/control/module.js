@@ -1,9 +1,10 @@
-/* DriveLink in Demo Control: the live diagram, the Show texts and the admin pages of the DriveLink demo.
+/* DriveLink in Demo Control: the live diagram, the Show texts and the isolated services of the DriveLink demo.
    Owner: Platform Engineering for the DriveLink teams. Demo Control loads this file from ../demo.json
    (control.scripts). The shell (demo-control: control/static/app.js) owns the routing, the polling, the environment
-   list, the log drawer and the animations engine; this module paints the DriveLink diagram and draws its pages.
+   list, the log drawer and the animations engine. The admin pages (the stack, Services, Tests) come from the manifest
+   through window.DemoKit, the same as for every demo; this module adds the diagram and the Isolated services page.
    window.DEMO_PLUGINS.drivelink(ctx) -> { paint, SHOWS, SHOW, ANIM, INFO, showIds, ticker, hint, virtualInUse,
-     buildAdmin, updateAdmin, buildEnvPanel, updateEnvPanel, envLinks, runGroups, publicPath,
+     buildAdmin, updateAdmin, buildEnvPanel, updateEnvPanel, runGroups, publicPath,
      partEnvPage, updatePartEnvPage, partReach, partApps } */
 (function () {
   "use strict";
@@ -14,22 +15,27 @@
     const { $, $$, esc, sleep, act, toast, map, store, fact } = ctx;
     const env = () => ctx.env(), envName = () => ctx.envName(), CAT = () => ctx.cat(), ST = () => ctx.state(), VS = () => ctx.vsInfo();
     const fullEnvs = () => ctx.fullEnvs(), part = (p) => ctx.part(p), isNoGw = () => ctx.isNoGw(), lastFull = () => ctx.lastFull();
-    const cs = (e, s) => ctx.cs(e, s), word = ctx.word, vsOf = (k) => ctx.vs(k), vsState = (k) => ctx.vsState(k), vsRunning = () => ctx.vsRunning();
+    const cs = (e, s) => ctx.cs(e, s), word = ctx.word, vsOf = (k) => ctx.vs(k), vsState = (k) => ctx.vsState(k), vsRunning = () => ctx.vsRunning("drivelink");
     const runningJob = (f) => ctx.runningJob(f), selectEnv = (n) => ctx.selectEnv(n), tickInfo = (t, ms) => ctx.tickInfo(t, ms);
     const openJob = (id) => ctx.openJob(id), dur = (j) => ctx.dur(j), ago = (t) => ctx.ago(t), extLink = (l, u) => ctx.extLink(l, u), resChip = (r) => ctx.resChip(r);
     const REPORTS = () => ctx.reports(), loadReports = (f) => ctx.loadReports(f), loadVS = (f) => ctx.loadVS(f), makeSwitches = (c) => ctx.switches(c);
     const appsIn = (e) => ctx.appsIn(e), envStatus = () => ctx.envStatus(), NOGW = ctx.NOGW;
+    const M = ctx.manifest;
+    /** The generic pages of the manifest. no-gateway (an isolated setup, not an environment) changes their reasons. */
+    const SW_NOGW = "The no-gateway setup always uses two virtual services: the DriveLink app calls drivelink-proto and the Care Console calls drivelink-care-api directly. Select a test environment to choose for each part.";
+    const kit = window.DemoKit(ctx, M, {
+      envWhy: () => (isNoGw() ? "Needs a full environment with the gateway. Select an environment at the top of the page." : ""),
+      switchesWhy: () => (isNoGw() ? SW_NOGW : ""),
+      switchesHtml: () => (isNoGw() ? `<section class="panel"><p class="sub">${esc(SW_NOGW)}</p></section>` : ""),
+      lead: () => (isNoGw() ? "Run a test against the virtual services of the no-gateway setup. A test that uses devices, engines or the pipeline asks first." : ""),
+    });
     /** The reason a test of ../demo.json cannot run because a virtual service that it relies on is not running, or "". */
     const gate = (key, params = {}, envVs = []) => {
       const t = (CAT()?.manifests || []).find((m) => m.id === "drivelink")?.tests?.find((x) => x.key === key);
       return t ? ctx.vsGateWhy(t, params, envVs) : "";
     };
-    /** The browser options of the manifest test care-web. */
-    const webTargets = () => (CAT()?.manifests || []).find((m) => m.id === "drivelink")?.tests?.find((x) => x.key === "care-web")?.params?.[0]?.options || [];
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     const back = (ids, x = {}) => ids.slice().reverse().map((e) => ({ e, rev: true, ...x }));
-    /* ===== seams (moved from app.js) ===== */
-  const seamNow = () => { const e = env(); return { gateway: e?.gateway || "services", careApi: e?.careApi || "services", upstreams: e?.upstreams || "local", batteryInsights: e?.batteryInsights || e?.upstreams || "local" }; };
 
     /* ===== diagram (moved from app.js) ===== */
   /* ---------- the diagram ---------- */
@@ -41,7 +47,7 @@
   const LAYER_DIM = ["ogw-osvc", "osvc-odata", "osvc-oext", "osvc-odev", "td-l"];
   function paintTools() {
     const t = ST()?.tools || {};
-    const n = vsRunning(), total = CAT()?.virtualServices?.length || 11;
+    const n = vsRunning(), total = (M.virtualServices || []).length;
     for (const id of ["perf", "perfecto"]) map.setNode(id, t.patLocal || t.github ? "ok" : "idle", t.patLocal ? "Ready · AI suites run from this machine" : t.github ? "Ready · AI suites run in GitHub Actions" : "Not set up");
     map.setNode("bzm", t.blazemeter ? "ok" : "err", t.blazemeter ? "Ready · 5 tests in the project DriveLink" : "Not set up · needs api-key.json");
     map.setNode("load", t.blazemeter ? "ok" : "err", t.blazemeter ? "Ready · 5 load tests" : "Not set up · needs api-key.json");
@@ -157,7 +163,8 @@
   /** Which parts a request of the app or the console can reach with the current routing of the environment. */
   const GROUP_OF = { idn: "auth", veh: "vehicles", chg: "charging", aft: "aftersales", ntf: "alerts" };
   /** A BlazeMeter test that has a Test Data model (the "-tdo" test). */
-  const usesTestData = (j) => (CAT()?.bzmTests || []).some((t) => String(t.id) === String(j.kind?.test) && /-tdo\b|Test Data/.test(`${t.name} ${t.description || ""}`));
+  const bzmTestOf = (j) => (M.blazemeter?.tests || []).find((t) => String(t.id) === String(j.kind?.params?.test ?? j.kind?.test));
+  const usesTestData = (j) => /-tdo\b|Test Data/.test(`${bzmTestOf(j)?.name || ""} ${bzmTestOf(j)?.desc || ""}`);
   /** The line that a request to drivelink-proto travels: the first /v1 route that the gateway sends to it. */
   const protoEdge = () => { const R = routesOf(env()); const id = ["veh", "idn", "chg", "aft", "ntf"].find((x) => R.vg.includes(GROUP_OF[x])); return id ? "gw-" + id : "gw-proto"; };
   function routesOf(e) {
@@ -280,52 +287,6 @@
     }[k];
   }
 
-    /* ===== seams (moved from app.js) ===== */
-  /* ---------- virtual service switches: one for each part of the system that a BlazeMeter virtual service can replace ---------- */
-  // The words are those of the diagram. A QA engineer chooses what the tests talk to: the real part, or a virtual service.
-  const SEAMS = [
-    { k: "gateway", title: "Mobile API", what: "What the DriveLink app talks to.",
-      why: "Switch it to virtual to test the app before the back end is ready, or without the back end.",
-      opts: [{ v: "services", name: "Real", desc: "The DriveLink services answer." },
-        { v: "virtual", name: "Virtual", desc: "drivelink-proto answers, made from the API contract.", vs: ["proto"] }] },
-    { k: "careApi", title: "Care API", what: "What the Care Console talks to.",
-      why: "Switch it to virtual to test the console without its back end.",
-      opts: [{ v: "services", name: "Real", desc: "care-bff and the services behind it answer." },
-        { v: "virtual", name: "Virtual", desc: "drivelink-care-api answers.", vs: ["care-api"] }] },
-    { k: "upstreams", title: "Upstream dependencies", what: "The CRM, the TSP and the DMS: systems of other companies that the services call.",
-      why: "They have no test environment. Switch them to virtual to control their answers: errors, slow answers, edge cases.",
-      opts: [{ v: "local", name: "Built-in stand-in", desc: "Simple fixed answers from a container in this environment." },
-        { v: "virtual", name: "Virtual", desc: "drivelink-crm, drivelink-tsp and drivelink-dms answer.", vs: ["crm", "tsp", "dms"] }] },
-    { k: "batteryInsights", title: "battery-insights-service", what: "A DriveLink service that is not built yet. care-bff calls it.",
-      why: "Switch it to virtual to test the battery features before the Vehicle Data team ships the service.",
-      opts: [{ v: "local", name: "Built-in stand-in", desc: "Simple fixed answers from a container in this environment." },
-        { v: "virtual", name: "Virtual", desc: "drivelink-battery-insights answers.", vs: ["battery-insights"] }] },
-  ];
-  const seamName = (k, v) => SEAMS.find((s) => s.k === k).opts.find((o) => o.v === v)?.name || v;
-  /** The switch cards of one app, with one Apply bar. cfg: id, seams, now(), enabled() -> "" or the reason, busy(), apply(draft, lines). */
-
-    /* ===== switches, tests, parts (moved from app.js) ===== */
-  var SW = makeSwitches({ // var: selectDemo() and selectEnv() can run before this line
-    id: "dl-switches", seams: SEAMS, now: seamNow,
-    enabled: () => (isNoGw() ? "The no-gateway setup always uses the two virtual services. Select a test environment to change its choices." : !env() ? "This environment is not set up yet." : ""),
-    busy: () => runningJob((j) => j.kind?.env === envName() && j.kind?.type === "env"),
-    apply: (d, lines) => act("env.modes", { env: envName(), ...d }, { confirm: [`Apply ${lines.length === 1 ? "this change" : "these changes"} to ${envName()}?`, `${lines.join(" ")} Only the parts that change restart. This takes one to three minutes.`, "Apply"] }),
-  });
-  const TESTS = [
-    { group: "BlazeMeter", c: "var(--bzm)", rows: [
-      { id: "apimon", type: "apimon", title: "API Monitoring", desc: "Checks the mobile API from BlazeMeter. Bucket “DriveLink”." },
-      { id: "load", type: "load", title: "Load test", desc: "Real customer journeys from BlazeMeter engines, with the configured load. About 5 minutes.", sel: "load" }] },
-    { group: "Perfecto", c: "var(--perf)", rows: [
-      { id: "perf", type: "perfecto", title: "AI test on a real device", desc: "An Autonomous Testing suite runs the DriveLink app on a real Android device.", sel: "suite" },
-      { id: "web", type: "web", title: "Care Console web flow", desc: "Playwright: an agent signs in, finds Alex Rivera and opens the Customer 360, on classic and on next.", sel: "web" }] },
-    { group: "Test data", c: "var(--td)", rows: [
-      { id: "pack", type: "pack", title: "Make a data pack", desc: "Fresh, consistent records in every service, made through the owner teams' APIs.", sel: "pack", btn: "Make" }] },
-    { group: "On this machine", c: "var(--svc)", rows: [
-      { id: "api", type: "api", title: "API tests", desc: "pytest through the gateway, with fresh data packs." },
-      { id: "conf", type: "conformance", title: "Contract checks", desc: "The virtual services still match the real contracts.", btns: [["conf-partners", "Partners"], ["conf-internal", "Internal"]] }] },
-    { group: "GitHub Actions", c: "var(--ink)", rows: [
-      { id: "pipe", type: "pipeline", title: "Full pipeline", desc: "API Monitoring, then Perfecto and BlazeMeter in parallel. About 10 minutes." }] },
-  ];
   const PART_INFO = {
     "care-bff": ["The back end of the Care Console", "6 internal APIs and the CRM"],
     "vehicle-service": ["Cars and remote commands", "identity-service and the TSP"],
@@ -352,155 +313,9 @@
     { k: "data", title: "Data and events", note: "Shared by both apps", svcs: ["postgres", "mongo", "redis", "kafka"] },
   ];
 
-    /* ===== tests page (moved from app.js) ===== */
-  /* ---------- tests page ---------- */
-  function buildTests() {
-    const c = CAT();
-    const sel = {
-      load: `<select id="sel-load" aria-label="BlazeMeter test">${c.bzmTests.map((t) => `<option value="${t.id}">${esc(t.description)}</option>`).join("")}</select>`,
-      suite: `<select id="sel-suite" aria-label="Autonomous Testing suite">${c.patSuites.map((s) => `<option value="${s.id}">${s.id} · ${esc(s.name)}</option>`).join("")}</select>`,
-      web: `<select id="sel-web" aria-label="Browser">${webTargets().map((o) => `<option value="${o.value}">${esc(o.label)}</option>`).join("")}</select>`,
-      pack: `<select id="sel-pack" aria-label="Data pack template">${c.packTemplates.map((t) => `<option>${esc(t)}</option>`).join("")}</select>`,
-    };
-    $("#b-tests").innerHTML = TESTS.map((g) => `<section class="panel flush tgroup">
-      <div class="tgroup-head" style="--c:${g.c}"><i></i><h2>${esc(g.group)}</h2></div>
-      ${g.rows.map((t) => `<div class="trow" id="t-${t.id}" data-type="${t.type}">
-        <div><b>${esc(t.title)}</b><span class="desc">${esc(t.desc)}</span>${t.sel ? `<div class="opts">${sel[t.sel]}</div>` : ""}<span class="why" hidden></span><div class="tlinks" id="tl-${t.id}"></div></div>
-        <div class="t-side"><button class="last" type="button" hidden></button>
-          ${(t.btns || [[t.id, t.btn || "Run"]]).map(([id, label]) => `<button class="btn sm" type="button" data-run="${id}" data-label="${esc(label)}">${esc(label)}</button>`).join("")}</div>
-      </div>`).join("")}
-    </section>`).join("");
-    if (isNoGw()) $("#sel-load").value = "15970009";
-    $$("#b-tests [data-run]").forEach((b) => b.addEventListener("click", () => runTest(b.dataset.run)));
-    $$("#b-tests .last").forEach((b) => b.addEventListener("click", () => { if (b.dataset.job) openJob(b.dataset.job); }));
-    $("#sel-load")?.addEventListener("change", () => { renderTestLinks(); updateTests(); });
-    $("#sel-web")?.addEventListener("change", () => updateTests());
-    renderTestLinks();
-    loadReports();
-  }
-
-
-    /* ===== tests, virtual services and parts pages (moved from app.js) ===== */
-  function jobLinks(type) {
-    const j = (ST()?.jobs || []).find((x) => x.kind?.type === type && (x.links || []).length);
-    if (!j) return "";
-    return j.links.filter((u) => !/trycloudflare/.test(u)).slice(-2).map((u) => extLink(
-      /perfectomobile/.test(u) ? "Last Perfecto report" : /github\.com/.test(u) ? "Last workflow run" : /blazemeter/.test(u) ? "Last report" : "Last run", u)).join("");
-  }
-  function renderTestLinks() {
-    if (!CAT() || ctx.current() !== "drivelink") return;
-    const L = CAT().reportLinks || {}, bzm = REPORTS()?.bzm || {}, api = REPORTS()?.apimon || {};
-    const set = (id, html) => { const el = $("#tl-" + id); if (el && el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; } };
-    // API Monitoring: both buckets, each test with its last result.
-    set("apimon", (CAT().apimon || []).map((b) => `<div class="tl-line"><span class="tl-k">${esc(b.name)}</span>${extLink("Bucket", b.url)}${b.tests.map((t) => `<span class="tl-item">${extLink(t.name, t.url)}${resChip(api[t.id])}</span>`).join("")}</div>`).join("")
-      + (CAT().apimon?.[1] ? `<small class="tl-note">“${esc(CAT().apimon[1].name)}” checks ${esc(CAT().apimon[1].checks.toLowerCase())} on a schedule in BlazeMeter. Run starts only “${esc(CAT().apimon[0].name)}”.</small>` : ""));
-    // Load test: the selected test, its last report, and the project.
-    const id = $("#sel-load")?.value, t = CAT().bzmTests.find((x) => String(x.id) === String(id)), r = bzm[String(id)];
-    set("load", `<div class="tl-line">${t ? extLink("Open the test", t.url) : ""}${r ? `<span class="tl-item">${extLink("Last report", r.url)}${resChip(r)}</span>` : ""}${extLink("All BlazeMeter tests", CAT().links?.blazemeter)}</div>`);
-    // Perfecto AI: the app in Autonomous Testing, Smart Reporting, the workflow, and the report of the last run started here.
-    set("perf", `<div class="tl-line">${extLink("Autonomous Testing", L.autonomous)}${extLink("Smart Reporting", L.perfectoReporting)}${extLink("“Run tests” workflow", L.workflows?.perfecto)}${jobLinks("perfecto")}</div>`);
-    // Test data: the BlazeMeter test that has a Test Data model, with its last report.
-    const td = bzm["16078836"];
-    set("pack", `<div class="tl-line"><span class="tl-k">With BlazeMeter Test Data</span>${extLink("drivelink-gateway-journey-tdo", L.tdoTest)}${td ? `<span class="tl-item">${extLink("Last report", td.url)}${resChip(td)}</span>` : ""}</div>`);
-    // Pipeline: the workflows and the last run.
-    set("pipe", `<div class="tl-line">${extLink("Continuous testing workflow", L.workflows?.pipeline)}${extLink("BlazeMeter tests workflow", L.workflows?.blazemeter)}${jobLinks("pipeline")}</div>`);
-  }
-  function updateTests() {
-    const t = ST().tools, e = env();
-    const up = !isNoGw() && e && e.running > 0 && e.health === 200;
-    $("#tests-lead").textContent = isNoGw() ? "Run a test against the virtual services of the no-gateway setup. A test that uses devices, engines or the pipeline asks first."
-      : `Run a test against ${envName()}. A test that uses devices, engines or the pipeline asks first.`;
-    const envWhy = isNoGw() ? "Needs a full environment with the gateway." : "Start the environment first.";
-    // The gate of "env run": a test that relies on a virtual service that is not running cannot start (bin/vs_gate.py).
-    const confWhy = { "conf-partners": gate("conformance-partners"), "conf-internal": gate("conformance-internal") };
-    const why = { apimon: t.apiMonitoring ? "" : "Needs api-testing-trigger-url.txt and api-testing-token.txt.",
-      load: t.blazemeter ? gate("bzm", { test: $("#sel-load")?.value }) : "Needs api-key.json.", perf: t.patLocal || t.github ? gate("pat") : "Needs pat-api-token.txt or a signed-in gh.",
-      pack: up ? "" : envWhy, api: up ? gate("api", {}, e?.demos?.drivelink?.vs) : envWhy,
-      web: !up ? envWhy : $("#sel-web")?.value === "perfecto" && !e?.tunnel?.running ? "A Perfecto browser needs the public URL. Open it first." : gate("care-web", { target: $("#sel-web")?.value }, e?.demos?.drivelink?.vs),
-      conf: [["Partners", confWhy["conf-partners"]], ["Internal", confWhy["conf-internal"]]].filter((x) => x[1]).map((x) => `${x[0]}: ${x[1]}`).join(" "),
-      pipe: t.github ? "" : "Needs a signed-in gh." };
-    for (const g of TESTS) for (const r of g.rows) {
-      const row = $("#t-" + r.id); if (!row) continue;
-      const running = runningJob((j) => j.kind?.type === r.type);
-      const last = (ST().jobs || []).find((j) => j.kind?.type === r.type);
-      const w = $(".why", row); w.textContent = why[r.id]; w.hidden = !why[r.id];
-      $$("[data-run]", row).forEach((b) => { b.disabled = !!(r.btns ? confWhy[b.dataset.run] : why[r.id]) || !!running; b.textContent = running ? "Running…" : b.dataset.label; });
-      const l = $(".last", row);
-      l.hidden = !last;
-      if (last) { l.dataset.job = last.id; l.className = "last " + last.status; l.innerHTML = `<i></i>${last.status === "running" ? "Running · " + dur(last) : `${last.status[0].toUpperCase() + last.status.slice(1)} · ${ago(last.ended || last.started)} ago`}`; }
-    }
-    if (Date.now() - ctx.reportsAt() > 120000) loadReports();
-    renderTestLinks();
-    if ($("#t-perf")) $("#t-perf .desc").textContent = t.patLocal ? "An Autonomous Testing suite runs the DriveLink app on a real Android device. It starts from this machine." : "An Autonomous Testing suite runs the DriveLink app on a real Android device. It starts through GitHub Actions.";
-  }
-  function runTest(kind) {
-    if (kind === "apimon") return act("apimon.run");
-    if (kind === "api") return act("test.api", { env: envName() });
-    if (kind === "pack") return act("env.pack", { env: envName(), template: $("#sel-pack").value });
-    if (kind === "load") {
-      const id = +$("#sel-load").value, t = CAT().bzmTests.find((x) => x.id === id);
-      return act("bzm.run", { test: id }, { confirm: [`Run ${t.name} in BlazeMeter?`, `${t.description}. The test uses BlazeMeter engines and its configured load, and it takes about 5 minutes with engine start. ${t.entry === "tun" ? "It needs the public URL to be open." : ""}`, "Run load test"] });
-    }
-    if (kind === "perf") {
-      const id = +$("#sel-suite").value;
-      return act("pat.run", { suite: id }, { confirm: [`Run suite ${id} on a Perfecto device?`, `The Autonomous Testing suite runs on a real Android device in the Perfecto cloud and uses device time. ${ST().tools.patLocal ? "" : "It starts through the GitHub workflow “Run tests”. "}The app calls the public URL, so it must be open.`, "Run on a device"] });
-    }
-    if (kind === "web") {
-      const target = $("#sel-web").value;
-      if (target !== "perfecto") return act("test.web", { env: envName(), target });
-      return act("test.web", { env: envName(), target }, { confirm: ["Run the Care Console web flow on Perfecto?", "Playwright opens Chrome on Windows 11 in the Perfecto cloud and runs the flow on classic and on next, through the public URL. It uses Perfecto browser time, about 2 to 4 minutes.", "Run on Perfecto"] });
-    }
-    if (kind === "pipe") return act("pipeline.run", {}, { confirm: ["Run the full pipeline?", "GitHub Actions runs API Monitoring, then a Perfecto AI suite on a real device and a BlazeMeter load test in parallel. It takes about 10 minutes and uses device time and BlazeMeter engines.", "Run pipeline"] });
-    if (kind === "conf-partners") return act("test.conformance", { which: "partners" });
-    if (kind === "conf-internal") return act("test.conformance", { which: "internal" });
-  }
-
-  /* ---------- virtual services page ---------- */
-  /** Services page: the switches of this environment, then every virtual service in BlazeMeter. */
-  const VS_GROUP = { "Mobile API": "Mobile API", "Care API": "Care API", Partners: "Upstream dependencies", "Internal APIs": "DriveLink services (not built yet, or for Isolated services)" };
-  function buildVS() {
-    const c = CAT();
-    $("#b-virtual-services").innerHTML = `<div class="sw-head"><h2>Parts of the stack: local or virtual</h2><p class="sub">One card for each part that a BlazeMeter virtual service can replace. Choose the local service or the virtual service, then select Apply.</p></div>
-      ${isNoGw() ? `<section class="panel"><p class="sub">${esc(SW_NOGW)}</p></section>` : SW.html()}
-      <section class="panel flush">
-      <div class="toolbar"><div><h2>All virtual services in BlazeMeter</h2><small id="vs-age"></small></div><button class="btn sm" id="vs-refresh" type="button">Refresh</button></div>
-      <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>Virtual service</th><th>Stands in for</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
-        <tbody>${Object.keys(VS_GROUP).map((grp) => `<tr class="grp"><td colspan="4">${esc(VS_GROUP[grp])}</td></tr>` + c.virtualServices.filter((v) => v.group === grp).map((v) => `
-          <tr id="vs-${v.key}" data-node="${v.node}"><td class="name">${esc(v.name)}</td><td class="for">${esc(v.for)}</td><td><span class="state" id="vsd-${v.key}"></span></td>
-          <td class="acts"><button class="btn sm" type="button" data-vs="start" data-key="${v.key}">Start</button><button class="btn sm" type="button" data-vs="stop" data-key="${v.key}">Stop</button><button class="btn sm" type="button" data-vs="reset" data-key="${v.key}">Reset</button></td></tr>`).join("")).join("")}</tbody>
-      </table></div></section>
-      <p class="note">A running virtual service uses the BlazeMeter Service Virtualization allowance. Stop the ones that no environment uses.</p>`;
-    SW.wire();
-    $("#vs-refresh").onclick = () => loadVS(true);
-    $$("#b-virtual-services [data-vs]").forEach((b) => b.addEventListener("click", () => {
-      const k = b.dataset.key, op = b.dataset.vs, name = c.virtualServices.find((v) => v.key === k).name;
-      const conf = op === "stop" ? [`Stop ${name}?`, "Tests and environments that use this virtual service get errors until it runs again. Its data stays.", "Stop"]
-        : op === "reset" ? [`Reset ${name}?`, "Its stored records go back to the baseline records. Records that data packs made are lost.", "Reset"] : null;
-      act("vs." + op, { vs: k }, conf ? { confirm: conf } : {});
-    }));
-  }
-  const SW_NOGW = "The no-gateway setup always uses two virtual services: the DriveLink app calls drivelink-proto and the Care Console calls drivelink-care-api directly. Select a test environment to choose for each part.";
-  function updateVS() {
-    SW.update();
-    const ageS = VS().at ? Math.round(Date.now() / 1000 - VS().at) : null;
-    $("#vs-age").textContent = VS().error ? VS().error : ageS == null ? "Reading the status from BlazeMeter…" : `${vsRunning()} of ${CAT().virtualServices.length} running · status read ${ageS < 5 ? "now" : ageS + " s ago"}`;
-    for (const v of CAT().virtualServices) {
-      const s = vsOf(v.key);
-      const busy = runningJob((j) => j.kind?.type === "vs" && j.kind?.node === v.node);
-      const d = $("#vsd-" + v.key);
-      if (d) { d.className = "state " + (busy ? "warn busy" : s === "RUNNING" ? "sv" : ""); d.textContent = busy ? "Working…" : s === "RUNNING" ? "Running" : s === "…" ? "…" : s === "NOT_DEPLOYED" ? "Not deployed" : s.charAt(0) + s.slice(1).toLowerCase(); }
-      $$(`#vs-${v.key} [data-vs]`).forEach((b) => {
-        const op = b.dataset.vs;
-        b.hidden = s === "…" || s === "UNKNOWN" || (op === "start" && s === "RUNNING") || (op !== "start" && s !== "RUNNING");
-        b.disabled = !!busy;
-      });
-    }
-  }
-
   /* ---------- isolated parts page ---------- */
   function buildParts() {
-    const parts = CAT().parts;
+    const parts = M.plugin?.parts || [];
     $("#b-parts").innerHTML = `<section class="panel flush"><div class="tbl-wrap"><table class="tbl">
       <thead><tr><th>Service</th><th>Virtual services answer for</th><th>Port</th><th>Status</th><th><span class="sr">Actions</span></th></tr></thead>
       <tbody>${parts.map((p) => `<tr id="part-${p.part}"><td><span class="name">${esc(p.part)}</span><br><small class="for">${esc(PART_INFO[p.part]?.[0] || "")}</small></td>
@@ -517,7 +332,7 @@
     }));
   }
   function updateParts() {
-    for (const p of CAT().parts) {
+    for (const p of M.plugin?.parts || []) {
       const lab = $("#parts-" + p.part); if (!lab) continue;
       const pe = part(p.part), on = pe && pe.running > 0;
       const busy = runningJob((j) => j.kind?.part === p.part);
@@ -649,14 +464,15 @@
     },
     vs: async (tk, j) => { const n = j.kind.node; map.pulse(mapNode(["tsp", "crm", "dms"].includes(n) ? "v-" + n : n)); map.pulse("sv"); await sleep(900); },
     conformance: async (tk, j) => {
-      const ids = OV() ? (j.kind.which === "partners" ? ["sv", "o-ext"] : ["sv", "o-svc", "o-dev"]) : (j.kind.which === "partners" ? ["v-tsp", "v-crm", "v-dms"] : ["idn", "veh", "chg", "aft", "ntf", "bff", "bis"]);
+      const which = j.kind.which || String(j.kind.key || "").replace("conformance-", "");
+      const ids = OV() ? (which === "partners" ? ["sv", "o-ext"] : ["sv", "o-svc", "o-dev"]) : (which === "partners" ? ["v-tsp", "v-crm", "v-dms"] : ["idn", "veh", "chg", "aft", "ntf", "bff", "bis"]);
       for (const id of ids) { if (!map.running(tk)) return; map.pulse(id); await sleep(OV() ? 500 : 300); }
       await sleep(600);
     },
     load: async (tk, j) => {
       // A test with BlazeMeter Test Data makes its packs first: play that once, then the load.
       if (!j.tdDone && usesTestData(j)) { j.tdDone = true; await ANIM.tdo(tk); }
-      const entry = j.kind.entry;
+      const entry = j.kind.entry || bzmTestOf(j)?.entry;
       let r;
       // A virtual user goes to a service whose API group the gateway still routes to the services, else to drivelink-proto.
       const R = routesOf(env());
@@ -765,11 +581,6 @@
       return e ? `${e.name} is ${!e.running ? "stopped" : e.running === e.total && e.health === 200 ? "running" : "starting"} · ${vs.length ? `virtual services: ${vs.join(", ")}` : "no virtual services"}. Select a part to learn what it is.` : "No environment yet.";
     }
     const hint = () => { const e = env(); return !e ? "" : `The DriveLink stack runs in ${envName()}.`; };
-    /** The DriveLink panel of its Overview page. Demo Control draws the environment header, and the parts and their
-     *  switches follow on the same page, so DriveLink adds nothing here. */
-    function buildEnvPanel(slot) { if (slot) slot.hidden = true; }
-    function updateEnvPanel() {}
-    const envLinks = (e) => `<a class="ext" href="http://localhost:${e.port}/care/" target="_blank" rel="noopener">Care Console classic</a><a class="ext" href="http://localhost:${e.port}/care/next/" target="_blank" rel="noopener">Care Console 2.0</a><a class="ext" href="http://localhost:${e.port}/v1/health" target="_blank" rel="noopener">API health</a>`;
     /** The DriveLink part of "What runs on this machine": its services, its stand-in, and its virtual services in BlazeMeter. */
     function runGroups(e, chip, group) {
       const R = routesOf(e), virt = e.upstreams === "virtual" && (e.batteryInsights || e.upstreams) === "virtual";
@@ -781,11 +592,12 @@
       const cloud = vs.map(([n, k, f]) => { const st = vsOf(k); return `<span class="cchip ${st === "RUNNING" ? "sv" : "warn"}" title="${esc(n)} · ${esc(st.toLowerCase())}"><i></i>${esc(n)}<small>for ${esc(f)}</small></span>`; });
       return { groups, cloud, vsCount: vs.length };
     }
-    function buildAdmin() { SW.reset(); buildTests(); buildVS(); buildParts(); }
-    function updateAdmin() { updateTests(); updateVS(); updateParts(); }
+    /** The generic pages of the manifest, then the Isolated services page of DriveLink in place of the generic one. */
+    function buildAdmin() { kit.buildPages(); buildParts(); }
+    function updateAdmin() { kit.update(); updateParts(); }
 
-    return { paint: paintMap, SHOWS, SHOW, ANIM, INFO, showIds, ticker, hint, virtualInUse, buildAdmin, updateAdmin, buildEnvPanel, updateEnvPanel,
-      envLinks, runGroups, publicPath: "/care/next/", partEnvPage, updatePartEnvPage, onReports: renderTestLinks,
+    return { paint: paintMap, SHOWS, SHOW, ANIM, INFO, showIds, ticker, hint, virtualInUse, buildAdmin, updateAdmin,
+      buildEnvPanel: kit.envPanel, updateEnvPanel: kit.updateEnvPanel, runGroups, publicPath: "/care/next/", partEnvPage, updatePartEnvPage,
       partReach: () => "Not needed: it calls BlazeMeter directly", partApps: () => "Care Console 2.0 only, no gateway" };
   };
 })();

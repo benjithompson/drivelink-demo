@@ -1,10 +1,3 @@
 #!/usr/bin/env bash
-# Owner: Platform Engineering.
-# env: start, stop, check and expose the environments of the demos in this repository.
-# The engine lives in Demo Control (the demo-control repository): bin/env.py reads the demo.json of each demo.
-# Where it is: $DEMO_CONTROL_DIR, else ../demo-control next to this repository. See its README.md.
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DC="${DEMO_CONTROL_DIR:-$HERE/../../../demo-control}"
-[ -f "$DC/bin/env.py" ] || { echo "error: Demo Control is not at $DC. Clone github.com/benjithompson/demo-control there, or set DEMO_CONTROL_DIR." >&2; exit 1; }
-export DEMO="${DEMO:-drivelink}"  # a new environment from this command belongs to DriveLink
-exec python3 "$DC/bin/env.py" "$@"
+# Owner: Platform Engineering. The older path of bin/env at the root of this repository: it runs that wrapper.
+exec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../bin/env" "$@"
