@@ -6,6 +6,7 @@
   "order": 1,
   "home": "../..",
   "tagline": "Connected cars: mobile app, care console, telematics partners",
+  "repo": "benjithompson/drivelink-demo",
   "env": {
     "services": [
       "care-bff",
@@ -19,6 +20,18 @@
       "upstream-sim"
     ],
     "health": "/v1/health",
+    "apiBase": "/v1",
+    "about": "The DriveLink stack: the Kong gateway, the Care Console, 7 services, the upstream stand-in, Postgres, MongoDB, Redis and Kafka.",
+    "links": [
+      {
+        "label": "Care Console classic",
+        "path": "/care/"
+      },
+      {
+        "label": "Care Console 2.0",
+        "path": "/care/next/"
+      }
+    ],
     "stateKeys": [
       "UPSTREAM_MODE",
       "GATEWAY_MODE",
@@ -28,36 +41,28 @@
     ],
     "seams": [
       {
-        "key": "upstreams",
-        "flag": "--upstreams",
-        "stateKey": "UPSTREAM_MODE",
-        "default": "local",
-        "values": [
-          "local",
-          "virtual"
-        ],
-        "vs": {
-          "virtual": [
-            "tsp",
-            "crm",
-            "dms"
-          ]
-        }
-      },
-      {
         "key": "gateway",
         "flag": "--gateway",
         "stateKey": "GATEWAY_MODE",
         "default": "services",
-        "values": [
-          "services",
-          "virtual"
-        ],
-        "vs": {
-          "virtual": [
-            "proto"
-          ]
-        }
+        "title": "Mobile API",
+        "what": "What the DriveLink app talks to.",
+        "why": "Switch it to virtual to test the app before the back end is ready, or without the back end.",
+        "opts": [
+          {
+            "v": "services",
+            "name": "Real",
+            "desc": "The DriveLink services answer."
+          },
+          {
+            "v": "virtual",
+            "name": "Virtual",
+            "desc": "drivelink-proto answers, made from the API contract.",
+            "vs": [
+              "proto"
+            ]
+          }
+        ]
       },
       {
         "key": "groups",
@@ -83,15 +88,50 @@
         "flag": "--care-api",
         "stateKey": "CARE_API_MODE",
         "default": "services",
-        "values": [
-          "services",
-          "virtual"
-        ],
-        "vs": {
-          "virtual": [
-            "care-api"
-          ]
-        }
+        "title": "Care API",
+        "what": "What the Care Console talks to.",
+        "why": "Switch it to virtual to test the console without its back end.",
+        "opts": [
+          {
+            "v": "services",
+            "name": "Real",
+            "desc": "care-bff and the services behind it answer."
+          },
+          {
+            "v": "virtual",
+            "name": "Virtual",
+            "desc": "drivelink-care-api answers.",
+            "vs": [
+              "care-api"
+            ]
+          }
+        ]
+      },
+      {
+        "key": "upstreams",
+        "flag": "--upstreams",
+        "stateKey": "UPSTREAM_MODE",
+        "default": "local",
+        "title": "Upstream dependencies",
+        "what": "The CRM, the TSP and the DMS: systems of other companies that the services call.",
+        "why": "They have no test environment. Switch them to virtual to control their answers: errors, slow answers, edge cases.",
+        "opts": [
+          {
+            "v": "local",
+            "name": "Built-in stand-in",
+            "desc": "Simple fixed answers from a container in this environment."
+          },
+          {
+            "v": "virtual",
+            "name": "Virtual",
+            "desc": "drivelink-crm, drivelink-tsp and drivelink-dms answer.",
+            "vs": [
+              "crm",
+              "tsp",
+              "dms"
+            ]
+          }
+        ]
       },
       {
         "key": "batteryInsights",
@@ -99,15 +139,24 @@
         "stateKey": "BATTERY_INSIGHTS_MODE",
         "default": "local",
         "defaultFrom": "upstreams",
-        "values": [
-          "local",
-          "virtual"
-        ],
-        "vs": {
-          "virtual": [
-            "battery-insights"
-          ]
-        }
+        "title": "battery-insights-service",
+        "what": "A DriveLink service that is not built yet. care-bff calls it.",
+        "why": "Switch it to virtual to test the battery features before the Vehicle Data team ships the service.",
+        "opts": [
+          {
+            "v": "local",
+            "name": "Built-in stand-in",
+            "desc": "Simple fixed answers from a container in this environment."
+          },
+          {
+            "v": "virtual",
+            "name": "Virtual",
+            "desc": "drivelink-battery-insights answers.",
+            "vs": [
+              "battery-insights"
+            ]
+          }
+        ]
       }
     ],
     "vars": [
@@ -262,6 +311,24 @@
       "for": "battery-insights-service (in development)"
     }
   ],
+  "accounts": {
+    "title": "Demo accounts",
+    "note": "Synthetic data of the baseline pack. A data pack makes more customers.",
+    "rows": [
+      [
+        "Customer · Alex Rivera (usr-1001), PIN 1234",
+        "alex.rivera@drivelink.test / demo-password"
+      ],
+      [
+        "Vehicles of Alex Rivera",
+        "DLEV26AURA0000101 (Aurora EV), DLGS25SLACE000202 (Solace ICE)"
+      ],
+      [
+        "Care agent",
+        "agent@drivelink.test / care-demo"
+      ]
+    ]
+  },
   "tests": [
     {
       "key": "api",
@@ -288,7 +355,8 @@
         "GATEWAY_URL": "{gateway}",
         "TEST_DATA_KEY": "{testDataKey}"
       },
-      "timeout": 900
+      "timeout": 900,
+      "desc": "pytest through the gateway, with fresh data packs. About 4 minutes."
     },
     {
       "key": "part-care-bff",
@@ -357,7 +425,8 @@
         "tsp",
         "crm",
         "dms"
-      ]
+      ],
+      "desc": "The partner virtual services (drivelink-tsp, drivelink-crm, drivelink-dms) still match the real contracts."
     },
     {
       "key": "conformance-internal",
@@ -386,126 +455,8 @@
         "notification",
         "care-api",
         "battery-insights"
-      ]
-    },
-    {
-      "key": "bzm",
-      "title": "BlazeMeter load test",
-      "type": "load",
-      "bzmKey": true,
-      "cwd": "../..",
-      "run": [
-        "{python}",
-        "quality-engineering/performance/ci/blazemeter_load.py"
       ],
-      "envVars": {
-        "BLAZEMETER_API_KEY_ID": "{json:api-key.json#id}",
-        "BLAZEMETER_API_KEY_SECRET": "{json:api-key.json#secret}",
-        "BLAZEMETER_TEST_ID": "{param:test}",
-        "TIMEOUT_S": "1500"
-      },
-      "params": [
-        {
-          "key": "test",
-          "label": "BlazeMeter test",
-          "options": [
-            {
-              "value": "16078709",
-              "label": "drivelink-gateway-journey",
-              "desc": "Customer journey · cloud engines through the tunnel",
-              "entry": "tun"
-            },
-            {
-              "value": "16078760",
-              "label": "drivelink-gateway-journey-opl",
-              "desc": "Customer journey · private location, no tunnel",
-              "entry": "pl"
-            },
-            {
-              "value": "16078836",
-              "label": "drivelink-gateway-journey-tdo",
-              "desc": "Customer journey · one data pack per user (Test Data)",
-              "entry": "tun"
-            },
-            {
-              "value": "15970009",
-              "label": "drivelink-api-ci",
-              "desc": "App traffic to drivelink-proto · CI size",
-              "entry": "proto",
-              "vs": [
-                "proto"
-              ]
-            },
-            {
-              "value": "15966561",
-              "label": "drivelink-api-load",
-              "desc": "App traffic to drivelink-proto · demo size",
-              "entry": "proto",
-              "vs": [
-                "proto"
-              ]
-            }
-          ]
-        }
-      ],
-      "timeout": 1600
-    },
-    {
-      "key": "apimon",
-      "title": "API Monitoring · bucket DriveLink",
-      "type": "apimon",
-      "cwd": "../..",
-      "run": [
-        "{python}",
-        "quality-engineering/api-tests/ci/api_monitoring.py"
-      ],
-      "envVars": {
-        "BZM_APITEST_TRIGGER_URL": "{file:api-testing-trigger-url.txt}",
-        "BZM_APITEST_TOKEN": "{file:api-testing-token.txt}"
-      },
-      "timeout": 400
-    },
-    {
-      "key": "pat",
-      "title": "Perfecto AI suite",
-      "type": "perfecto",
-      "cwd": "../..",
-      "run": [
-        "{python}",
-        "demos/drivelink/tools/ci.py",
-        "pat",
-        "--suite",
-        "{param:suite}"
-      ],
-      "envVars": {
-        "PAT_AUTHORIZATION": "{file?:pat-authorization.txt}",
-        "PAT_API_TOKEN": "{file?:pat-api-token.txt}"
-      },
-      "params": [
-        {
-          "key": "suite",
-          "label": "Suite",
-          "options": [
-            {
-              "value": "587",
-              "label": "DriveLink – CI"
-            },
-            {
-              "value": "584",
-              "label": "DriveLink – Smoke"
-            },
-            {
-              "value": "583",
-              "label": "DriveLink – Core"
-            }
-          ]
-        }
-      ],
-      "timeout": 3700,
-      "desc": "With a PAT token in SECRETS_DIR, it runs here. Without one, GitHub Actions runs it (workflow Run tests).",
-      "vs": [
-        "proto"
-      ]
+      "desc": "The internal virtual services still match the contracts of the DriveLink services."
     },
     {
       "key": "care-web",
@@ -531,7 +482,9 @@
             {
               "value": "perfecto",
               "label": "Perfecto · Chrome on Windows 11",
-              "desc": "A Perfecto desktop browser, through the public URL. Uses Perfecto browser time."
+              "desc": "A Perfecto desktop browser, through the public URL. Uses Perfecto browser time.",
+              "publicUrl": true,
+              "confirm": "Playwright opens Chrome on Windows 11 in the Perfecto cloud and runs the flow on classic and on next, through the public URL. It uses Perfecto browser time, about 2 to 4 minutes."
             }
           ]
         }
@@ -544,41 +497,10 @@
         "PERFECTO_JOB_NAME": "care-console-playwright"
       },
       "timeout": 900,
-      "desc": "An agent signs in, finds the customer Alex Rivera by email, opens the Customer 360 and signs out. The same test runs on Care Console 1.x (classic) and 2.0 (next). Nothing changes on the server."
-    },
-    {
-      "key": "pipeline",
-      "title": "Continuous testing pipeline (GitHub Actions)",
-      "type": "pipeline",
-      "cwd": "../..",
-      "run": [
-        "{python}",
-        "demos/drivelink/tools/ci.py",
-        "pipeline"
-      ],
-      "timeout": 5400
+      "desc": "An agent signs in, finds the customer Alex Rivera by email, opens the Customer 360 and signs out. The same test runs on Care Console 1.x (classic) and 2.0 (next). Nothing changes on the server.",
+      "group": "perfecto"
     }
   ],
-  "control": {
-    "server": "control/server.py",
-    "actions": [
-      "env.modes",
-      "env.pack",
-      "part.up",
-      "part.down",
-      "test.api",
-      "test.part",
-      "test.conformance",
-      "bzm.run",
-      "apimon.run",
-      "pat.run",
-      "pipeline.run"
-    ],
-    "scripts": [
-      "control/map.js",
-      "control/module.js"
-    ]
-  },
   "environment": {
     "$comment": "The base environment: platform/bin/env builds every environment from these files. Paths are relative to this folder.",
     "compose": [
@@ -592,7 +514,7 @@
     "stateDir": "../../platform/environments/.state",
     "secretsFile": "../../secrets.properties",
     "defaultName": "dev",
-    "defaultPort": 8000,
+    "defaultPort": 18080,
     "secrets": [
       {
         "key": "JWT_SECRET",
@@ -621,7 +543,14 @@
     },
     "packs": {
       "path": "/qe/test-data/v1/packs",
-      "keyHeader": "X-Test-Data-Key"
+      "keyHeader": "X-Test-Data-Key",
+      "templates": [
+        "ev-owner",
+        "ice-owner",
+        "two-car-household",
+        "fleet",
+        "agent"
+      ]
     },
     "publicUrlServices": [
       "care-bff",
@@ -733,5 +662,158 @@
       "CRM_VS_URL": "CRM_BASE_URL"
     },
     "partData": "  Data               the records in the virtual services: Alex Rivera (usr-1001), agent@drivelink.test / care-demo"
+  },
+  "blazemeter": {
+    "project": 2613758,
+    "tests": [
+      {
+        "id": 16078709,
+        "name": "drivelink-gateway-journey",
+        "desc": "Customer journey · cloud engines through the tunnel",
+        "entry": "tun",
+        "note": "The test calls the public URL that is set in BlazeMeter: open the public URL of that environment first."
+      },
+      {
+        "id": 16078760,
+        "name": "drivelink-gateway-journey-opl",
+        "desc": "Customer journey · private location, no tunnel",
+        "entry": "pl",
+        "note": "The engine runs on the BlazeMeter private location on this machine (bzm-crane), so no public URL is necessary."
+      },
+      {
+        "id": 16078836,
+        "name": "drivelink-gateway-journey-tdo",
+        "desc": "Customer journey · one data pack per user (Test Data)",
+        "entry": "tun",
+        "note": "The test calls the public URL that is set in BlazeMeter: open the public URL of that environment first."
+      },
+      {
+        "id": 15970009,
+        "name": "drivelink-api-ci",
+        "desc": "App traffic to drivelink-proto · CI size",
+        "entry": "proto",
+        "note": "The test calls the virtual service drivelink-proto.",
+        "vs": [
+          "proto"
+        ]
+      },
+      {
+        "id": 15966561,
+        "name": "drivelink-api-load",
+        "desc": "App traffic to drivelink-proto · demo size",
+        "entry": "proto",
+        "note": "The test calls the virtual service drivelink-proto.",
+        "vs": [
+          "proto"
+        ]
+      }
+    ]
+  },
+  "perfecto": {
+    "title": "AI tests of the DriveLink app",
+    "desc": "Autonomous Testing suites run the DriveLink app on a real Android device in the Perfecto cloud. The app calls the public URL of the environment, so open it first.",
+    "cloud": "demo",
+    "application": 227,
+    "environments": [
+      {
+        "id": 493,
+        "name": "Android device"
+      }
+    ],
+    "suites": [
+      {
+        "id": 587,
+        "name": "DriveLink – CI"
+      },
+      {
+        "id": 584,
+        "name": "DriveLink – Smoke"
+      },
+      {
+        "id": 583,
+        "name": "DriveLink – Core"
+      }
+    ],
+    "publicUrl": true,
+    "workflow": {
+      "file": "drivelink-run-tests.yml",
+      "fields": {
+        "target": "perfecto",
+        "suite": "{suite}"
+      }
+    }
+  },
+  "apiMonitoring": {
+    "trigger": "api-testing-trigger-url.txt",
+    "token": "api-testing-token.txt",
+    "buckets": [
+      {
+        "key": "1wvb0vzyyuid",
+        "name": "DriveLink",
+        "checks": "The mobile API virtual service (drivelink-proto)",
+        "run": true,
+        "tests": [
+          {
+            "id": "804b3799-f847-4716-ab37-3e75af325d71",
+            "name": "API smoke: sign in, vehicles, status"
+          },
+          {
+            "id": "7c6a06d0-e0b9-4050-8fca-c101b0c52925",
+            "name": "Virtual service health"
+          }
+        ]
+      },
+      {
+        "key": "qd3rl07unqms",
+        "name": "DriveLink gateway",
+        "checks": "The real services behind the public gateway",
+        "tests": [
+          {
+            "id": "9082eafd-0208-44e7-8dca-993382fe43fc",
+            "name": "DriveLink journey (gateway)"
+          },
+          {
+            "id": "080a815d-548d-4fca-add0-d8b416327ed9",
+            "name": "Gateway health"
+          }
+        ]
+      }
+    ]
+  },
+  "pipelines": [
+    {
+      "key": "pipeline",
+      "workflow": "continuous-testing.yml",
+      "repo": "demo",
+      "title": "Continuous testing",
+      "desc": "The pipeline of the DriveLink repository: API Monitoring, then Perfecto and BlazeMeter in parallel. About 10 minutes.",
+      "confirm": "GitHub Actions runs API Monitoring, then a Perfecto AI suite on a real device and a BlazeMeter load test in parallel. It takes about 10 minutes and uses device time and BlazeMeter engines."
+    },
+    {
+      "key": "run-tests",
+      "workflow": "drivelink-run-tests.yml",
+      "title": "DriveLink · Run tests",
+      "desc": "The API Monitoring gate, then the Perfecto suite 587 on a real device (the defaults of the workflow).",
+      "confirm": "GitHub Actions runs the API Monitoring gate, then the Perfecto suite 587 on a real Android device. It uses device time."
+    },
+    {
+      "key": "blazemeter-tests",
+      "workflow": "drivelink-blazemeter-tests.yml",
+      "title": "DriveLink · BlazeMeter tests",
+      "desc": "The API Monitoring gate, then the two API load tests in parallel. About 5 minutes.",
+      "confirm": "GitHub Actions runs the API Monitoring gate, then drivelink-api-ci and drivelink-api-load in BlazeMeter. They use BlazeMeter engines."
+    }
+  ],
+  "control": {
+    "server": "control/server.py",
+    "actions": [
+      "part.up",
+      "part.down",
+      "test.part"
+    ],
+    "scripts": [
+      "control/map.js",
+      "control/module.js"
+    ]
   }
 }
