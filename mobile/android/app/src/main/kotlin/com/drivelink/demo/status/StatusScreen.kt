@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -154,14 +155,18 @@ private fun QuickView(state: StatusUiState) {
                 alertColor = c.error,
                 openings = o,
             )
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            // The climate icon sits over the front seats, the lock icon over the rear seats.
+            Column(
+                Modifier.align(Alignment.Center).offset(y = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Icon(
                     DlIcons.Fan,
                     contentDescription = if (state.climateOn) "Climate on" else "Climate off",
                     tint = if (state.climateOn) c.brand else c.textSecondary,
                     modifier = Modifier.size(26.dp).testTag("status_climate_icon"),
                 )
-                Spacer(Modifier.height(90.dp))
+                Spacer(Modifier.height(44.dp))
                 Icon(
                     if (state.locked) Icons.Filled.Lock else Icons.Filled.LockOpen,
                     contentDescription = if (state.locked) "Locked" else "Unlocked",
