@@ -1,0 +1,185 @@
+name: Deploy DriveLink
+
+# Gates a DriveLink deployment (webinar track 5). The assets have names that start with "DriveLink-Webinar".
+#   1. build and backend-check, in parallel: build the debug APK; check that the virtual service is running.
+#   2. api-tests: the API Monitoring bucket "DriveLink-Webinar" (the API test "DriveLink-Webinar smoke").
+#   3. Two gates, in parallel:
+#      - functional-gate: the Autonomous Testing suite "DriveLink-Webinar Gate" (remote unlock and lock) on a real
+#        Perfecto device. It installs the APK that track 2 uploaded to the Perfecto repository, not the APK of
+#        the build job.
+#      - performance-gate: the BlazeMeter test "DriveLink-Webinar API Load". It fails when the failure criteria fail.
+#   4. promote: marks the GitHub deployment to the environment "DriveLink-Webinar" as success.
+#
+# The asset IDs come from repository variables (WEBINAR_*). They are not the variables of continuous-testing.yml,
+# so the two workflows keep their own assets. The trigger URL of the bucket and the state of the virtual service
+# are read at run time with the existing secrets. The workflow does not print them.
+#
+# GitHub starts a manual run only for a workflow that is on the default branch. Before the merge, a push to a
+# branch DriveLink-Webinar/** starts the run.
+
+on:
+  push:
+    branches:
+      - "DriveLink-Webinar/**"
+      - main
+  workflow_dispatch:
+
+# The functional gate uses the demo account car, as the continuous testing pipeline does. One queue for both
+# workflows keeps two runs off the same car.
+concurrency:
+  group: continuous-testing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BLAZEMETER_WORKSPACE_ID: "2194183"
+
+jobs:
+  build:
+    name: Build · debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      # No secrets.properties on the runner: the APK has no built-in backend URL. The app selects its backend at
+      # run time (Demo console -> endpoint profile).
+      - name: Build the debug APK
+        working-directory: mobile/android
+        run: ./gradlew :app:assembleDebug --console=plain
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DriveLink-Webinar-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  backend-check:
+    name: Backend · virtual service is running
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the state of the virtual service "DriveLink-Webinar"
+        env:
+          BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
+          BLAZEMETER_API_KEY_SECRET: ${{ secrets.BLAZEMETER_API_KEY_SECRET }}
+          VS_ID: ${{ vars.WEBINAR_VS_ID }}
+        shell: python
+        # Prints the state only. The answer also has the endpoint URL; the step does not print it.
+        run: |
+          import base64, json, os, sys, urllib.request
+          key_id, secret, vs_id = (os.environ.get(k, "") for k in
+                                   ("BLAZEMETER_API_KEY_ID", "BLAZEMETER_API_KEY_SECRET", "VS_ID"))
+          if not (key_id and secret and vs_id):
+              sys.exit("Set the secrets BLAZEMETER_API_KEY_ID, BLAZEMETER_API_KEY_SECRET and the variable WEBINAR_VS_ID.")
+          auth = base64.b64encode(f"{key_id}:{secret}".encode()).decode()
+          ws = os.environ["BLAZEMETER_WORKSPACE_ID"]
+          req = urllib.request.Request(
+              f"https://mock.blazemeter.com/api/v1/workspaces/{ws}/service-mocks/{vs_id}",
+              headers={"Authorization": f"Basic {auth}", "Accept": "application/json"})
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              vs = json.load(resp)["result"]
+          status = vs.get("status", "")
+          print(f"Virtual service {vs.get('name', vs_id)}: {status}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              mark = "✅" if status == "RUNNING" else "❌"
+              out.write(f"### Backend\n\n{mark} Virtual service {vs.get('name', vs_id)}: {status}\n\n")
+          sys.exit(0 if status == "RUNNING" else 1)
+
+  api-tests:
+    name: API tests · DriveLink-Webinar smoke
+    needs: [build, backend-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the API Monitoring bucket "DriveLink-Webinar"
+        env:
+          BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
+          BZM_APITEST_BUCKET: ${{ vars.WEBINAR_APITEST_BUCKET }}
+        # The trigger URL is read from the API Monitoring API, masked, and given only to the script.
+        run: |
+          if [ -z "$BZM_APITEST_BUCKET" ]; then
+            echo "Set the repository variable WEBINAR_APITEST_BUCKET." >&2
+            exit 2
+          fi
+          trigger_url="$(python3 -c '
+          import json, os, urllib.request
+          req = urllib.request.Request(
+              "https://api.runscope.com/buckets/" + os.environ["BZM_APITEST_BUCKET"],
+              headers={"Authorization": "Bearer " + os.environ["BZM_APITEST_TOKEN"], "Accept": "application/json"})
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              print(json.load(resp)["data"]["trigger_url"])
+          ')"
+          if [ -z "$trigger_url" ]; then
+            echo "No trigger URL for the bucket." >&2
+            exit 2
+          fi
+          echo "::add-mask::$trigger_url"
+          BZM_APITEST_TRIGGER_URL="$trigger_url" python3 quality-engineering/api-tests/ci/api_monitoring.py
+
+  functional-gate:
+    name: Functional gate · DriveLink-Webinar Gate on Perfecto
+    needs: api-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      # pat_suite.py falls back to the IDs of the older assets when a variable is empty. Stop before that.
+      - name: Check the Autonomous Testing variables
+        env:
+          APP: ${{ vars.WEBINAR_PAT_APPLICATION_ID }}
+          SUITE: ${{ vars.WEBINAR_PAT_SUITE_ID }}
+          ENVIRONMENT: ${{ vars.WEBINAR_PAT_ENVIRONMENT_ID }}
+        run: |
+          if [ -z "$APP" ] || [ -z "$SUITE" ] || [ -z "$ENVIRONMENT" ]; then
+            echo "Set WEBINAR_PAT_APPLICATION_ID, WEBINAR_PAT_SUITE_ID and WEBINAR_PAT_ENVIRONMENT_ID." >&2
+            exit 2
+          fi
+      - name: Run the suite "DriveLink-Webinar Gate"
+        run: python3 mobile/tests/ci/pat_suite.py
+        env:
+          PAT_AUTHORIZATION: ${{ secrets.PAT_AUTHORIZATION }}
+          PAT_CLOUD: ${{ vars.PAT_CLOUD || 'demo' }}
+          PAT_APPLICATION_ID: ${{ vars.WEBINAR_PAT_APPLICATION_ID }}
+          PAT_SUITE_ID: ${{ vars.WEBINAR_PAT_SUITE_ID }}
+          PAT_ENVIRONMENT_ID: ${{ vars.WEBINAR_PAT_ENVIRONMENT_ID }}
+          SUMMARY_TITLE: Functional gate (DriveLink-Webinar Gate on Perfecto)
+
+  performance-gate:
+    name: Performance gate · DriveLink-Webinar API Load
+    needs: api-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the BlazeMeter test "DriveLink-Webinar API Load"
+        run: python3 quality-engineering/performance/ci/blazemeter_load.py
+        env:
+          BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
+          BLAZEMETER_API_KEY_SECRET: ${{ secrets.BLAZEMETER_API_KEY_SECRET }}
+          BLAZEMETER_TEST_ID: ${{ vars.WEBINAR_BLAZEMETER_TEST_ID }}
+
+  promote:
+    name: Promote · DriveLink-Webinar
+    needs: [functional-gate, performance-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The job runs in the environment "DriveLink-Webinar". GitHub makes a deployment for it and marks the
+    # deployment success when the job passes.
+    environment:
+      name: DriveLink-Webinar
+    steps:
+      - name: Record the promotion
+        run: |
+          {
+            echo "### Promote"
+            echo ""
+            echo "✅ Both gates passed. Commit \`${GITHUB_SHA::7}\` is deployed to DriveLink-Webinar."
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
