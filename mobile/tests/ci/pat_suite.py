@@ -24,6 +24,10 @@ import time
 import urllib.request
 
 PENDING = {"", "none", "pending", "queued", "running", "in_progress", "started", "scheduled", "created", "executing"}
+# A test run is done only in one of these states. Any other state (for example "initializing", while the
+# test run waits for the device) counts as not done yet.
+FINAL = {"pass", "passed", "fail", "failed", "error", "errored", "aborted", "cancelled", "canceled", "skipped",
+         "timeout", "timed_out", "blocked"}
 
 
 class Pat:
@@ -123,12 +127,12 @@ def main() -> int:
         runs = find(answer, r"test_runs") or []
         states = [str(r.get("status", "")).lower() for r in runs]
         print(f"  {time.strftime('%H:%M:%S')}  " + (", ".join(states) or "no test runs yet"))
-        if runs and not any(s in PENDING for s in states):
+        if runs and all(s in FINAL for s in states):
             break
     else:
         runs = runs or []
 
-    done = runs and all(str(r.get("status", "")).lower() not in PENDING for r in runs)
+    done = runs and all(str(r.get("status", "")).lower() in FINAL for r in runs)
     ok = bool(done) and all(str(r.get("status", "")).lower() in ("pass", "passed") for r in runs)
     rows = [f"### {os.environ.get('SUMMARY_TITLE') or 'Mobile AI tests (Perforce Autonomous Testing on Perfecto)'}", "",
             f"Suite {suite}, suite run {run_id} · [Open in PAT]({link})", "",
