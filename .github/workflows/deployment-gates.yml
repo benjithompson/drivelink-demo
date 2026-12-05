@@ -1,0 +1,279 @@
+name: Deploy DriveLink
+
+# Deployment gates for the DriveLink-Webinar assets. One commit goes through these jobs:
+#   1. build and backend-check, in parallel:
+#      - build: creates the GitHub deployment "DriveLink-Webinar" (state in_progress), builds the debug APK and
+#        keeps it as a workflow artifact. The functional gate does not use this APK: it uses the APK that is
+#        set on the Autonomous Testing environment.
+#      - backend-check: the BlazeMeter API says that the virtual service (WEBINAR_VS_ID) is RUNNING.
+#   2. api-tests: the API Monitoring bucket WEBINAR_APITEST_BUCKET (test "DriveLink-Webinar smoke").
+#   3. The two gates, in parallel:
+#      - functional-gate: the Autonomous Testing suite "DriveLink-Webinar Core" on a real Perfecto device.
+#      - performance-gate: the BlazeMeter test "DriveLink-Webinar API Load". Fails when its failure criteria fail.
+#   4. promote: sets the GitHub deployment to success.
+# When a job fails, deployment-failed sets the GitHub deployment to failure.
+#
+# Secrets: BLAZEMETER_API_KEY_ID, BLAZEMETER_API_KEY_SECRET, BZM_APITEST_TOKEN, PAT_AUTHORIZATION. The workflow
+# gets the bucket trigger URL and the virtual service state at run time with them, and does not print them.
+# Asset IDs: repository variables WEBINAR_*. A job stops when its variable is not set, so a run never falls back
+# to the older DriveLink assets.
+#
+# GitHub starts a manual run only for a workflow that is on the default branch. On a take branch, the push starts
+# the run.
+
+on:
+  push:
+    branches:
+      - main
+      - "DriveLink-Webinar/**"
+  workflow_dispatch:
+
+# This workflow and continuous-testing.yml use the same virtual service. One queue for both, so their runs wait
+# for each other.
+concurrency:
+  group: continuous-testing
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DEPLOYMENT_ENVIRONMENT: DriveLink-Webinar
+  BLAZEMETER_WORKSPACE_ID: "2194183"
+
+jobs:
+  build:
+    name: Build · debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      # The payload holds the run ID, so that promote and deployment-failed find this deployment.
+      - name: Create the GitHub deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(jq -n --arg ref "$GITHUB_SHA" --arg env "$DEPLOYMENT_ENVIRONMENT" --arg run "$GITHUB_RUN_ID" \
+                 '{ref: $ref, environment: $env, auto_merge: false, required_contexts: [],
+                   payload: {run_id: $run}, description: "DriveLink deployment gates"}' \
+               | gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=in_progress \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          echo "GitHub deployment $id ($DEPLOYMENT_ENVIRONMENT): in_progress"
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            mobile/android/**/*.gradle*
+            mobile/android/**/gradle-wrapper.properties
+            mobile/android/gradle/libs.versions.toml
+
+      # No secrets.properties: the built-in endpoint profiles stay empty. The app selects its backend at run time
+      # (Demo console → endpoint profile).
+      - name: Build the debug APK
+        working-directory: mobile/android
+        run: ./gradlew :app:assembleDebug --console=plain
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DriveLink-Webinar-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Summary
+        run: |
+          printf '### Build\n\nDebug APK: workflow artifact `DriveLink-Webinar-debug-apk`\n\n' >> "$GITHUB_STEP_SUMMARY"
+
+  backend-check:
+    name: Backend check · virtual service is running
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
+      BLAZEMETER_API_KEY_SECRET: ${{ secrets.BLAZEMETER_API_KEY_SECRET }}
+      VS_ID: ${{ vars.WEBINAR_VS_ID }}
+    steps:
+      # GET https://mock.blazemeter.com/api/v1/workspaces/<ws>/service-mocks/<id>, field result.status.
+      # Only the name and the state go to the log. The endpoint URLs in the answer stay out of it.
+      - name: Read the virtual service state from BlazeMeter
+        shell: python3 {0}
+        run: |
+          import base64, json, os, sys, time, urllib.error, urllib.request
+
+          key_id = os.environ.get("BLAZEMETER_API_KEY_ID", "")
+          secret = os.environ.get("BLAZEMETER_API_KEY_SECRET", "")
+          vs_id = os.environ.get("VS_ID", "")
+          ws = os.environ["BLAZEMETER_WORKSPACE_ID"]
+          if not vs_id:
+              print("::error::Set the repository variable WEBINAR_VS_ID.")
+              sys.exit(2)
+          if not (key_id and secret):
+              print("::error::Set the repository secrets BLAZEMETER_API_KEY_ID and BLAZEMETER_API_KEY_SECRET.")
+              sys.exit(2)
+          auth = base64.b64encode(f"{key_id}:{secret}".encode()).decode()
+          url = f"https://mock.blazemeter.com/api/v1/workspaces/{ws}/service-mocks/{vs_id}"
+
+          name, status = f"virtual service {vs_id}", "UNKNOWN"
+          for attempt in range(1, 4):
+              req = urllib.request.Request(url, headers={"Authorization": f"Basic {auth}",
+                                                         "Accept": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      result = json.load(resp).get("result") or {}
+                  name = result.get("name") or name
+                  status = str(result.get("status") or "UNKNOWN")
+              except urllib.error.HTTPError as e:
+                  status = f"HTTP {e.code}"
+              except urllib.error.URLError as e:
+                  status = f"no answer ({type(e.reason).__name__})"
+              print(f"Attempt {attempt}: {name} ({vs_id}): {status}")
+              if status == "RUNNING":
+                  break
+              if attempt < 3:
+                  time.sleep(10)
+
+          ok = status == "RUNNING"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write(f"### Backend check\n\n{'✅' if ok else '❌'} {name} ({vs_id}): {status}\n\n")
+          if not ok:
+              print(f"::error::The virtual service {name} is not running ({status}). "
+                    "Start it in Demo Control on Virtual services.")
+          sys.exit(0 if ok else 1)
+
+  api-tests:
+    name: API tests · DriveLink-Webinar smoke
+    needs: [build, backend-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      # GET https://api.runscope.com/buckets/<bucket key>, field data.trigger_url. The URL is masked and goes
+      # only to the environment of the script in this step.
+      - name: Run the API Monitoring bucket
+        env:
+          BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
+          BZM_APITEST_BUCKET: ${{ vars.WEBINAR_APITEST_BUCKET }}
+        run: |
+          if [ -z "$BZM_APITEST_BUCKET" ]; then
+            echo "::error::Set the repository variable WEBINAR_APITEST_BUCKET."
+            exit 2
+          fi
+          if [ -z "$BZM_APITEST_TOKEN" ]; then
+            echo "::error::Set the repository secret BZM_APITEST_TOKEN."
+            exit 2
+          fi
+          trigger=$(curl -fsS --max-time 30 \
+                      -H "Authorization: Bearer $BZM_APITEST_TOKEN" -H "Accept: application/json" \
+                      "https://api.runscope.com/buckets/$BZM_APITEST_BUCKET" \
+                    | jq -r '.data.trigger_url // empty') || true
+          if [ -z "$trigger" ]; then
+            echo "::error::No trigger URL for the API Monitoring bucket $BZM_APITEST_BUCKET."
+            exit 1
+          fi
+          echo "::add-mask::$trigger"
+          BZM_APITEST_TRIGGER_URL="$trigger" python3 quality-engineering/api-tests/ci/api_monitoring.py
+
+  functional-gate:
+    name: Functional gate · DriveLink-Webinar Core on a real device
+    needs: api-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PAT_AUTHORIZATION: ${{ secrets.PAT_AUTHORIZATION }}
+      PAT_CLOUD: demo
+      PAT_APPLICATION_ID: ${{ vars.WEBINAR_PAT_APPLICATION_ID }}
+      PAT_SUITE_ID: ${{ vars.WEBINAR_PAT_SUITE_ID }}
+      PAT_ENVIRONMENT_ID: ${{ vars.WEBINAR_PAT_ENVIRONMENT_ID }}
+      SUMMARY_TITLE: Functional gate · DriveLink-Webinar Core (Autonomous Testing on Perfecto)
+    steps:
+      # pat_suite.py falls back to the older DriveLink IDs. Stop before that can happen.
+      - name: Check the asset IDs
+        run: |
+          missing=""
+          [ -n "$PAT_APPLICATION_ID" ] || missing="$missing WEBINAR_PAT_APPLICATION_ID"
+          [ -n "$PAT_SUITE_ID" ] || missing="$missing WEBINAR_PAT_SUITE_ID"
+          [ -n "$PAT_ENVIRONMENT_ID" ] || missing="$missing WEBINAR_PAT_ENVIRONMENT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Set the repository variables:$missing"
+            exit 2
+          fi
+      - uses: actions/checkout@v5
+      - run: python3 mobile/tests/ci/pat_suite.py
+
+  performance-gate:
+    name: Performance gate · DriveLink-Webinar API Load
+    needs: api-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
+      BLAZEMETER_API_KEY_SECRET: ${{ secrets.BLAZEMETER_API_KEY_SECRET }}
+      BLAZEMETER_TEST_ID: ${{ vars.WEBINAR_BLAZEMETER_TEST_ID }}
+    steps:
+      - name: Check the asset ID
+        run: |
+          if [ -z "$BLAZEMETER_TEST_ID" ]; then
+            echo "::error::Set the repository variable WEBINAR_BLAZEMETER_TEST_ID."
+            exit 2
+          fi
+      - uses: actions/checkout@v5
+      - run: python3 quality-engineering/performance/ci/blazemeter_load.py
+
+  promote:
+    name: Promote · GitHub deployment success
+    needs: [functional-gate, performance-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      deployments: write
+    steps:
+      - name: Set the GitHub deployment to success
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&environment=$DEPLOYMENT_ENVIRONMENT" \
+                 --jq "[.[] | select(.payload.run_id == \"$GITHUB_RUN_ID\")][0].id // empty")
+          if [ -z "$id" ]; then
+            echo "::error::No GitHub deployment $DEPLOYMENT_ENVIRONMENT for run $GITHUB_RUN_ID."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=success -f description="Functional and performance gates passed" \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          echo "GitHub deployment $id ($DEPLOYMENT_ENVIRONMENT): success"
+          printf '### Promote\n\n✅ GitHub deployment %s (%s): success\n\n' \
+            "$id" "$DEPLOYMENT_ENVIRONMENT" >> "$GITHUB_STEP_SUMMARY"
+
+  deployment-failed:
+    name: GitHub deployment failure
+    needs: [build, backend-check, api-tests, functional-gate, performance-gate, promote]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      deployments: write
+    steps:
+      - name: Set the GitHub deployment to failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&environment=$DEPLOYMENT_ENVIRONMENT" \
+                 --jq "[.[] | select(.payload.run_id == \"$GITHUB_RUN_ID\")][0].id // empty")
+          if [ -z "$id" ]; then
+            echo "No GitHub deployment $DEPLOYMENT_ENVIRONMENT for run $GITHUB_RUN_ID. Nothing to mark."
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" \
+            -f state=failure -f description="A deployment gate failed" \
+            -f log_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          echo "GitHub deployment $id ($DEPLOYMENT_ENVIRONMENT): failure"
+          printf '### Deployment\n\n❌ GitHub deployment %s (%s): failure\n\n' \
+            "$id" "$DEPLOYMENT_ENVIRONMENT" >> "$GITHUB_STEP_SUMMARY"
