@@ -27,3 +27,19 @@ bin/env check drivelink        # done when it reports "contract ok"
 
 The words of this demo follow [GLOSSARY.md](GLOSSARY.md); the architecture is in [ARCHITECTURE.md](ARCHITECTURE.md).
 The key files at the root (`api-key.json`, `*-token.txt`, `secrets.properties`) are gitignored: read them by key, never print them.
+
+## New tests and pipelines: the webinar set
+
+Build every new test, and the new CI pipeline, as a fresh copy of the nearest existing one: the same folder, structure
+and manifest entry. Add `-webinar` to the end of the name of each new item: the file, the BlazeMeter test, the API
+Monitoring test, the Perfecto test, the workflow file and its manifest `key`. A Python module takes `_webinar`. Add
+` (webinar)` to the end of each title that people see: the `name:` of the workflow and the `title` in the manifest.
+
+| Existing | New |
+| --- | --- |
+| BlazeMeter test `drivelink-api-ci` | `drivelink-api-ci-webinar` |
+| `.github/workflows/continuous-testing.yml` | `.github/workflows/continuous-testing-webinar.yml` |
+| `quality-engineering/api-tests/tests/test_auth.py` | `test_auth_webinar.py` |
+| Title `Continuous testing` | `Continuous testing (webinar)` |
+
+The existing tests and pipelines stay as they are: copy from them, and edit only the copy.
