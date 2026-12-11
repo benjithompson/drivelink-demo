@@ -58,7 +58,13 @@ def main() -> int:
         summary(["### Load test (BlazeMeter)", "", f"❌ Timeout. [Report]({report})", ""])
         return 1
 
-    passed = call("GET", f"/masters/{master}", auth).get("passed")
+    # BlazeMeter sets the result of the failure criteria some time after ENDED. Wait for it (at most 3 minutes).
+    passed = None
+    for _ in range(18):
+        passed = call("GET", f"/masters/{master}", auth).get("passed")
+        if passed is not None:
+            break
+        time.sleep(10)
     rows = ["### Load test (BlazeMeter)", "", f"{'✅ Passed' if passed else '❌ Failed'} · [Report]({report})", ""]
     try:
         stats = call("GET", f"/masters/{master}/reports/default/summary", auth)["summary"][0]
