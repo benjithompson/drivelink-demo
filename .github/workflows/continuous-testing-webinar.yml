@@ -1,0 +1,143 @@
+name: Continuous testing (webinar)
+
+# A copy of continuous-testing.yml for the webinar. One commit goes through three quality gates, then a deploy:
+#   1. API testing gate: the BlazeMeter API Monitoring bucket "DriveLink-Webinar" (test "DriveLink-Webinar smoke").
+#      When it fails, the other gates do not start.
+#   2. Then, in parallel:
+#      - Functional gate: a Perforce Autonomous Testing suite of the application "DriveLink-Webinar" runs on a
+#        real Perfecto device. Every test run must pass.
+#      - Performance gate: the BlazeMeter test "DriveLink-Webinar API Load" (project "DriveLink-Webinar" 2620302).
+#        Its failure criteria must pass.
+#   3. Deploy: only when all three gates pass. The GitHub environment "drivelink-webinar" can ask for approval.
+#
+# Only a person starts this pipeline (workflow_dispatch: the Actions tab, gh workflow run, or Demo Control →
+# DriveLink → Tests · GitHub Actions). It has no push, pull_request or schedule trigger, on purpose.
+#
+# Settings of the repository (Settings → Secrets and variables → Actions):
+#   secrets  BZM_APITEST_TRIGGER_URL_WEBINAR   trigger URL of the API Monitoring bucket "DriveLink-Webinar"
+#            BZM_APITEST_TOKEN                 API Monitoring access token (the same as continuous-testing.yml)
+#            BLAZEMETER_API_KEY_ID/_SECRET     BlazeMeter API key (the same as continuous-testing.yml)
+#            PAT_AUTHORIZATION                 PAT MCP server authorization (the same as continuous-testing.yml)
+#   vars     BLAZEMETER_TEST_ID_WEBINAR        test ID of "DriveLink-Webinar API Load"
+#            PAT_APPLICATION_ID_WEBINAR        ID of the Autonomous Testing application "DriveLink-Webinar"
+#            PAT_SUITE_ID_WEBINAR              ID of the suite to run in that application
+#            PAT_ENVIRONMENT_ID_WEBINAR        ID of the environment (device) of that application
+#            PAT_CLOUD                         optional, default "demo" (the same as continuous-testing.yml)
+# A gate with a missing setting fails at once. It never falls back to the IDs of continuous-testing.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      functional:
+        description: Run the functional gate (Autonomous Testing)
+        type: boolean
+        default: true
+      performance:
+        description: Run the performance gate (BlazeMeter load test)
+        type: boolean
+        default: true
+      deploy:
+        description: Deploy when all three gates pass (a skipped gate blocks the deploy)
+        type: boolean
+        default: true
+
+# The gates share the webinar virtual service and test data. Runs wait for each other.
+concurrency:
+  group: continuous-testing-webinar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API testing gate · BlazeMeter API Monitoring
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the settings
+        env:
+          TRIGGER: ${{ secrets.BZM_APITEST_TRIGGER_URL_WEBINAR }}
+          TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
+        run: |
+          [ -n "$TRIGGER" ] || { echo "::error::Set the secret BZM_APITEST_TRIGGER_URL_WEBINAR (trigger URL of the bucket DriveLink-Webinar)."; exit 2; }
+          [ -n "$TOKEN" ] || { echo "::error::Set the secret BZM_APITEST_TOKEN."; exit 2; }
+      - run: python3 quality-engineering/api-tests/ci/api_monitoring.py
+        env:
+          BZM_APITEST_TRIGGER_URL: ${{ secrets.BZM_APITEST_TRIGGER_URL_WEBINAR }}
+          BZM_APITEST_TOKEN: ${{ secrets.BZM_APITEST_TOKEN }}
+          BZM_APITEST_BUCKET: z437nta6ns5t  # "DriveLink-Webinar"; used only when the trigger answer has no bucket key
+
+  functional:
+    name: Functional gate · Autonomous Testing on Perfecto
+    needs: api
+    if: inputs.functional
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      # pat_suite.py falls back to the IDs of the "DriveLink – CI" suite when a setting is empty. Stop that here.
+      - name: Check the settings
+        env:
+          AUTH: ${{ secrets.PAT_AUTHORIZATION }}
+          APP: ${{ vars.PAT_APPLICATION_ID_WEBINAR }}
+          SUITE: ${{ vars.PAT_SUITE_ID_WEBINAR }}
+          ENVIRONMENT: ${{ vars.PAT_ENVIRONMENT_ID_WEBINAR }}
+        run: |
+          [ -n "$AUTH" ] || { echo "::error::Set the secret PAT_AUTHORIZATION."; exit 2; }
+          [ -n "$APP" ] || { echo "::error::Set the variable PAT_APPLICATION_ID_WEBINAR (application DriveLink-Webinar)."; exit 2; }
+          [ -n "$SUITE" ] || { echo "::error::Set the variable PAT_SUITE_ID_WEBINAR."; exit 2; }
+          [ -n "$ENVIRONMENT" ] || { echo "::error::Set the variable PAT_ENVIRONMENT_ID_WEBINAR."; exit 2; }
+      - run: python3 mobile/tests/ci/pat_suite.py
+        env:
+          PAT_AUTHORIZATION: ${{ secrets.PAT_AUTHORIZATION }}
+          PAT_CLOUD: ${{ vars.PAT_CLOUD }}
+          PAT_APPLICATION_ID: ${{ vars.PAT_APPLICATION_ID_WEBINAR }}
+          PAT_SUITE_ID: ${{ vars.PAT_SUITE_ID_WEBINAR }}
+          PAT_ENVIRONMENT_ID: ${{ vars.PAT_ENVIRONMENT_ID_WEBINAR }}
+          SUMMARY_TITLE: Functional gate (Perforce Autonomous Testing on Perfecto)
+
+  performance:
+    name: Performance gate · BlazeMeter load test
+    needs: api
+    if: inputs.performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the settings
+        env:
+          TEST_ID: ${{ vars.BLAZEMETER_TEST_ID_WEBINAR }}
+        run: |
+          [ -n "$TEST_ID" ] || { echo "::error::Set the variable BLAZEMETER_TEST_ID_WEBINAR (test DriveLink-Webinar API Load, project 2620302)."; exit 2; }
+      # Starts the test, waits for ENDED, then waits for the verdict of the failure criteria. No verdict = fail.
+      - run: python3 quality-engineering/performance/ci/blazemeter_load.py
+        env:
+          BLAZEMETER_API_KEY_ID: ${{ secrets.BLAZEMETER_API_KEY_ID }}
+          BLAZEMETER_API_KEY_SECRET: ${{ secrets.BLAZEMETER_API_KEY_SECRET }}
+          BLAZEMETER_TEST_ID: ${{ vars.BLAZEMETER_TEST_ID_WEBINAR }}
+
+  deploy:
+    name: Deploy · DriveLink (webinar)
+    # The default rule of "needs": this job starts only when api, functional and performance all succeed.
+    # A failed or skipped gate skips the deploy.
+    needs: [api, functional, performance]
+    if: inputs.deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Add required reviewers to this environment (Settings → Environments) to ask for approval before the deploy.
+    environment: drivelink-webinar
+    steps:
+      - uses: actions/checkout@v5
+      # PLACEHOLDER. DriveLink has no remote deploy target today: an environment runs on one machine with
+      # "bin/env up" (Docker Compose). Replace this step with the real deploy command of the target.
+      - name: Deploy (placeholder)
+        run: |
+          echo "::warning title=Placeholder deploy::No deploy target is set. Commit ${GITHUB_SHA::7} passed the three gates. Nothing was deployed."
+          {
+            echo "### Deploy (placeholder)"
+            echo ""
+            echo "Commit \`${GITHUB_SHA::7}\` passed the API testing, functional and performance gates."
+            echo "No deploy target is set. Replace the placeholder step in continuous-testing-webinar.yml."
+          } >> "$GITHUB_STEP_SUMMARY"

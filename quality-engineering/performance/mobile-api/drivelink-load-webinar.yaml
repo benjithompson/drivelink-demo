@@ -1,0 +1,30 @@
+# DriveLink API load test (webinar), Taurus config: 5 users for 2 minutes.
+# The plan follows the captured app session (build/capture.log). See the comment at the top of drivelink-api-webinar.jmx.
+#   (from quality-engineering/performance/mobile-api/)
+#   python3 scripts/load-target.py                      # writes build/target.csv
+#   bzt drivelink-load-webinar.yaml                     # local run, 5 users
+#   bzt drivelink-load-webinar.yaml -o execution.0.concurrency=1 -o execution.0.hold-for=1m
+# The BlazeMeter test "DriveLink-Webinar API Load" (project DriveLink-Webinar) runs drivelink-api-webinar.jmx
+# with target.csv, and has the same thresholds as failure criteria.
+included-configs:
+- thresholds.yml
+
+execution:
+- executor: jmeter
+  scenario: drivelink-api-webinar
+  concurrency: 5
+  ramp-up: 20s
+  hold-for: 2m
+
+scenarios:
+  drivelink-api-webinar:
+    script: drivelink-api-webinar.jmx
+    properties:
+      target_file: build/target.csv
+      think_login_ms: 26000
+      think_unlock_ms: 18000
+      think_lock_ms: 22000
+
+modules:
+  jmeter:
+    version: 5.6.3

@@ -1,0 +1,542 @@
+#!/usr/bin/env python3
+"""Build the DriveLink-Webinar BlazeMeter virtual service from the API contract (webinar copy of build-mock.py).
+
+Scope: only the operations that the Android app calls (APP_OPERATIONS, from
+mobile/android/core/network/.../DriveLinkApi.kt and TokenRefresher.kt) and only the scenarios
+"default" and "vehicle-offline" (WEBINAR_SCENARIOS). The app selects vehicle-offline with the
+request header "X-Scenario: vehicle-offline"; no header = default.
+
+Input:  api-platform/contracts/mobile-api/examples/index.json and scenarios.yaml (through mock_resolver.py)
+Output: transactions-webinar.json      the planned SV transactions (--plan)
+        drivelink-webinar-service.json the exported service definition (--export)
+        secrets.properties             DRIVELINK_WEBINAR_VS_URL=<endpoint> (--apply)
+
+Target: service "DriveLink-Webinar", virtual service "DriveLink-Webinar". It touches no other
+service or virtual service. It has no stateful transactions and no --reset.
+
+Plan rules (as build-mock.py, restricted to the scope above):
+  - One transaction per index entry with a scenario in scope. Name: "drivelink <operationId> <status> <example>".
+    Matchers: method, url "matches_url" urlRegex, X-Scenario "equals" <scenario> (not for
+    "default"), and one "matches" header matcher per entry.match regex.
+    Priority: entry.priority (scenario band 1-3, default band 4-6, lowest wins).
+    Delay: uniform entry.thinkTimeMs.
+  - Think-time copies as in build-mock.py (vehicle-offline has the default think time, so none).
+  - The plan is checked offline over the scripts/check-resolution.py grid, restricted to the scope.
+
+Apply (idempotent; touches only the service and virtual service "DriveLink-Webinar"):
+  find or create the service; create, update or delete transactions by name; find or create the
+  virtual service; assign every transaction with its priority; deploy (or configure when the
+  virtual service runs); wait for RUNNING; write the endpoint to secrets.properties.
+
+Credentials: api-key.json ("id" and "secret", Basic auth) in SECRETS_DIR (default: the repository root), or the
+file that BLAZEMETER_API_KEY names. Key values and the endpoint are never printed.
+The REST client is bzm_sv of Demo Control ($DEMO_CONTROL_DIR/bin, default ../demo-control).
+
+Usage:
+  scripts/build-mock-webinar.py --plan     compute, check and write transactions-webinar.json
+  scripts/build-mock-webinar.py --apply    plan, then sync DriveLink-Webinar to BlazeMeter and deploy
+  scripts/build-mock-webinar.py --export   write drivelink-webinar-service.json
+"""
+import argparse
+import base64
+import importlib.util
+import io
+import json
+import os
+import re
+import sys
+import time
+import zipfile
+from http import HTTPStatus
+from pathlib import Path
+
+import mock_resolver
+
+def _repo_root(start: Path) -> Path:
+    """The repository root: the first parent that holds .git."""
+    for d in [start, *start.parents]:
+        if (d / ".git").exists():
+            return d
+    raise SystemExit("Repository root (.git) not found.")
+
+
+HERE = Path(__file__).resolve().parent
+VS_DIR = HERE.parent                                   # quality-engineering/virtual-services/mobile-api
+ROOT = _repo_root(HERE)
+CONTRACT = ROOT / "api-platform" / "contracts" / "mobile-api"
+EXAMPLES = CONTRACT / "examples"
+PLAN_FILE = VS_DIR / "transactions-webinar.json"
+SECRETS = ROOT / "secrets.properties"
+
+# The BlazeMeter SV client is in Demo Control (bin/bzm_sv.py). "platform/bin/env run" sets DEMO_CONTROL_DIR.
+DEMO_CONTROL = Path(os.environ.get("DEMO_CONTROL_DIR") or ROOT.parent / "demo-control")
+sys.path.insert(0, str(DEMO_CONTROL / "bin"))
+try:
+    import bzm_sv  # noqa: E402
+except ImportError:
+    sys.exit(f"Demo Control is not at {DEMO_CONTROL}. Clone github.com/benjithompson/demo-control there, or set DEMO_CONTROL_DIR.")
+
+WORKSPACE = 2194183
+TARGETS = {
+    "webinar": {"service": "DriveLink-Webinar", "vs": "DriveLink-Webinar", "secret": "DRIVELINK_WEBINAR_VS_URL",
+                "export": VS_DIR / "drivelink-webinar-service.json", "stateful_prefix": None},
+}
+# The operations that the Android app calls (DriveLinkApi.kt; refreshToken through TokenRefresher.kt).
+APP_OPERATIONS = {
+    "getHealth", "createToken", "refreshToken", "getMe", "listVehicles", "getVehicleStatus", "sendCommand",
+    "getCommand", "getVehicleLocation", "getChargeSettings", "updateChargeSettings", "getClimatePresets",
+    "updateClimatePresets", "listTrips", "getMaintenance", "createServiceRequest", "listAlerts", "markAlertRead",
+}
+WEBINAR_SCENARIOS = ("default", "vehicle-offline")
+SERVICE_NAME = VS_NAME = SECRET_KEY = EXPORT_FILE = STATEFUL_PREFIX = None  # set by use_target()
+STATEFUL_PRIORITY = 4  # between the scenario band (2-3) and the default band (5-6)
+STATEFUL_THINK_MS = (300, 800)  # the default think time of the contract
+PREFIX = "drivelink "
+VS_SETTINGS = {  # BlazeMeter cloud, US East, HTTPS endpoint, no match -> 404
+    "harborId": "5c544422c7dc9735767b23ce",
+    "shipId": "5d3ccab3526ad28f53205574",
+    "endpointPreference": "HTTPS",
+    "noMatchingRequestPreference": "return404",
+    "httpRunnerEnabled": True,  # without it, deploy fails: "must have at least one active runner"
+}
+SCENARIO_HEADER = "X-Scenario"
+BAND = 3
+VOLATILE = {"created", "updated", "createdBy", "updatedBy", "createdDate", "updatedDate", "link"}
+
+
+# ---------------------------------------------------------------- plan
+
+def load_check_resolution():
+    """Import scripts/check-resolution.py (file name has a hyphen) for request_grid()."""
+    path = Path(__file__).resolve().parent / "check-resolution.py"
+    spec = importlib.util.spec_from_file_location("check_resolution", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def entry_key(entry):
+    return (entry["operationId"], entry["status"], entry["example"])
+
+
+def scenario_think(contract, scenario, op_id):
+    s = contract["scenarios"][scenario]
+    return list((op_id == mock_resolver.POLL_OPERATION and s.get("pollThinkTimeMs")) or s["thinkTimeMs"])
+
+
+def transaction(entry, scenario=None, think=None, priority=None):
+    """Planned transaction for an index entry. scenario/think/priority are set for a copy."""
+    name = f"{PREFIX}{entry['operationId']} {entry['status']} {entry['example']}"  # SV rejects "." in names
+    matcher_scenario = scenario or (None if entry["scenario"] == "default" else entry["scenario"])
+    headers = {"Content-Type": entry["contentType"]} if entry["contentType"] else {}
+    headers.update(entry["headers"])
+    return {
+        "name": name + (f" @{scenario}" if scenario else ""),
+        "operationId": entry["operationId"],
+        "example": f"{entry['status']}.{entry['example']}",
+        "scenario": matcher_scenario,
+        "priority": priority if priority is not None else entry["priority"],
+        "request": {
+            "method": entry["method"],
+            # No leading "^": the SV sandbox puts "/" before a matches_url value that does not start with "/",
+            # so "^/v1/..." never matches there (measured). matches_url is a full match, so "^" is not needed.
+            "urlRegex": entry["urlRegex"].removeprefix("^"),
+            "headers": ([{"key": SCENARIO_HEADER, "matcher": "equals", "value": matcher_scenario}]
+                        if matcher_scenario else [])
+                       + [{"key": k, "matcher": "matches", "value": v} for k, v in sorted(entry["match"].items())],
+        },
+        "response": {
+            "status": entry["status"],
+            "headers": headers,
+            "file": entry["file"],
+        },
+        "thinkTimeMs": list(think if think is not None else entry["thinkTimeMs"]),
+    }
+
+
+def plan(contract, grid):
+    """All transactions: one per scenario entry, plus the think-time copies."""
+    entries = [e for e in contract["index"] if e["scenario"] is not None]
+    txns = [transaction(e) for e in entries]
+    copies = {}
+    for op, scenario, _vin, _attempt, path, headers in grid:
+        if scenario == "default":
+            continue
+        entry, info = mock_resolver.resolve(contract, op["method"], path, headers)
+        if entry is None or info["servedScenario"] != "default":
+            continue
+        think = scenario_think(contract, scenario, entry["operationId"])
+        if think != list(entry["thinkTimeMs"]):
+            copies[(entry_key(entry), scenario)] = transaction(entry, scenario, think, entry["priority"] - BAND)
+    txns += [copies[k] for k in sorted(copies, key=str)]
+    txns.sort(key=lambda t: t["name"])
+    return txns
+
+
+def sv_select(txns, method, path, headers):
+    """Emulate SV over planned transactions: all that match, lowest priority wins."""
+    headers = {k.lower(): v for k, v in headers.items()}
+    found = []
+    for t in txns:
+        req = t["request"]
+        if req["method"] != method or not re.fullmatch(req["urlRegex"], path):
+            continue
+        ok = True
+        for m in req["headers"]:
+            value = headers.get(m["key"].lower())
+            if value is None or (m["matcher"] == "equals" and value != m["value"]) or \
+                    (m["matcher"] == "matches" and not re.fullmatch(m["value"], value)):
+                ok = False
+                break
+        if ok:
+            found.append(t)
+    if not found:
+        return []
+    best = min(t["priority"] for t in found)
+    return [t for t in found if t["priority"] == best]
+
+
+def check_plan(contract, txns, grid):
+    """Problems where the planned transactions disagree with the resolver."""
+    problems = []
+    count = 0
+    for op, scenario, vin, attempt, path, headers in grid:
+        count += 1
+        entry, _info = mock_resolver.resolve(contract, op["method"], path, headers)
+        where = f"{op['operationId']} scenario={scenario} vin={vin} attempt={attempt}"
+        top = sv_select(txns, op["method"], path, headers)
+        if entry is None:
+            if top:
+                problems.append(f"{where}: resolver has no example, SV selects {top[0]['name']}")
+            continue
+        if len(top) != 1:
+            got = " = ".join(t["name"] for t in top) or "nothing"
+            problems.append(f"{where}: SV selects {got}")
+            continue
+        t = top[0]
+        if (t["operationId"], t["example"]) != (entry["operationId"], f"{entry['status']}.{entry['example']}"):
+            problems.append(f"{where}: SV selects {t['name']}, resolver {entry['status']}.{entry['example']}")
+        want = scenario_think(contract, scenario, op["operationId"])
+        if t["thinkTimeMs"] != want:
+            problems.append(f"{where}: delay {t['thinkTimeMs']} from {t['name']}, want {want}")
+    names = [t["name"] for t in txns]
+    for dup in sorted({n for n in names if names.count(n) > 1}):
+        problems.append(f"duplicate transaction name: {dup}")
+    return count, problems
+
+
+def webinar_contract():
+    """The contract restricted to APP_OPERATIONS and WEBINAR_SCENARIOS."""
+    contract = mock_resolver.load_contract()
+    contract["scenarios"] = {k: v for k, v in contract["scenarios"].items() if k in WEBINAR_SCENARIOS}
+    contract["operations"] = [o for o in contract["operations"] if o["operationId"] in APP_OPERATIONS]
+    contract["index"] = [e for e in contract["index"] if e["operationId"] in APP_OPERATIONS
+                         and (e["scenario"] is None or e["scenario"] in WEBINAR_SCENARIOS)]
+    missing = APP_OPERATIONS - {o["operationId"] for o in contract["operations"]}
+    if missing:
+        sys.exit(f"Operations not in the contract: {sorted(missing)}")
+    return contract
+
+
+def build_plan():
+    contract = webinar_contract()
+    grid = list(load_check_resolution().request_grid(contract))
+    txns = plan(contract, grid)
+    count, problems = check_plan(contract, txns, grid)
+    copies = [t for t in txns if "@" in t["name"]]
+    by_scenario = {}
+    for t in copies:
+        s = t["name"].rsplit("@", 1)[1]
+        by_scenario[s] = by_scenario.get(s, 0) + 1
+    print(f"Plan: {len(txns)} transactions ({len(txns) - len(copies)} from index entries, "
+          f"{len(copies)} think-time copies: "
+          + ", ".join(f"{s} {n}" for s, n in sorted(by_scenario.items())) + ").")
+    print(f"Plan check: {count} requests emulated. Problems: {len(problems)}.")
+    if problems:
+        print("\n".join("  " + p for p in problems))
+        sys.exit(1)
+    PLAN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PLAN_FILE.write_text(json.dumps(txns, indent=2, ensure_ascii=False) + "\n")
+    print(f"Wrote {PLAN_FILE.relative_to(ROOT)}.")
+    return txns
+
+
+# ---------------------------------------------------------------- BlazeMeter REST
+
+ApiError = bzm_sv.SVError
+_SV = None
+
+
+def sv():
+    """The SV client of WORKSPACE, made at the first BlazeMeter call (plan needs no key)."""
+    global _SV
+    if _SV is None:
+        try:
+            _SV = bzm_sv.SV(bzm_sv.load_key(Path(os.environ.get("SECRETS_DIR") or ROOT)), WORKSPACE)
+        except bzm_sv.SVError as e:
+            sys.exit(str(e))
+    return _SV
+
+
+def call(*args, **kwargs):
+    return sv().call(*args, **kwargs)
+
+
+def use_target(name):
+    global SERVICE_NAME, VS_NAME, SECRET_KEY, EXPORT_FILE, STATEFUL_PREFIX
+    t = TARGETS[name]
+    SERVICE_NAME, VS_NAME, SECRET_KEY = t["service"], t["vs"], t["secret"]
+    EXPORT_FILE, STATEFUL_PREFIX = t["export"], t["stateful_prefix"]
+
+
+def find_or_create_service():
+    service = sv().find_service(SERVICE_NAME)
+    if service:
+        print(f"Service '{SERVICE_NAME}': {service['id']} (exists).")
+        return service["id"]
+    service = call("POST", "/services", {"name": SERVICE_NAME,
+                                         "description": "DriveLink webinar API: app operations, default and vehicle-offline (scripts/build-mock-webinar.py)"})["result"]
+    print(f"Service '{SERVICE_NAME}': {service['id']} (created).")
+    return service["id"]
+
+
+def content_type_kind(content_type):
+    if not content_type:
+        return "text"
+    return "json" if "json" in content_type else "text"
+
+
+def dsl(t):
+    """SV transaction DSL for a planned transaction."""
+    body = (EXAMPLES / t["response"]["file"]).read_bytes() if t["response"]["file"] else b""
+    low, high = t["thinkTimeMs"]
+    status = t["response"]["status"]
+    return {
+        "type": "HTTP",
+        "priority": t["priority"],
+        "requestDsl": {
+            "method": t["request"]["method"],
+            "url": {"key": "url", "matcherName": "matches_url", "matchingValue": t["request"]["urlRegex"],
+                    "optional": False},
+            "headers": [{"key": m["key"], "matcherName": m["matcher"], "matchingValue": m["value"],
+                         "optional": False} for m in t["request"]["headers"]],
+            "queryParams": [],
+            "cookies": [],
+            "body": [],
+        },
+        "responseDsl": {
+            "binary": False,
+            "status": status,
+            "statusMessage": HTTPStatus(status).phrase,
+            "headers": [{"name": k, "value": v} for k, v in t["response"]["headers"].items()],
+            "contentType": content_type_kind(t["response"]["headers"].get("Content-Type")),
+            "charset": "UTF-8",
+            "content": base64.b64encode(body).decode(),
+            "responseDelay": {"type": "uniform", "lower": low, "upper": high},
+        },
+    }
+
+
+def dsl_fingerprint(d):
+    """The DSL fields this script owns, normalized, to detect changes."""
+    req, resp = d.get("requestDsl") or {}, d.get("responseDsl") or {}
+    delay = resp.get("responseDelay") or {}
+    return json.dumps({
+        "priority": d.get("priority"),
+        "method": req.get("method"),
+        "url": [(req.get("url") or {}).get(k) for k in ("matcherName", "matchingValue")],
+        "headers": [[h.get("key"), h.get("matcherName"), h.get("matchingValue")] for h in req.get("headers") or []],
+        "status": resp.get("status"),
+        "respHeaders": [[h.get("name"), h.get("value")] for h in resp.get("headers") or []],
+        "contentType": resp.get("contentType"),
+        "content": resp.get("content") or "",
+        "delay": [delay.get("type"), delay.get("lower"), delay.get("upper")],
+    }, sort_keys=True)
+
+
+def sync_transactions(service_id, txns):
+    """Create, update and delete transactions by name. Returns ({name: id}, stale ids, changed)."""
+    existing = {t["name"]: t for t in sv().paged(f"/transactions?serviceId={service_id}")
+                if t["name"].startswith(PREFIX)}
+    ids, changed = {}, False
+    create = []
+    updated = 0
+    for t in txns:
+        body = {"name": t["name"], "type": "HTTP", "serviceId": service_id, "tags": ["drivelink", "webinar"],
+                "description": f"{t['operationId']} {t['example']} (scripts/build-mock-webinar.py)", "dsl": dsl(t)}
+        old = existing.get(t["name"])
+        if old is None:
+            create.append(body)
+            continue
+        ids[t["name"]] = old["id"]
+        if dsl_fingerprint(old["dsl"]) != dsl_fingerprint(body["dsl"]):
+            call("PUT", f"/transactions/{old['id']}", dict(body, id=old["id"]))
+            updated += 1
+    for i in range(0, len(create), 25):
+        chunk = create[i:i + 25]
+        result = call("POST", f"/transactions?serviceId={service_id}", {"transactions": chunk})["result"]
+        for t in result:
+            ids[t["name"]] = t["id"]
+    missing = [t["name"] for t in txns if t["name"] not in ids]
+    if missing:
+        raise ApiError(f"transactions not created: {missing}")
+    stale = [t["id"] for name, t in existing.items() if name not in ids]
+    changed = bool(create or updated or stale)
+    print(f"Transactions: {len(create)} created, {updated} updated, "
+          f"{len(txns) - len(create) - updated} unchanged, {len(stale)} stale.")
+    return ids, stale, changed
+
+
+def sync_stateful(service_id):
+    """Priority and delay of the stateful transactions (made outside this script). Returns ({id: priority}, changed)."""
+    if not STATEFUL_PREFIX:
+        return {}, False
+    found = [t for t in sv().paged(f"/transactions?serviceId={service_id}") if t["name"].startswith(STATEFUL_PREFIX)]
+    if not found:
+        raise ApiError(f"no stateful transactions ('{STATEFUL_PREFIX}*') in service {service_id}")
+    updated = 0
+    command_example = json.loads((EXAMPLES / "sendCommand" / "202.default.json").read_text())
+    for t in found:
+        d = t["dsl"]
+        low, high = STATEFUL_THINK_MS
+        delay = {"type": "uniform", "lower": low, "upper": high}
+        content = command_content(d["responseDsl"].get("content") or "", command_example)
+        stored = {k: (d["responseDsl"].get("responseDelay") or {}).get(k) for k in delay}  # SV adds other keys
+        if d.get("priority") != STATEFUL_PRIORITY or stored != delay \
+                or content != d["responseDsl"].get("content"):
+            d["priority"] = STATEFUL_PRIORITY
+            d["responseDsl"]["responseDelay"] = delay
+            d["responseDsl"]["content"] = content
+            call("PUT", f"/transactions/{t['id']}", {k: t[k] for k in ("id", "name", "type", "serviceId", "dsl")
+                                                     if k in t} | {"tags": t.get("tags") or []})
+            updated += 1
+    print(f"Stateful transactions: {len(found)} ({updated} updated to priority {STATEFUL_PRIORITY}).")
+    return {t["id"]: STATEFUL_PRIORITY for t in found}, bool(updated)
+
+
+def command_content(content_b64, example):
+    """A stateful sendCommand body becomes the contract example with its own "type"; other bodies stay."""
+    try:
+        body = json.loads(base64.b64decode(content_b64))
+    except ValueError:
+        return content_b64  # a template such as ${request.body}
+    if not isinstance(body, dict) or "commandId" not in body:
+        return content_b64
+    aligned = dict(example, type=body.get("type", example["type"]))
+    if aligned == body:
+        return content_b64
+    return base64.b64encode((json.dumps(aligned, indent=2) + "\n").encode()).decode()
+
+
+def sync_virtual_service(service_id, assignments):
+    """Find or create the VS and set its transaction list with priorities. Returns (vs, changed)."""
+    wanted = sorted(({"txnId": i, "priority": p} for i, p in assignments.items()), key=lambda a: a["txnId"])
+    vs = sv().find_vs(VS_NAME)
+    if vs is None:
+        body = dict(VS_SETTINGS, name=VS_NAME, serviceId=service_id, type="TRANSACTIONAL",
+                    description="DriveLink webinar virtual service: app operations, default and vehicle-offline (scripts/build-mock-webinar.py)",
+                    mockServiceTransactions=wanted)
+        vs = call("POST", "/service-mocks", body)["result"]
+        print(f"Virtual service '{VS_NAME}': {vs['id']} (created).")
+        changed = True
+    else:
+        print(f"Virtual service '{VS_NAME}': {vs['id']} (exists, {vs['status']}).")
+        vs = sv().read(vs["id"])
+        current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
+        settings = {k: v for k, v in VS_SETTINGS.items() if vs.get(k) != v}
+        changed = current != assignments or bool(settings)
+        if changed:
+            vs = call("PATCH", f"/service-mocks/{vs['id']}", dict(settings, mockServiceTransactions=wanted))["result"]
+    vs = sv().read(vs["id"])
+    current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
+    wrong = {i: p for i, p in assignments.items() if current.get(i) != p}
+    for txn_id, priority in wrong.items():
+        if txn_id not in current:
+            raise ApiError(f"transaction {txn_id} is not assigned to virtual service {vs['id']}")
+        call("PATCH", f"/service-mocks/{vs['id']}/transactions/{txn_id}", {"priority": priority})
+    extra = set(current) - set(assignments)
+    if wrong or extra:
+        vs = sv().read(vs["id"])
+        current = {a["txnId"]: a["priority"] for a in vs.get("mockServiceTransactions") or []}
+        if current != assignments:
+            raise ApiError(f"assignments differ after update: {len(set(current) ^ set(assignments))} ids, "
+                           f"{sum(current.get(i) != p for i, p in assignments.items())} priorities")
+        changed = True
+    print(f"Assignments: {len(current)} transactions, priorities set ({len(wrong)} fixed per transaction).")
+    return vs, changed
+
+
+def write_secret(key, value):
+    lines = SECRETS.read_text().splitlines() if SECRETS.exists() else []
+    lines = [ln for ln in lines if not ln.startswith(f"{key}=")] + [f"{key}={value}"]
+    SECRETS.write_text("\n".join(lines) + "\n")
+
+
+def apply(txns):
+    service_id = find_or_create_service()
+    ids, stale, txn_changed = sync_transactions(service_id, txns)
+    stateful, stateful_changed = sync_stateful(service_id)
+    txn_changed = txn_changed or stateful_changed
+    assignments = {ids[t["name"]]: t["priority"] for t in txns} | stateful
+    vs, vs_changed = sync_virtual_service(service_id, assignments)
+    for txn_id in stale:
+        call("DELETE", f"/transactions/{txn_id}")
+    if vs["status"] == "RUNNING" and (txn_changed or vs_changed):
+        print("Configuring the running virtual service ...")
+        vs = sv().configure(vs["id"])
+    elif vs["status"] != "RUNNING":
+        print(f"Deploying the virtual service (status {vs['status']}) ...")
+        vs = sv().deploy(vs["id"])
+    endpoint = next(e["endpoint"] for e in vs["endpoints"] if e.get("runnerSubType") == "HTTPS")
+    write_secret(SECRET_KEY, endpoint)
+    print(f"Running: service {service_id}, virtual service {vs['id']}.")
+    print(f"Wrote {SECRET_KEY} to {SECRETS.name} (the endpoint is not printed).")
+
+
+# ---------------------------------------------------------------- export
+
+def strip_volatile(node):
+    if isinstance(node, dict):
+        return {k: strip_volatile(v) for k, v in sorted(node.items()) if k not in VOLATILE}
+    if isinstance(node, list):
+        return [strip_volatile(v) for v in node]
+    return node
+
+
+def export():
+    service = sv().find_service(SERVICE_NAME)
+    if not service:
+        sys.exit(f"Service '{SERVICE_NAME}' not found. Run --apply first.")
+    archive = zipfile.ZipFile(io.BytesIO(call("GET", f"/services/{service['id']}/export", raw=True)))
+    data = json.loads(archive.read(archive.namelist()[0]))  # one JSON file: {"transactions": [...]}
+    data = strip_volatile(data)
+    data["transactions"].sort(key=lambda t: t["name"])
+    text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+    if re.search(r"(?i)(api[_-]?key|secret|password|token)\"\s*:\s*\"[^\"]+", text):
+        print("Warning: the export has a key/secret/password/token field with a value. Check before commit.")
+    EXPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    EXPORT_FILE.write_text(text)
+    print(f"Wrote {EXPORT_FILE.relative_to(ROOT)} (service {service['id']}).")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--plan", action="store_true")
+    group.add_argument("--apply", action="store_true")
+    group.add_argument("--export", action="store_true")
+    args = parser.parse_args()
+    use_target("webinar")
+    try:
+        if args.export:
+            export()
+            return
+        txns = build_plan()
+        if args.apply:
+            apply(txns)
+    except ApiError as e:
+        sys.exit(f"BlazeMeter API error: {e}")
+
+
+if __name__ == "__main__":
+    main()

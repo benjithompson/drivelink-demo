@@ -790,6 +790,14 @@
       "confirm": "GitHub Actions runs API Monitoring, then a Perfecto AI suite on a real device and a BlazeMeter load test in parallel. It takes about 10 minutes and uses device time and BlazeMeter engines."
     },
     {
+      "key": "pipeline-webinar",
+      "workflow": "continuous-testing-webinar.yml",
+      "repo": "demo",
+      "title": "Continuous testing (webinar)",
+      "desc": "Three quality gates, then a deploy: the API testing gate (API Monitoring), then the functional gate (Perfecto) and the performance gate (BlazeMeter) in parallel. The deploy runs only when all three pass. About 10 minutes.",
+      "confirm": "GitHub Actions runs the API Monitoring bucket DriveLink-Webinar, then a Perfecto AI suite on a real device and the BlazeMeter test DriveLink-Webinar API Load in parallel. When all three gates pass, the deploy job runs (a placeholder today). It takes about 10 minutes and uses device time and BlazeMeter engines."
+    },
+    {
       "key": "run-tests",
       "workflow": "drivelink-run-tests.yml",
       "title": "DriveLink · Run tests",
